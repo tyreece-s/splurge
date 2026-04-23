@@ -13,6 +13,9 @@ interface CategoryDao {
     @Query("SELECT * FROM categories")
     fun getAllCategories(): Flow<List<Category>>
 
+    @Query("SELECT * FROM CATEGORIES where user_id = :userId")
+    fun getUserCategories(userId: String): Flow<List<Category>>
+
     @Query("SELECT * FROM categories WHERE category_id = :categoryId")
     fun getCategory(categoryId: String): Category
 
