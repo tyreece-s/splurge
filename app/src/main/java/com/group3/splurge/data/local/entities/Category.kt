@@ -32,5 +32,5 @@ data class Category(
     val iconUrl: String,
 
     @ColumnInfo(name = "color")
-    val color: CategoryColor
+    val color: CategoryColor // TODO: Room cant store enums directly, add a TypeConverter or the field needs to be stored as a String
 )

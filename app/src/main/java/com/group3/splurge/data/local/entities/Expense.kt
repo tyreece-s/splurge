@@ -33,11 +33,11 @@ data class Expense(
     val createdAt: OffsetDateTime,
 
     @ColumnInfo(name = "description")
-    val description: String,
+    val description: String, // TODO: Change to nullable String?? Description is optional
 
     @ColumnInfo(name = "photo_url")
-    val photoUrl: String,
+    val photoUrl: String, // TODO: Change to nullable String?? Photo is optional
 
     @ColumnInfo(name = "recurrence")
-    val recurrence: Recurrence
+    val recurrence: Recurrence // TODO: Room cant store enums directly, add a TypeConverter or the field needs to be stored as a String
 )
