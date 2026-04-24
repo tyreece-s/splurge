@@ -1,6 +1,6 @@
 # Splurge Finance
 
-## Quickstart
+## Quickstart + Info
 
 ---
 
