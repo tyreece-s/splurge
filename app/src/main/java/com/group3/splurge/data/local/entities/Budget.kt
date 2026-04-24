@@ -29,6 +29,9 @@ data class Budget(
     @ColumnInfo(name = "value")
     val value: Double,
 
+    @ColumnInfo(name = "year")
+    val year: Int,
+
     @ColumnInfo(name = "month")
-    val month: OffsetDateTime, // TODO: Can split into year and month as Int?? Will simplify logic
+    val month: Int
 )

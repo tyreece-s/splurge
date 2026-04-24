@@ -11,5 +11,5 @@ data class User(
     val userId: String,
 
     @ColumnInfo(name = "full_name")
-    val fullName: Int // TODO: Change to String??
+    val fullName: String
 )
