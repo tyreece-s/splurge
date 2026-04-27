@@ -26,8 +26,8 @@ import com.group3.splurge.ui.theme.AppTypography
 @Composable
 public fun PickerItem(
     label: String,
-    icon: ImageVector,
-    color: Color,
+    icon: ImageVector? = null,
+    color: Color = Color.DarkGray, // TODO: Use theme colors
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
@@ -47,12 +47,14 @@ public fun PickerItem(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                modifier = Modifier.size(28.dp),
-                tint = color
-            )
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    modifier = Modifier.size(28.dp),
+                    tint = color
+                )
+            }
         }
 
         Text(
