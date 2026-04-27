@@ -183,6 +183,7 @@ public fun AddCategoryScreen() {
                     PickerItem(
                         label = item.label,
                         icon = item.icon,
+                        hasBg = false,
                         onClick = { showIconPicker = false }
                     )
                 }
