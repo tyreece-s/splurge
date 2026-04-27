@@ -7,12 +7,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -108,13 +114,16 @@ fun SignupScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        //Name field
+        //Full Name field
         Text("Full Name", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = displayName,
             onValueChange = { displayName = it; viewModel.clearError() },
             label = { Text("Enter Full Name Here", color = TextGray, fontSize = 14.sp) },
+            leadingIcon = {
+                Icon(Icons.Default.Person, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
+            },
             singleLine = true,
             shape = RoundedCornerShape(10.dp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -136,6 +145,9 @@ fun SignupScreen(
             value = email,
             onValueChange = { email = it; viewModel.clearError() },
             label = { Text("Enter Email Address Here", color = TextGray, fontSize = 14.sp) },
+            leadingIcon = {
+                Icon(Icons.Default.Email, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
+            },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             isError = uiState.errorMessage != null,
             singleLine = true,
@@ -159,6 +171,9 @@ fun SignupScreen(
             value = password,
             onValueChange = { password = it; viewModel.clearError() },
             label = { Text("Enter Password Here", color = TextGray, fontSize = 14.sp) },
+            leadingIcon = {
+                Icon(Icons.Default.Lock, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
+            },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             isError = uiState.errorMessage != null,
