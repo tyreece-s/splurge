@@ -23,13 +23,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.group3.splurge.navigation.Screen
 import com.group3.splurge.viewmodel.AuthViewModel
+
+//Added Colors
+private val Purple       = Color(0xFF7B2FBE)
+private val Pink         = Color(0xFFE91E8C)
+private val ErrorRed     = Color(0xFFD32F2F)
+private val BorderGray   = Color(0xFFE0E0E0)
+private val TextGray     = Color(0xFF757575)
+private val LogoGray     = Color(0xFF9E9E9E)
+private val Background   = Color(0xFFFFFFFF)
+private val PurpleGradient = Brush.horizontalGradient(listOf(Purple, Pink))
 
 @Composable
 fun LoginScreen(
@@ -38,10 +50,9 @@ fun LoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    var email by remember { mutableStateOf("") }
+    var email    by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
-    // Navigate to Home on success
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
             navController.navigate(Screen.Home.route) {
@@ -74,10 +85,7 @@ fun LoginScreen(
 
         OutlinedTextField(
             value = email,
-            onValueChange = {
-                email = it
-                viewModel.clearError()
-            },
+            onValueChange = { email = it; viewModel.clearError() },
             label = { Text("Email") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth(),
@@ -88,10 +96,7 @@ fun LoginScreen(
 
         OutlinedTextField(
             value = password,
-            onValueChange = {
-                password = it
-                viewModel.clearError()
-            },
+            onValueChange = { password = it; viewModel.clearError() },
             label = { Text("Password") },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -101,7 +106,6 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Error message
         uiState.errorMessage?.let { error ->
             Text(
                 text = error,
@@ -126,9 +130,7 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TextButton(
-            onClick = { navController.navigate(Screen.Signup.route) }
-        ) {
+        TextButton(onClick = { navController.navigate(Screen.Signup.route) }) {
             Text("Don't have an account? Sign Up")
         }
     }
