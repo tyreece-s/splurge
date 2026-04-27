@@ -21,19 +21,34 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
+import com.group3.splurge.ui.components.picker.BottomSheetPicker
+import com.group3.splurge.ui.components.picker.PickerItem
+import com.group3.splurge.ui.models.ColorUiModel
+import com.group3.splurge.ui.models.IconUiModel
 import com.group3.splurge.ui.theme.AppTypography
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun AddCategoryScreen() {
+    var showNameSheet by remember { mutableStateOf(false) }
+    var showColorPicker by remember { mutableStateOf(false) }
+    var showIconPicker by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -78,23 +93,23 @@ public fun AddCategoryScreen() {
         ) {
             FormRow(
                 icon = Icons.Outlined.Sell,
-                title = "Category",
-                description = "Choose a Category",
-                onClick = {}
+                title = "Name",
+                description = "Enter a name",
+                onClick = { showNameSheet = true }
             )
 
             FormRow(
                 icon = Icons.Outlined.Photo,
                 title = "Icon",
                 description = "Select an icon",
-                onClick = {}
+                onClick = { showIconPicker = true }
             )
 
             FormRow(
                 icon = Icons.Outlined.WaterDrop,
                 title = "Color",
                 description = "Pick a color",
-                onClick = {}
+                onClick = { showColorPicker = true }
             )
         }
 
@@ -122,6 +137,68 @@ public fun AddCategoryScreen() {
                     style = AppTypography.bodyMedium
                 )
             }
+        }
+
+        val colors = listOf(
+            ColorUiModel("Purple", Color(0xFF6E2FA6)),
+            ColorUiModel("Blue", Color(0xFFE9D5FF)),
+            ColorUiModel("Green", Color(0xFFE9D5FF)),
+            ColorUiModel("Orange", Color(0xFFE9D5FF)),
+            ColorUiModel("Yellow", Color(0xFFE9D5FF)),
+            ColorUiModel("Pink", Color(0xFFE9D5FF)),
+            ColorUiModel("Teal", Color(0xFFE9D5FF)),
+            ColorUiModel("Indigo", Color(0xFFE9D5FF)),
+        )
+
+        if (showColorPicker) {
+            BottomSheetPicker(
+                title = "Pick a Color",
+                items = colors,
+                onDismissRequest = { showColorPicker = false },
+                itemContent = { item ->
+                    PickerItem(
+                        label = item.label,
+                        color = item.color,
+                        onClick = { showColorPicker = false }
+                    )
+                }
+            )
+        }
+
+        val icons = listOf(
+            IconUiModel("Groceries", Icons.Outlined.ShoppingCart),
+            IconUiModel("Housing", Icons.Outlined.Home),
+            IconUiModel("Transport", Icons.Outlined.DirectionsCar),
+            IconUiModel("Dining", Icons.Outlined.Restaurant),
+            IconUiModel("Entertainment", Icons.Outlined.ConfirmationNumber),
+            IconUiModel("Health", Icons.Outlined.MedicalServices),
+            IconUiModel("Utilities", Icons.Outlined.Lightbulb),
+            IconUiModel("Savings", Icons.Outlined.Savings)
+        )
+
+        if (showIconPicker) {
+            BottomSheetPicker(
+                title = "Select an Icon",
+                items = icons,
+                onDismissRequest = { showIconPicker = false },
+                itemContent = { item ->
+                    PickerItem(
+                        label = item.label,
+                        icon = item.icon,
+                        hasBg = false,
+                        onClick = { showIconPicker = false }
+                    )
+                }
+            )
+        }
+
+        if (showNameSheet) {
+            BottomSheetField(
+                name = "Category Name",
+                title = "Enter a Name",
+                onDismiss = { showNameSheet = false },
+                onConfirm = { showNameSheet = false },
+            )
         }
     }
 }

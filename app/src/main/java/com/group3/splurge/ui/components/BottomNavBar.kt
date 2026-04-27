@@ -21,7 +21,9 @@ data class BottomNavItem(
 val bottomNavItems = listOf(
     BottomNavItem("Home", Screen.Home.route, Icons.Filled.Home, Icons.Outlined.Home),
 
-
+    // TODO: Uncomment as screens are built
+    // BottomNavItem("Expenses", Screen.Expenses.route, Icons.Filled.Receipt, Icons.Outlined.Receipt),
+    // BottomNavItem("Budgets", Screen.Budgets.route, Icons.Filled.Savings, Icons.Outlined.Savings),
 )
 
 @Composable

@@ -26,11 +26,19 @@ import com.group3.splurge.ui.theme.AppTypography
 @Composable
 public fun PickerItem(
     label: String,
-    icon: ImageVector,
-    color: Color,
+    icon: ImageVector? = null,
+    color: Color = Color.DarkGray, // TODO: Use theme colors
+    hasBg: Boolean = true,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
+    val bgColor = if (hasBg)
+    {
+        color.copy(alpha = 0.15f)
+    } else {
+        Color.Transparent
+    }
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -42,17 +50,19 @@ public fun PickerItem(
             modifier = Modifier
                 .size(60.dp)
                 .background(
-                    color = color.copy(alpha = 0.15f),
+                    color = bgColor,
                     shape = RoundedCornerShape(16.dp)
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                modifier = Modifier.size(28.dp),
-                tint = color
-            )
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    modifier = Modifier.size(28.dp),
+                    tint = color
+                )
+            }
         }
 
         Text(
