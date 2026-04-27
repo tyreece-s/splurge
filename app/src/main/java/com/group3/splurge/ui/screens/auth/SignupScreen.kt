@@ -12,7 +12,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -96,20 +95,16 @@ fun SignupScreen(
 
         Spacer(modifier = Modifier.height(36.dp))
 
+        //Title
         Text(
-            text = "Create Account",
-            style = MaterialTheme.typography.headlineMedium
+            text = "Create your account",
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            color = Purple,
+            modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "Start tracking your expenses",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         OutlinedTextField(
             value = displayName,
@@ -147,8 +142,9 @@ fun SignupScreen(
         uiState.errorMessage?.let { error ->
             Text(
                 text = error,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
+                color = Color(0xFFD32F2F),
+                fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
