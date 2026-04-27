@@ -1,6 +1,9 @@
 package com.group3.splurge.ui.screens.auth
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
@@ -237,12 +240,22 @@ fun SignupScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         TextButton(onClick = { navController.popBackStack() }) {
-            Text("Already have an account? Sign In")
+            Text(
+                buildAnnotatedString {
+                    withStyle(style = SpanStyle(color = TextGray)) {
+                        append("Already have an account? ")
+                    }
+                    withStyle(style = SpanStyle(color = Purple, fontWeight = FontWeight.SemiBold)) {
+                        append("Login")
+                    }
+                },
+                fontSize = 13.sp
+            )
         }
 
         Text(
             text = "By signing up, you agree to our Terms of Service and Privacy Policy.",
-            fontSize = 11.sp,
+            fontSize = 8.sp,
             color = TextGray,
             textAlign = TextAlign.Center,
             lineHeight = 16.sp
