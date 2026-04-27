@@ -11,14 +11,14 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface UserDao {
     @Query("SELECT * FROM users")
-    fun getAllUsers(): Flow<List<User>>
+    fun getAllUsers(): Flow<List<User>> // TODO: possibly dont need this
 
     @Query("SELECT * FROM users WHERE user_id = :userId")
-    fun getUser(userId: String): User
+    suspend fun getUser(userId: String): User?
 
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertUser(user: User)
 
-    @Delete
-    suspend fun deleteUser(user: User)
+    @Query("DELETE FROM users WHERE user_id = :userId")
+    suspend fun deleteUser(userId: String)
 }

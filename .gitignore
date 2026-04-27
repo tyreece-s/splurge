@@ -15,4 +15,4 @@
 .cxx
 local.properties
 .env
-app/src/google-services.json
+app/google-services.json
