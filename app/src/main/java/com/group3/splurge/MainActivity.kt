@@ -29,9 +29,11 @@ class MainActivity : ComponentActivity() {
                 val currentRoute = navBackStackEntry?.destination?.route
 
                 val showBottomBar = currentRoute in listOf(
-                    Screen.Home.route
+                    Screen.Home.route,
+                    Screen.Expenses.route,
+
                     // TODO: Add routes here as screens are built
-                    // Screen.Expenses.route,
+
                     // Screen.Budgets.route,
                 )
 

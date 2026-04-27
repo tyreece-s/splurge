@@ -20,6 +20,8 @@ import androidx.navigation.compose.composable
 import com.group3.splurge.ui.screens.auth.LoginScreen
 import com.group3.splurge.ui.screens.auth.SignupScreen
 import com.group3.splurge.viewmodel.AuthViewModel
+import com.group3.splurge.ui.screens.expense.AddExpenseScreen
+import com.group3.splurge.ui.screens.expense.ExpenseOverviewScreen
 
 // Defines all routes in Splurge
 
@@ -55,7 +57,19 @@ fun NavGraph(
         }
 
         // TODO: Add new screens here as they are built
-        // composable(Screen.Expenses.route) { PlaceholderScreen("Expenses") }
+        // Expense screens
+        composable(Screen.Expenses.route) {
+            ExpenseOverviewScreen(
+                onNavigateToAddExpense = { navController.navigate(Screen.AddExpense.route) }
+            )
+        }
+
+
+        composable(Screen.AddExpense.route) {
+            AddExpenseScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
         // composable(Screen.Budgets.route) { PlaceholderScreen("Budgets") }
         // composable(Screen.Achievements.route) { PlaceholderScreen("Achievements") }
     }
