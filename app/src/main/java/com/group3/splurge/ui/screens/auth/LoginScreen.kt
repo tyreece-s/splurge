@@ -1,7 +1,6 @@
 package com.group3.splurge.ui.screens.auth
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,15 +27,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.group3.splurge.navigation.Screen
 import com.group3.splurge.viewmodel.AuthViewModel
 
-//Added Colors
+//Colors
 private val Purple       = Color(0xFF7B2FBE)
 private val Pink         = Color(0xFFE91E8C)
 private val ErrorRed     = Color(0xFFD32F2F)
@@ -73,6 +74,27 @@ fun LoginScreen(
             .padding(top = 60.dp, bottom = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
+        //Logo
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "LogoHere",
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color = LogoGray,
+                letterSpacing = 0.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            //Slogan
+            Text(
+                text = "Simplify your financial future.",
+                fontSize = 13.sp,
+                color = TextGray
+            )
+        }
+
+        Spacer(modifier = Modifier.height(40.dp))
+
         Text(
             text = "Welcome Back",
             style = MaterialTheme.typography.headlineMedium
