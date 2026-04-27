@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -113,8 +115,16 @@ fun SignupScreen(
             value = displayName,
             onValueChange = { displayName = it; viewModel.clearError() },
             label = { Text("Enter Full Name Here", color = TextGray, fontSize = 14.sp) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            singleLine = true,
+            shape = RoundedCornerShape(10.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Purple,
+                unfocusedBorderColor = BorderGray,
+                errorBorderColor = ErrorRed,
+                focusedLabelColor = Purple,
+                cursorColor = Purple
+            ),
+            modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -127,8 +137,17 @@ fun SignupScreen(
             onValueChange = { email = it; viewModel.clearError() },
             label = { Text("Enter Email Address Here", color = TextGray, fontSize = 14.sp) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            isError = uiState.errorMessage != null,
+            singleLine = true,
+            shape = RoundedCornerShape(10.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Purple,
+                unfocusedBorderColor = BorderGray,
+                errorBorderColor = ErrorRed,
+                focusedLabelColor = Purple,
+                cursorColor = Purple
+            ),
+            modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -142,8 +161,17 @@ fun SignupScreen(
             label = { Text("Enter Password Here", color = TextGray, fontSize = 14.sp) },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            isError = uiState.errorMessage != null,
+            singleLine = true,
+            shape = RoundedCornerShape(10.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Purple,
+                unfocusedBorderColor = BorderGray,
+                errorBorderColor = ErrorRed,
+                focusedLabelColor = Purple,
+                cursorColor = Purple
+            ),
+            modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(8.dp))
