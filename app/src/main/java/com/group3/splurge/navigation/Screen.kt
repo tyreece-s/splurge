@@ -13,6 +13,8 @@ sealed class Screen(val route: String) {
     // Main
     object Home : Screen("home")
 
+    object Budgets : Screen("budgets")
+
     // TODO: Add screens as they are built
     // object Expenses : Screen("expenses")
     // object AddExpense : Screen("add_expense")

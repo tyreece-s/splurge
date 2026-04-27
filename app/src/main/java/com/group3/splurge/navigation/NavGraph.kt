@@ -20,6 +20,7 @@ import androidx.navigation.compose.composable
 import com.group3.splurge.ui.screens.auth.LoginScreen
 import com.group3.splurge.ui.screens.auth.SignupScreen
 import com.group3.splurge.viewmodel.AuthViewModel
+import com.group3.splurge.ui.screens.budget.BudgetIndexScreen
 
 // Defines all routes in Splurge
 
@@ -52,6 +53,11 @@ fun NavGraph(
         // Main screens
         composable(Screen.Home.route) {
             PlaceholderScreen("Dashboard", navController = navController)
+        }
+
+        // Budget Screen
+        composable(Screen.Budgets.route) {
+            BudgetIndexScreen()
         }
 
         // TODO: Add new screens here as they are built
