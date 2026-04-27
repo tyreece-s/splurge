@@ -201,7 +201,7 @@ fun SignupScreen(
 
         Text(
             text = "Minimum 8 characters, including at least one symbol (!@#$*)",
-            fontSize = 11.sp,
+            fontSize = 8.sp,
             color = TextGray,
             modifier = Modifier
                 .fillMaxWidth()
