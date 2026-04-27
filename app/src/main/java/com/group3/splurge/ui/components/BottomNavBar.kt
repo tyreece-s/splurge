@@ -2,7 +2,9 @@ package com.group3.splurge.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -23,7 +25,7 @@ val bottomNavItems = listOf(
 
     // TODO: Uncomment as screens are built
     // BottomNavItem("Expenses", Screen.Expenses.route, Icons.Filled.Receipt, Icons.Outlined.Receipt),
-    // BottomNavItem("Budgets", Screen.Budgets.route, Icons.Filled.Savings, Icons.Outlined.Savings),
+     BottomNavItem("Budgets", Screen.Budgets.route, Icons.Filled.Savings, Icons.Outlined.Savings),
 )
 
 @Composable
