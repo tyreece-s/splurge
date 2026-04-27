@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -60,9 +61,10 @@ fun SignupScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    var displayName by remember { mutableStateOf("") }
-    var email       by remember { mutableStateOf("") }
-    var password    by remember { mutableStateOf("") }
+    var displayName     by remember { mutableStateOf("") }
+    var email           by remember { mutableStateOf("") }
+    var password        by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
@@ -115,7 +117,7 @@ fun SignupScreen(
         OutlinedTextField(
             value = displayName,
             onValueChange = { displayName = it; viewModel.clearError() },
-            label = { Text("Enter Full Name Here", color = TextGray, fontSize = 14.sp) },
+            label = { Text("Enter Full Name Here", color = TextGray, fontSize = 12.sp) },
             leadingIcon = {
                 Icon(Icons.Default.Person, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
             },
@@ -138,7 +140,7 @@ fun SignupScreen(
         OutlinedTextField(
             value = email,
             onValueChange = { email = it; viewModel.clearError() },
-            label = { Text("Enter Email Address Here", color = TextGray, fontSize = 14.sp) },
+            label = { Text("Enter Email Address Here", color = TextGray, fontSize = 12.sp) },
             leadingIcon = {
                 Icon(Icons.Default.Email, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
             },
@@ -163,11 +165,21 @@ fun SignupScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { password = it; viewModel.clearError() },
-            label = { Text("Enter Password Here", color = TextGray, fontSize = 14.sp) },
+            label = { Text("Enter Password Here", color = TextGray, fontSize = 12.sp) },
             leadingIcon = {
                 Icon(Icons.Default.Lock, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
             },
-            visualTransformation = PasswordVisualTransformation(),
+            trailingIcon = {
+                TextButton(onClick = { passwordVisible = !passwordVisible }) {
+                    Text(
+                        text = if (passwordVisible) "Hide" else "Show",
+                        fontSize = 13.sp,
+                        color = TextGray,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            },
+            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             isError = uiState.errorMessage != null,
             singleLine = true,
