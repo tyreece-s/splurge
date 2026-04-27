@@ -106,20 +106,26 @@ fun SignupScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
+        //Name field
+        Text("Full Name", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
+        Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = displayName,
             onValueChange = { displayName = it; viewModel.clearError() },
-            label = { Text("Full Name") },
+            label = { Text("Enter Full Name Here", color = TextGray, fontSize = 14.sp) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        //Email field
+        Text("Email Address", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
+        Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = email,
             onValueChange = { email = it; viewModel.clearError() },
-            label = { Text("Email") },
+            label = { Text("Enter Email Address Here", color = TextGray, fontSize = 14.sp) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
@@ -127,10 +133,13 @@ fun SignupScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        //Password field
+        Text("Password", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
+        Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = password,
             onValueChange = { password = it; viewModel.clearError() },
-            label = { Text("Password") },
+            label = { Text("Enter Password Here", color = TextGray, fontSize = 14.sp) },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth(),
@@ -142,7 +151,7 @@ fun SignupScreen(
         uiState.errorMessage?.let { error ->
             Text(
                 text = error,
-                color = Color(0xFFD32F2F),
+                color = ErrorRed,
                 fontSize = 13.sp,
                 modifier = Modifier.fillMaxWidth()
             )
