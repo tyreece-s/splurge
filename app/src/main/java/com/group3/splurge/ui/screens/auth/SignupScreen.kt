@@ -194,6 +194,15 @@ fun SignupScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        Text(
+            text = "Minimum 6 characters",
+            fontSize = 11.sp,
+            color = TextGray,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
+        )
+
         Spacer(modifier = Modifier.height(8.dp))
 
         uiState.errorMessage?.let { error ->
