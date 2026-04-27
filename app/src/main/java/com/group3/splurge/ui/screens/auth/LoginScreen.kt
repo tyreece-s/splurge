@@ -7,12 +7,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,7 +43,6 @@ import androidx.navigation.NavController
 import com.group3.splurge.navigation.Screen
 import com.group3.splurge.viewmodel.AuthViewModel
 
-//Colors
 private val Purple       = Color(0xFF7B2FBE)
 private val Pink         = Color(0xFFE91E8C)
 private val ErrorRed     = Color(0xFFD32F2F)
@@ -74,7 +80,6 @@ fun LoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        //Logo
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "LogoHere",
@@ -84,7 +89,6 @@ fun LoginScreen(
                 letterSpacing = 0.sp
             )
             Spacer(modifier = Modifier.height(4.dp))
-            //Slogan
             Text(
                 text = "Simplify your financial future.",
                 fontSize = 13.sp,
@@ -94,7 +98,6 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(40.dp))
 
-        //Title
         Text(
             text = "Log In",
             fontSize = 22.sp,
@@ -105,25 +108,53 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
+        Text("Email Address", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
+        Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = email,
             onValueChange = { email = it; viewModel.clearError() },
-            label = { Text("Email") },
+            label = { Text("Enter Email Address Here", color = TextGray, fontSize = 14.sp) },
+            leadingIcon = {
+                Icon(Icons.Default.Email, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
+            },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            isError = uiState.errorMessage != null,
+            singleLine = true,
+            shape = RoundedCornerShape(10.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Purple,
+                unfocusedBorderColor = BorderGray,
+                errorBorderColor = ErrorRed,
+                focusedLabelColor = Purple,
+                cursorColor = Purple
+            ),
+            modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        Text("Password", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
+        Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = password,
             onValueChange = { password = it; viewModel.clearError() },
-            label = { Text("Password") },
+            label = { Text("Enter Password Here", color = TextGray, fontSize = 14.sp) },
+            leadingIcon = {
+                Icon(Icons.Default.Lock, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
+            },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            isError = uiState.errorMessage != null,
+            singleLine = true,
+            shape = RoundedCornerShape(10.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Purple,
+                unfocusedBorderColor = BorderGray,
+                errorBorderColor = ErrorRed,
+                focusedLabelColor = Purple,
+                cursorColor = Purple
+            ),
+            modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -131,7 +162,7 @@ fun LoginScreen(
         uiState.errorMessage?.let { error ->
             Text(
                 text = error,
-                color = Color(0xFFD32F2F),
+                color = ErrorRed,
                 fontSize = 13.sp,
                 modifier = Modifier.fillMaxWidth()
             )
