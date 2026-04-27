@@ -200,14 +200,13 @@ fun SignupScreen(
         )
 
         Text(
-            text = "Minimum 6 characters",
+            text = "Minimum 8 characters, including at least one symbol (!@#$*)",
             fontSize = 11.sp,
             color = TextGray,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 4.dp)
         )
-
         Spacer(modifier = Modifier.height(8.dp))
 
         uiState.errorMessage?.let { error ->
@@ -227,13 +226,13 @@ fun SignupScreen(
                 .fillMaxWidth()
                 .height(52.dp)
                 .background(brush = PurpleGradient, shape = RoundedCornerShape(12.dp))
-                .clickable(enabled = !uiState.isLoading) { viewModel.login(email, password) },
+                .clickable(enabled = !uiState.isLoading) { viewModel.register(email, password, displayName) },
             contentAlignment = Alignment.Center
         ) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
             } else {
-                Text("Sign In", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text("Sign Up", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 

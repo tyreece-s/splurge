@@ -89,8 +89,12 @@ class AuthViewModel @Inject constructor(
             _uiState.value = AuthUiState(errorMessage = "Invalid email address")
             return false
         }
-        if (password.length < 6) {
-            _uiState.value = AuthUiState(errorMessage = "Password must be at least 6 characters")
+        if (password.length < 8) {
+            _uiState.value = AuthUiState(errorMessage = "Password must be at least 8 characters")
+            return false
+        }
+        if (!password.any { it in "!@#\$*" }) {
+            _uiState.value = AuthUiState(errorMessage = "Password must contain at least one symbol (!@#\$)")
             return false
         }
         return true
