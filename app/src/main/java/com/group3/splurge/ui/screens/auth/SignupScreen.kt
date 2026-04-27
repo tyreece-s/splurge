@@ -1,6 +1,8 @@
 package com.group3.splurge.ui.screens.auth
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -217,14 +219,18 @@ fun SignupScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (uiState.isLoading) {
-            CircularProgressIndicator()
-        } else {
-            Button(
-                onClick = { viewModel.register(email, password, displayName) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Create Account")
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .background(brush = PurpleGradient, shape = RoundedCornerShape(12.dp))
+                .clickable(enabled = !uiState.isLoading) { viewModel.login(email, password) },
+            contentAlignment = Alignment.Center
+        ) {
+            if (uiState.isLoading) {
+                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+            } else {
+                Text("Sign In", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 

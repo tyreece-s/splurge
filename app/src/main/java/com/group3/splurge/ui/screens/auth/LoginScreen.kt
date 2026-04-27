@@ -1,6 +1,7 @@
 package com.group3.splurge.ui.screens.auth
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -146,7 +147,7 @@ fun LoginScreen(
             Text("Password", fontSize = 13.sp, color = Color.DarkGray)
             Text(
                 text = "Forgot password?",
-                fontSize = 10.sp,
+                fontSize = 13.sp,
                 color = Purple,
                 modifier = Modifier.clickable { /* TODO: forgot password */ }
             )
@@ -198,14 +199,18 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (uiState.isLoading) {
-            CircularProgressIndicator()
-        } else {
-            Button(
-                onClick = { viewModel.login(email, password) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Sign In")
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .background(brush = PurpleGradient, shape = RoundedCornerShape(12.dp))
+                .clickable(enabled = !uiState.isLoading) { viewModel.login(email, password) },
+            contentAlignment = Alignment.Center
+        ) {
+            if (uiState.isLoading) {
+                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+            } else {
+                Text("Sign In", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 
