@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
@@ -44,6 +45,7 @@ import com.group3.splurge.ui.theme.AppTypography
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun AddCategoryScreen() {
+    var showNameSheet by remember { mutableStateOf(false) }
     var showColorPicker by remember { mutableStateOf(false) }
     var showIconPicker by remember { mutableStateOf(false) }
 
@@ -93,7 +95,7 @@ public fun AddCategoryScreen() {
                 icon = Icons.Outlined.Sell,
                 title = "Name",
                 description = "Enter a name",
-                onClick = {}
+                onClick = { showNameSheet = true }
             )
 
             FormRow(
@@ -187,6 +189,15 @@ public fun AddCategoryScreen() {
                         onClick = { showIconPicker = false }
                     )
                 }
+            )
+        }
+
+        if (showNameSheet) {
+            BottomSheetField(
+                name = "Category Name",
+                title = "Enter a Name",
+                onDismiss = { showNameSheet = false },
+                onConfirm = { showNameSheet = false },
             )
         }
     }
