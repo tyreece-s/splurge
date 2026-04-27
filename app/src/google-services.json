@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "117996739092",
+    "project_id": "prog7313poe-33db2",
+    "storage_bucket": "prog7313poe-33db2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:117996739092:android:8a8f1d09cce41cccbce501",
+        "android_client_info": {
+          "package_name": "com.group3.splurge"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnxsDGwpu_7MFhRDU7ulwUvNdQg0KlPSU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
