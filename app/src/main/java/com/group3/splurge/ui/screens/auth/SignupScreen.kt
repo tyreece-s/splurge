@@ -1,6 +1,7 @@
 package com.group3.splurge.ui.screens.auth
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -239,5 +239,13 @@ fun SignupScreen(
         TextButton(onClick = { navController.popBackStack() }) {
             Text("Already have an account? Sign In")
         }
+
+        Text(
+            text = "By signing up, you agree to our Terms of Service and Privacy Policy.",
+            fontSize = 11.sp,
+            color = TextGray,
+            textAlign = TextAlign.Center,
+            lineHeight = 16.sp
+        )
     }
 }
