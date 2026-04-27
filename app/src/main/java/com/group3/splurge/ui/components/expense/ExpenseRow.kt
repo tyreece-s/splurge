@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -33,7 +32,6 @@ fun ExpenseRow(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     iconColor: Color,
-    onMoreClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = modifier
@@ -81,17 +79,6 @@ fun ExpenseRow(
             fontWeight = FontWeight.Bold,
             color = Color.Black
         )
-
-        if (onMoreClick != null) {
-            Spacer(modifier = Modifier.width(4.dp))
-
-            Icon(
-                imageVector = Icons.Default.MoreVert,
-                contentDescription = null,
-                tint = Color.LightGray,
-                modifier = Modifier.size(22.dp)
-            )
-        }
     }
 }
 
@@ -104,6 +91,5 @@ fun ExpenseRowPreview() {
         description = "Lunch at The Grind",
         amount = "ZAR 185.00",
         iconColor = Color(0xFFEA580C),
-        onMoreClick = {}
     )
 }
