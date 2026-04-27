@@ -1,6 +1,12 @@
 package com.group3.splurge.ui.screens.auth
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -37,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -60,9 +66,10 @@ fun SignupScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    var displayName by remember { mutableStateOf("") }
-    var email       by remember { mutableStateOf("") }
-    var password    by remember { mutableStateOf("") }
+    var displayName     by remember { mutableStateOf("") }
+    var email           by remember { mutableStateOf("") }
+    var password        by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
@@ -115,7 +122,7 @@ fun SignupScreen(
         OutlinedTextField(
             value = displayName,
             onValueChange = { displayName = it; viewModel.clearError() },
-            label = { Text("Enter Full Name Here", color = TextGray, fontSize = 14.sp) },
+            label = { Text("Enter Full Name Here", color = TextGray, fontSize = 12.sp) },
             leadingIcon = {
                 Icon(Icons.Default.Person, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
             },
@@ -138,7 +145,7 @@ fun SignupScreen(
         OutlinedTextField(
             value = email,
             onValueChange = { email = it; viewModel.clearError() },
-            label = { Text("Enter Email Address Here", color = TextGray, fontSize = 14.sp) },
+            label = { Text("Enter Email Address Here", color = TextGray, fontSize = 12.sp) },
             leadingIcon = {
                 Icon(Icons.Default.Email, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
             },
@@ -163,11 +170,21 @@ fun SignupScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { password = it; viewModel.clearError() },
-            label = { Text("Enter Password Here", color = TextGray, fontSize = 14.sp) },
+            label = { Text("Enter Password Here", color = TextGray, fontSize = 12.sp) },
             leadingIcon = {
                 Icon(Icons.Default.Lock, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
             },
-            visualTransformation = PasswordVisualTransformation(),
+            trailingIcon = {
+                TextButton(onClick = { passwordVisible = !passwordVisible }) {
+                    Text(
+                        text = if (passwordVisible) "Hide" else "Show",
+                        fontSize = 13.sp,
+                        color = TextGray,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            },
+            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             isError = uiState.errorMessage != null,
             singleLine = true,
@@ -180,6 +197,15 @@ fun SignupScreen(
                 cursorColor = Purple
             ),
             modifier = Modifier.fillMaxWidth()
+        )
+
+        Text(
+            text = "Minimum 6 characters",
+            fontSize = 11.sp,
+            color = TextGray,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -196,21 +222,43 @@ fun SignupScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (uiState.isLoading) {
-            CircularProgressIndicator()
-        } else {
-            Button(
-                onClick = { viewModel.register(email, password, displayName) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Create Account")
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .background(brush = PurpleGradient, shape = RoundedCornerShape(12.dp))
+                .clickable(enabled = !uiState.isLoading) { viewModel.login(email, password) },
+            contentAlignment = Alignment.Center
+        ) {
+            if (uiState.isLoading) {
+                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+            } else {
+                Text("Sign In", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         TextButton(onClick = { navController.popBackStack() }) {
-            Text("Already have an account? Sign In")
+            Text(
+                buildAnnotatedString {
+                    withStyle(style = SpanStyle(color = TextGray)) {
+                        append("Already have an account? ")
+                    }
+                    withStyle(style = SpanStyle(color = Purple, fontWeight = FontWeight.SemiBold)) {
+                        append("Login")
+                    }
+                },
+                fontSize = 13.sp
+            )
         }
+
+        Text(
+            text = "By signing up, you agree to our Terms of Service and Privacy Policy.",
+            fontSize = 8.sp,
+            color = TextGray,
+            textAlign = TextAlign.Center,
+            lineHeight = 16.sp
+        )
     }
 }
