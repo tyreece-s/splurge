@@ -44,7 +44,6 @@ import androidx.navigation.NavController
 import com.group3.splurge.navigation.Screen
 import com.group3.splurge.viewmodel.AuthViewModel
 
-//Colors
 private val Purple       = Color(0xFF7B2FBE)
 private val Pink         = Color(0xFFE91E8C)
 private val ErrorRed     = Color(0xFFD32F2F)
@@ -83,7 +82,6 @@ fun SignupScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        //Logo
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "LogoHere",
@@ -93,7 +91,6 @@ fun SignupScreen(
                 letterSpacing = 0.sp
             )
             Spacer(modifier = Modifier.height(4.dp))
-            //Slogan
             Text(
                 text = "Simplify your financial future.",
                 fontSize = 13.sp,
@@ -103,7 +100,6 @@ fun SignupScreen(
 
         Spacer(modifier = Modifier.height(36.dp))
 
-        //Title
         Text(
             text = "Create your account",
             fontSize = 22.sp,
@@ -114,7 +110,6 @@ fun SignupScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        //Full Name field
         Text("Full Name", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
@@ -138,7 +133,6 @@ fun SignupScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        //Email field
         Text("Email Address", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
@@ -164,7 +158,6 @@ fun SignupScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        //Password field
         Text("Password", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
