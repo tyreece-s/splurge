@@ -76,7 +76,7 @@ fun NavGraph(
         }
 
         composable(Screen.BudgetCreate.route) {
-            BudgetCreateScreen()
+            BudgetCreateScreen(navController=navController)
         }
     }
 }

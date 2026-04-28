@@ -7,10 +7,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,9 +31,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavController
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
@@ -34,9 +44,11 @@ import com.group3.splurge.ui.models.CategoryUiModel
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.BudgetViewModel
+import java.time.LocalDate
 
 @Composable
 fun BudgetCreateScreen(
+    navController: NavController,
     viewModel: BudgetViewModel = hiltViewModel()
 ){
     var budgetValue by remember { mutableStateOf("") }
@@ -68,9 +80,18 @@ fun BudgetCreateScreen(
 
         onSaveClick = {
             val value = budgetValue.toDoubleOrNull()
+            val currentDate = LocalDate.now()
+
             if (value != null && selectedCategory != null) {
-                // viewModel.addBudget(...)
+                viewModel.addBudget(
+                    categoryId = 0, // need to wire this up to the correct category ID
+                    value = value,
+                    year = currentDate.year,
+                    month = currentDate.monthValue
+                )
             }
+
+            navController.popBackStack()
         }
 
     )
@@ -96,16 +117,24 @@ fun BudgetCreateContent(
     val categories = listOf(
         CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
         CategoryUiModel("Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
-        CategoryUiModel("Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED))
+        CategoryUiModel("Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED)),
+        CategoryUiModel("Leisure", Icons.Default.Movie, Color(0xFFDB2777)),
+        CategoryUiModel("Health", Icons.Default.MedicalServices, Color(0xFF16A34A)),
+        CategoryUiModel("Home", Icons.Default.Home, Color(0xFF4F46E5)),
+        CategoryUiModel("Education", Icons.Default.School, Color(0xFFD97706)),
+        CategoryUiModel("Travel", Icons.Default.Flight, Color(0xFF0891B2)),
+        CategoryUiModel("Sports", Icons.Default.FitnessCenter, Color(0xFFDC2626)),
+        CategoryUiModel("Finance", Icons.Default.AccountBalance, Color(0xFF059669)),
+        CategoryUiModel("Bills", Icons.Default.Payments, Color(0xFF6366F1))
     )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(Color.White)
             .padding(16.dp)
     ){
-        Text("Add Budget", style = AppTypography.headlineMedium)
+        Text("Add Budget", style = AppTypography.headlineMedium, fontWeight = FontWeight.SemiBold)
 
         Spacer(modifier = Modifier.height(24.dp))
 
