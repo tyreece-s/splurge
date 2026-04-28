@@ -161,18 +161,15 @@ fun AddExpenseScreen(
                 .height(56.dp),
             shape = RoundedCornerShape(28.dp),
             onClick = {
-                var hasError = false
 
                 if (amount == null) {
                     amountError = "Please enter an amount"
-                    hasError = true
                 } else {
                     amountError = null
                 }
 
                 if (categoryId == null) {
                     categoryError = "Please pick a category"
-                    hasError = true
                 } else {
                     categoryError = null
                 }
