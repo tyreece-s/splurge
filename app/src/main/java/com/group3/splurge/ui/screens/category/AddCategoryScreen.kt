@@ -43,6 +43,7 @@ import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.models.ColorUiModel
 import com.group3.splurge.ui.models.IconUiModel
 import com.group3.splurge.ui.theme.AppTypography
+import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.CategoryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -279,5 +280,7 @@ public fun AddCategoryScreen(
 @Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
 @Composable
 fun AddCategoryScreenPreview() {
-    AddCategoryScreen()
+    SplurgeTheme() {
+        AddCategoryScreen()
+    }
 }
