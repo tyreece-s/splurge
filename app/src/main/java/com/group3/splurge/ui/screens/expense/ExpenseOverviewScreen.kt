@@ -29,7 +29,7 @@ import com.group3.splurge.viewmodel.ExpenseViewModel
 fun ExpenseOverviewScreen(
     onNavigateToAddExpense: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
-    onNavigateToEditExpense: (Int) -> Unit = {}, // edit navigation
+    onNavigateToEditExpense: (Int) -> Unit = {},
     viewModel: ExpenseViewModel = hiltViewModel()
 ) {
     val expenses by viewModel.expenses.collectAsState()
@@ -98,7 +98,7 @@ fun ExpenseOverviewScreen(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onNavigateToEditExpense(expense.expenseId) }, // Make card clickable
+                                .clickable { onNavigateToEditExpense(expense.expenseId) },
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surface

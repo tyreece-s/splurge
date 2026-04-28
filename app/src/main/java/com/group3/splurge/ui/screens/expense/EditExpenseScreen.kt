@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.Recurrence
@@ -36,11 +37,13 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditExpenseScreen(
-    expense: Expense,
+    expenseId: Int,
     onNavigateBack: () -> Unit = {},
     onAddCategory: () -> Unit = {},
-    viewModel: ExpenseViewModel = viewModel()
+    viewModel: ExpenseViewModel = hiltViewModel()
 ) {
+    val expense = viewModel.getExpense(expenseId)
+
     val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
 
     var amount: Double? by remember { mutableStateOf(expense.value) }
@@ -86,13 +89,6 @@ fun EditExpenseScreen(
         RecurrenceUiModel("Weekly", Icons.Outlined.EventRepeat, Recurrence.WEEKLY),
         RecurrenceUiModel("Monthly", Icons.Outlined.EventRepeat, Recurrence.MONTHLY),
         RecurrenceUiModel("Yearly", Icons.Outlined.EventRepeat, Recurrence.YEARLY)
-    )
-
-    val sampleCategories = listOf(
-        CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
-        CategoryUiModel("Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
-        CategoryUiModel("Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED)),
-        CategoryUiModel("Leisure", Icons.Default.Movie, Color(0xFFDB2777)),
     )
 
     Column(
@@ -360,23 +356,5 @@ fun EditExpenseScreen(
                 }
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun EditExpenseScreenPreview() {
-    SplurgeTheme {
-        EditExpenseScreen(
-            expense = Expense(
-                expenseId = 1,
-                categoryId = 1,
-                value = 185.00,
-                createdAt = OffsetDateTime.now(),
-                description = "Lunch at The Grind",
-                photoUrl = null,
-                recurrence = Recurrence.NEVER
-            )
-        )
     }
 }

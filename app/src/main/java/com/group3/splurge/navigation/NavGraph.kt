@@ -21,14 +21,10 @@ import com.group3.splurge.ui.screens.auth.SignupScreen
 import com.group3.splurge.ui.screens.budget.BudgetCreateScreen
 import com.group3.splurge.ui.screens.budget.BudgetIndexScreen
 import com.group3.splurge.ui.screens.category.AddCategoryScreen
-
 import com.group3.splurge.ui.screens.expense.AddExpenseScreen
 import com.group3.splurge.ui.screens.expense.ExpenseOverviewScreen
 import com.group3.splurge.viewmodel.AuthViewModel
-import com.group3.splurge.viewmodel.ExpenseViewModel
 import com.group3.splurge.ui.screens.expense.EditExpenseScreen
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 
 @Composable
 fun NavGraph(
@@ -36,7 +32,6 @@ fun NavGraph(
     modifier: Modifier = Modifier
 ) {
     val authViewModel: AuthViewModel = hiltViewModel()
-    val expenseViewModel: ExpenseViewModel = hiltViewModel()
 
     val startDestination = if (authViewModel.isUserLoggedIn()) {
         Screen.Home.route
@@ -62,7 +57,6 @@ fun NavGraph(
             PlaceholderScreen("Dashboard", navController = navController)
         }
 
-        // Expense screens
         composable(Screen.Expenses.route) {
             ExpenseOverviewScreen(
                 onNavigateToAddExpense = { navController.navigate(Screen.AddExpense.route) },
@@ -80,23 +74,16 @@ fun NavGraph(
             )
         }
 
-        // Edit Expense screen
         composable(
             route = Screen.EditExpense.route
         ) { backStackEntry ->
             val expenseId = backStackEntry.arguments?.getString("expenseId")?.toIntOrNull() ?: 0
-            val expenses by expenseViewModel.expenses.collectAsState()
-            val expense = expenses.find { it.expenseId == expenseId }
 
-            if (expense != null) {
-                EditExpenseScreen(
-                    expense = expense,
-                    onNavigateBack = { navController.popBackStack() },
-                    onAddCategory = { navController.navigate(Screen.AddCategory.route) }
-                )
-            } else {
-                navController.popBackStack()
-            }
+            EditExpenseScreen(
+                expenseId = expenseId,
+                onNavigateBack = { navController.popBackStack() },
+                onAddCategory = { navController.navigate(Screen.AddCategory.route) }
+            )
         }
 
         composable(Screen.AddCategory.route) {

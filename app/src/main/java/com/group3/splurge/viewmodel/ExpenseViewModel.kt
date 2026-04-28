@@ -54,6 +54,10 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
+    fun getExpense(id: Int): Expense {
+        return expenseDao.getExpense(id)
+    }
+
     fun getAllCategories(): Flow<List<Category>> {
         // TODO: There should be some error handling here
         val userId = authRepo.getCurrentUser()?.uid!!
@@ -105,7 +109,7 @@ class ExpenseViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 expenseDao.deleteExpense(expense)
-                loadExpenses()  // refreshes list
+                loadExpenses()
             } catch (e: Exception) {
                 e.printStackTrace()
             }
