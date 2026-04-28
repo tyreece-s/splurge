@@ -42,10 +42,10 @@ fun AddExpenseScreen(
 
     // Sample categories using the new CategoryUiModel (icon as String, colorHex as String)
     val sampleCategories = listOf(
-        CategoryUiModel("1", "Food", "restaurant", "#EA580C"),
-        CategoryUiModel("2", "Shopping", "shopping_bag", "#2563EB"),
-        CategoryUiModel("3", "Transport", "directions_car", "#7C3AED"),
-        CategoryUiModel("4", "Leisure", "movie", "#DB2777"),
+        CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
+        CategoryUiModel("Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
+        CategoryUiModel("Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED)),
+        CategoryUiModel("Leisure", Icons.Default.Movie, Color(0xFFDB2777)),
     )
 
     Column(
@@ -164,7 +164,7 @@ fun AddExpenseScreen(
                 if (amountValue != null && selectedCategory != null) {
                     viewModel.saveExpense(
                         amount = amountValue,
-                        categoryId = selectedCategory!!.id.toInt(),
+                        categoryId = 0,
                         description = description
                     )
                     onNavigateBack()
@@ -195,8 +195,8 @@ fun AddExpenseScreen(
             // Convert String colorHex to Color using parseColor
             PickerItem(
                 label = category.label,
-                icon = textToIcon(category.icon),
-                color = Color(AndroidColor.parseColor(category.colorHex)),
+                icon = category.icon,
+                color = category.color,
                 onClick = {
                     selectedCategory = category
                     showCategoryPicker = false
