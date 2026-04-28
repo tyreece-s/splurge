@@ -92,6 +92,7 @@ class ExpenseViewModel @Inject constructor(
                 )
 
                 expenseDao.insertExpense(expense)
+                loadExpenses()  // refreshes list
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
@@ -104,6 +105,18 @@ class ExpenseViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 expenseDao.deleteExpense(expense)
+                loadExpenses()  // refreshes list
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun updateExpense(expense: Expense) {
+        viewModelScope.launch {
+            try {
+                expenseDao.updateExpense(expense)
+                loadExpenses()
             } catch (e: Exception) {
                 e.printStackTrace()
             }

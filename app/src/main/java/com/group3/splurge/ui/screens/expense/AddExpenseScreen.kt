@@ -31,6 +31,7 @@ import com.group3.splurge.viewmodel.ExpenseViewModel
 import kotlinx.coroutines.flow.map
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,13 +72,13 @@ fun AddExpenseScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background) // TODO: Use theme colors
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)
-                .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)) // TODO: Use theme colors
+                .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
         ) {
             Row(
                 modifier = Modifier
@@ -86,19 +87,17 @@ fun AddExpenseScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    onClick = { onNavigateBack() }
-                ) {
+                IconButton(onClick = { onNavigateBack() }) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Close",
-                        tint = Color.White // TODO: Use theme colors
+                        tint = Color.White
                     )
                 }
 
                 Text(
                     text = "Add Expense",
-                    color = Color.White, // TODO: Use theme colors
+                    color = Color.White,
                     style = AppTypography.titleMedium
                 )
 
@@ -162,12 +161,20 @@ fun AddExpenseScreen(
                 .height(56.dp),
             shape = RoundedCornerShape(28.dp),
             onClick = {
+                var hasError = false
+
                 if (amount == null) {
                     amountError = "Please enter an amount"
+                    hasError = true
+                } else {
+                    amountError = null
                 }
 
                 if (categoryId == null) {
                     categoryError = "Please pick a category"
+                    hasError = true
+                } else {
+                    categoryError = null
                 }
 
                 if (amountError == null && categoryError == null) {
@@ -183,13 +190,13 @@ fun AddExpenseScreen(
                 }
             },
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary, // TODO: Use them colors
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant // TODO: Use them colors
+                containerColor = MaterialTheme.colorScheme.primary,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
             Text(
                 text = "Save Expense",
-                color = MaterialTheme.colorScheme.onPrimary, // TODO: Use them colors
+                color = MaterialTheme.colorScheme.onPrimary,
                 style = AppTypography.bodyMedium
             )
         }
@@ -202,18 +209,16 @@ fun AddExpenseScreen(
                     if (amount == null) {
                         amountError = "Please enter an amount"
                     }
-
                     showAmountSheet = false
                 },
-                onConfirm = {input ->
+                onConfirm = { input ->
                     if (input.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
                         amount = input.toDoubleOrNull()
-                        amountFormatted = "R${String.format("%.2f", amount)}"
+                        amountFormatted = String.format(Locale.US, "R%.2f", amount)
                         amountError = null
                     } else {
                         amountError = "Please enter a valid number"
                     }
-
                     showAmountSheet = false
                 }
             )
@@ -227,7 +232,6 @@ fun AddExpenseScreen(
                     if (categoryId == null) {
                         categoryError = "Please pick a category"
                     }
-
                     showCategoryPicker = false
                 }
             ) { item ->
@@ -250,7 +254,6 @@ fun AddExpenseScreen(
                             categoryId = item.categoryId
                             categoryName = item.name
                             categoryError = null
-
                             showCategoryPicker = false
                         }
                     )
@@ -267,7 +270,6 @@ fun AddExpenseScreen(
                 },
                 onConfirm = {
                     date = it
-
                     showDatePicker = false
                 }
             )

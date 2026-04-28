@@ -1,5 +1,6 @@
 package com.group3.splurge.ui.screens.expense
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,6 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
+import com.group3.splurge.navigation.Screen
 import com.group3.splurge.ui.components.expense.ExpenseRow
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.ExpenseViewModel
@@ -25,6 +29,7 @@ import com.group3.splurge.viewmodel.ExpenseViewModel
 fun ExpenseOverviewScreen(
     onNavigateToAddExpense: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
+    onNavigateToEditExpense: (Int) -> Unit = {}, // edit navigation
     viewModel: ExpenseViewModel = hiltViewModel()
 ) {
     val expenses by viewModel.expenses.collectAsState()
@@ -91,7 +96,9 @@ fun ExpenseOverviewScreen(
                         key = { it.expenseId }
                     ) { expense ->
                         Card(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onNavigateToEditExpense(expense.expenseId) }, // Make card clickable
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surface
