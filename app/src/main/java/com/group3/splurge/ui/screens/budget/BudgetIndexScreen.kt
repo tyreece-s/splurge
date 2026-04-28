@@ -42,6 +42,7 @@ fun BudgetIndexScreen(
 ) {
     val budgets by viewModel.budgets.collectAsState()
     val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+    val expenses by viewModel.expenses.collectAsState()
 
     BudgetIndexContent(
         budgets = budgets.mapNotNull { budget ->
@@ -50,10 +51,16 @@ fun BudgetIndexScreen(
             if (category == null){
                 null
             } else {
+                val spentAmount = expenses
+                    .filter { // filter checks for expenses created this year and current month
+                        it.categoryId == budget.categoryId && it.createdAt.year == budget.year && it.createdAt.monthValue == budget.month
+                    }
+                    .sumOf { it.value }
+
                 BudgetCardUiModel(
                     categoryName = category.name,
                     dateRange = "${budget.month}/${budget.year}", // need to fix this one
-                    spentAmount = 0.0,
+                    spentAmount = spentAmount,
                     budgetAmount = budget.value,
                     icon = textToIcon(category.icon),
                     iconColor = hexToColor(category.color)

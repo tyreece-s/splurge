@@ -115,17 +115,16 @@ fun ExpenseOverviewScreen(
                             ) {
                                 val category = categories.find {
                                     it.categoryId == expense.categoryId
-                                }!! // TODO: Error handling
-
+                                } // TODO: Error handling
+                                // note all I removed was the !! above and updated below component
                                 ExpenseRow(
-                                    title = category.name,
+                                    title = category?.name ?: "Unknown Category",
                                     description = expense.description ?: "No description",
                                     amount = "R ${"%.2f".format(expense.value)}",
-                                    icon = textToIcon(category.icon),
-                                    iconColor = hexToColor(category.color),
+                                    icon = category?.let { textToIcon(it.icon) } ?: Icons.Default.Receipt,
+                                    iconColor = category?.let { hexToColor(it.color) } ?: MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.weight(1f)
-                                )
-
+                                    )
                                 IconButton(
                                     onClick = { viewModel.deleteExpense(expense) }
                                 ) {

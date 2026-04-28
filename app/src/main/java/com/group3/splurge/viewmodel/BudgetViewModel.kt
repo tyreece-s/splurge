@@ -74,4 +74,11 @@ class BudgetViewModel @Inject constructor(
         }
     }
 
+    val expenses = expenseDao.getAllExpenses()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
 }
