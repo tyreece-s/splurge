@@ -20,6 +20,7 @@ import com.group3.splurge.ui.screens.auth.LoginScreen
 import com.group3.splurge.ui.screens.auth.SignupScreen
 import com.group3.splurge.ui.screens.budget.BudgetCreateScreen
 import com.group3.splurge.ui.screens.budget.BudgetIndexScreen
+import com.group3.splurge.ui.screens.category.AddCategoryScreen
 
 import com.group3.splurge.ui.screens.expense.AddExpenseScreen
 import com.group3.splurge.ui.screens.expense.ExpenseOverviewScreen
@@ -66,6 +67,12 @@ fun NavGraph(
 
         composable(Screen.AddExpense.route) {
             AddExpenseScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.AddCategory.route) {
+            AddCategoryScreen(
                 onNavigateBack = { navController.popBackStack() }
             )
         }

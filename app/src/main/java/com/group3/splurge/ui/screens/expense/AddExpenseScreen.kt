@@ -87,7 +87,8 @@ fun AddExpenseScreen(
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = "Close",
-                    tint = Color.White // TODO: Use theme colors
+                    tint = Color.White // TO
+                // DO: Use theme colors
                 )
 
                 Text(
