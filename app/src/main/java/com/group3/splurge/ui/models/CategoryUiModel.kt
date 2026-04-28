@@ -6,6 +6,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 data class CategoryUiModel(
     val id: String,
     val label: String,
-    val icon: ImageVector,
-    val color: Color
+    val icon: String,
+    val colorHex: String
 )
