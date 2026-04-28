@@ -14,20 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Flight
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MedicalServices
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.outlined.AddBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -36,9 +26,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButtonDefaults.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,18 +36,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.group3.splurge.data.local.entities.Category
+import com.group3.splurge.navigation.Screen
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
-import com.group3.splurge.ui.models.CategoryUiModel
+import com.group3.splurge.ui.converters.hexToColor
+import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.theme.AppTypography
-import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.BudgetViewModel
 import java.time.LocalDate
 
@@ -66,17 +56,26 @@ fun BudgetCreateScreen(
     navController: NavController,
     viewModel: BudgetViewModel = hiltViewModel()
 ){
+    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+
     var budgetValue by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }
+    var selectedCategory by remember { mutableStateOf<Category?>(null) }
 
     var showCategoryPicker by remember { mutableStateOf(false) }
     var showBudgetValuePicker by remember { mutableStateOf(false) }
 
+    var budgetValueError by remember { mutableStateOf<String?>(null) }
+    var categoryError by remember { mutableStateOf<String?>(null) }
+
     BudgetCreateContent(
         budgetValue = budgetValue,
         selectedCategory = selectedCategory,
+        categories = categories,
+
         showCategoryPicker = showCategoryPicker,
         showBudgetValuePicker = showBudgetValuePicker,
+        budgetValueError = budgetValueError,
+        categoryError = categoryError,
 
         onCategoryClick = { showCategoryPicker = true },
         onBudgetValueClick = { showBudgetValuePicker = true },
@@ -86,27 +85,37 @@ fun BudgetCreateScreen(
 
         onBudgetValueConfirmed = { value ->
             budgetValue = value
+            budgetValueError = null
             showBudgetValuePicker = false
         },
         onCategorySelected = { category ->
-            selectedCategory = category
-            showCategoryPicker = false
+            if (category.categoryId == -1){
+                showCategoryPicker = false
+                navController.navigate(Screen.AddCategory.route)
+            } else {
+                selectedCategory = category
+                categoryError = null
+                showCategoryPicker = false
+            }
         },
 
         onSaveClick = {
             val value = budgetValue.toDoubleOrNull()
             val currentDate = LocalDate.now()
 
+            budgetValueError = if (value == null) "Please enter a valid budget value" else null
+            categoryError = if (selectedCategory == null) "Please select a category" else null
+
+
             if (value != null && selectedCategory != null) {
                 viewModel.addBudget(
-                    categoryId = 0, // need to wire this up to the correct category ID
+                    categoryId = selectedCategory!!.categoryId, // need to wire this up to the correct category ID
                     value = value,
                     year = currentDate.year,
                     month = currentDate.monthValue
                 )
+                navController.popBackStack()
             }
-
-            navController.popBackStack()
         },
         onNavigateBack = {
             navController.popBackStack()
@@ -117,36 +126,26 @@ fun BudgetCreateScreen(
 @Composable
 fun BudgetCreateContent(
     budgetValue: String,
-    selectedCategory: CategoryUiModel?,
+    selectedCategory: Category?,
+    categories: List<Category>,
+
     showCategoryPicker: Boolean,
     showBudgetValuePicker: Boolean,
+    budgetValueError: String?,
+    categoryError: String?,
 
     onBudgetValueClick: () -> Unit,
     onCategoryClick: () -> Unit,
     onSaveClick: () -> Unit,
 
     onBudgetValueConfirmed: (String) -> Unit,
-    onCategorySelected: (CategoryUiModel) -> Unit,
+    onCategorySelected: (Category) -> Unit,
 
     onDismissBudgetValuePicker: () -> Unit,
     onDismissCategoryPicker: () -> Unit,
 
     onNavigateBack: () -> Unit
 ) {
-    val categories = listOf(
-        CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
-        CategoryUiModel("Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
-        CategoryUiModel("Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED)),
-        CategoryUiModel("Leisure", Icons.Default.Movie, Color(0xFFDB2777)),
-        CategoryUiModel("Health", Icons.Default.MedicalServices, Color(0xFF16A34A)),
-        CategoryUiModel("Home", Icons.Default.Home, Color(0xFF4F46E5)),
-        CategoryUiModel("Education", Icons.Default.School, Color(0xFFD97706)),
-        CategoryUiModel("Travel", Icons.Default.Flight, Color(0xFF0891B2)),
-        CategoryUiModel("Sports", Icons.Default.FitnessCenter, Color(0xFFDC2626)),
-        CategoryUiModel("Finance", Icons.Default.AccountBalance, Color(0xFF059669)),
-        CategoryUiModel("Bills", Icons.Default.Payments, Color(0xFF6366F1))
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -204,13 +203,15 @@ fun BudgetCreateContent(
                 title = "Budget Value",
                 description = if (budgetValue.isBlank()) "Enter value here" else "R$budgetValue",
                 icon = Icons.Default.AccountBalanceWallet,
+                errorMessage = budgetValueError,
                 onClick = onBudgetValueClick
             )
 
             FormRow(
                 title = "Category",
-                description = selectedCategory?.label ?: "Select category",
+                description = selectedCategory?.name ?: "Select category",
                 icon = Icons.Default.Category,
+                errorMessage = categoryError,
                 onClick = onCategoryClick
             )
         }
@@ -251,40 +252,48 @@ fun BudgetCreateContent(
         )
     }
 
-    if (showCategoryPicker){
+    if (showCategoryPicker) {
         BottomSheetPicker(
             title = "Select Category",
             items = categories,
             onDismissRequest = onDismissCategoryPicker
         ) { category ->
-            PickerItem(
-                label = category.label,
-                icon = category.icon,
-                color = category.color,
-                onClick = { onCategorySelected(category) }
-            )
+            if (category.categoryId == -1) {
+                PickerItem(
+                    label = category.name,
+                    icon = Icons.Outlined.AddBox,
+                    color = Color.DarkGray,
+                    onClick = { onCategorySelected(category) }
+                )
+            } else {
+                PickerItem(
+                    label = category.name,
+                    icon = textToIcon(category.icon),
+                    color = hexToColor(category.color),
+                    onClick = { onCategorySelected(category) }
+                )
+            }
         }
     }
 }
 
-
-@Preview(showBackground = true)
-@Composable
-fun BudgetCreateScreenPreview() {
-    SplurgeTheme {
-        BudgetCreateContent(
-            budgetValue = "2500",
-            selectedCategory = CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
-            showCategoryPicker = false,
-            showBudgetValuePicker = false,
-            onBudgetValueClick = {},
-            onCategoryClick = {},
-            onSaveClick = {},
-            onBudgetValueConfirmed = {},
-            onCategorySelected = {},
-            onDismissCategoryPicker = {},
-            onDismissBudgetValuePicker = {},
-            onNavigateBack = {}
-        )
-    }
-}
+//@Preview(showBackground = true)
+//@Composable
+//fun BudgetCreateScreenPreview() {
+//    SplurgeTheme {
+//        BudgetCreateContent(
+//            budgetValue = "2500",
+//            selectedCategory = CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
+//            showCategoryPicker = false,
+//            showBudgetValuePicker = false,
+//            onBudgetValueClick = {},
+//            onCategoryClick = {},
+//            onSaveClick = {},
+//            onBudgetValueConfirmed = {},
+//            onCategorySelected = {},
+//            onDismissCategoryPicker = {},
+//            onDismissBudgetValuePicker = {},
+//            onNavigateBack = {}
+//        )
+//    }
+//}
