@@ -28,9 +28,9 @@ data class Category(
     @ColumnInfo(name = "name")
     val name: String,
 
-    @ColumnInfo(name = "icon_url")
-    val iconUrl: String,
+    @ColumnInfo(name = "icon")
+    val icon: String,
 
     @ColumnInfo(name = "color")
-    val color: CategoryColor
+    val color: String
 )
