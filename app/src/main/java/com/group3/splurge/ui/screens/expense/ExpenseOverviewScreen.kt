@@ -21,6 +21,8 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.group3.splurge.navigation.Screen
 import com.group3.splurge.ui.components.expense.ExpenseRow
+import com.group3.splurge.ui.converters.hexToColor
+import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.ExpenseViewModel
 
@@ -34,6 +36,8 @@ fun ExpenseOverviewScreen(
 ) {
     val expenses by viewModel.expenses.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+
+    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
 
     Scaffold(
         topBar = {
@@ -109,12 +113,16 @@ fun ExpenseOverviewScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                val category = categories.find {
+                                    it.categoryId == expense.categoryId
+                                }!! // TODO: Error handling
+
                                 ExpenseRow(
-                                    title = "Expense",
+                                    title = category.name,
                                     description = expense.description ?: "No description",
                                     amount = "R ${"%.2f".format(expense.value)}",
-                                    icon = Icons.Default.Receipt,
-                                    iconColor = MaterialTheme.colorScheme.primary,
+                                    icon = textToIcon(category.icon),
+                                    iconColor = hexToColor(category.color),
                                     modifier = Modifier.weight(1f)
                                 )
 
