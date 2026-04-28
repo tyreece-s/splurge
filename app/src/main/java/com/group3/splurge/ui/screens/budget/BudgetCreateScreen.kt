@@ -1,15 +1,23 @@
 package com.group3.splurge.ui.screens.budget
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Flight
@@ -21,14 +29,21 @@ import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButtonDefaults.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -92,8 +107,10 @@ fun BudgetCreateScreen(
             }
 
             navController.popBackStack()
-        }
-
+        },
+        onNavigateBack = {
+            navController.popBackStack()
+        },
     )
 }
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,7 +129,9 @@ fun BudgetCreateContent(
     onCategorySelected: (CategoryUiModel) -> Unit,
 
     onDismissBudgetValuePicker: () -> Unit,
-    onDismissCategoryPicker: () -> Unit
+    onDismissCategoryPicker: () -> Unit,
+
+    onNavigateBack: () -> Unit
 ) {
     val categories = listOf(
         CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
@@ -131,31 +150,89 @@ fun BudgetCreateContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
-            .padding(16.dp)
-    ){
-        Text("Add Budget", style = AppTypography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .background(
+                    Color(0xFFD7C4FF),
+                    shape = RoundedCornerShape(
+                        bottomStart = 32.dp,
+                        bottomEnd = 32.dp
+                    )
+                )
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 24.dp, start = 16.dp, end = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Close",
+                        tint = Color.White
+                    )
+                }
 
-        Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    text = "Add Budget",
+                    color = Color.White,
+                    style = AppTypography.titleMedium
+                )
 
-        FormRow(
-            title = "Budget Value",
-            description = if (budgetValue.isBlank()) "Enter Value Here" else "ZAR $budgetValue",
-            icon = Icons.Default.AccountBalanceWallet,
-            onClick = onBudgetValueClick
-        )
+                Spacer(modifier = Modifier.size(48.dp))
+            }
+        }
 
-        FormRow(
-            title = "Category",
-            description = selectedCategory?.label ?: "Select category",
-            icon = Icons.Default.Category,
-            onClick = onCategoryClick
-        )
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .offset(y = (-60).dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
+            FormRow(
+                title = "Budget Value",
+                description = if (budgetValue.isBlank()) "Enter value here" else "R$budgetValue",
+                icon = Icons.Default.AccountBalanceWallet,
+                onClick = onBudgetValueClick
+            )
+
+            FormRow(
+                title = "Category",
+                description = selectedCategory?.label ?: "Select category",
+                icon = Icons.Default.Category,
+                onClick = onCategoryClick
+            )
+        }
 
         Spacer(modifier = Modifier.weight(1f))
 
-        Button(onClick = onSaveClick) {
-            Text("Save Budget")
+        Button(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp)
+                .height(56.dp),
+            shape = RoundedCornerShape(28.dp),
+            onClick = onSaveClick,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary
+            )
+        ) {
+            Text(
+                text = "Save Budget",
+                color = MaterialTheme.colorScheme.onPrimary,
+                style = AppTypography.bodyMedium
+            )
         }
     }
     if (showBudgetValuePicker) {
@@ -206,7 +283,8 @@ fun BudgetCreateScreenPreview() {
             onBudgetValueConfirmed = {},
             onCategorySelected = {},
             onDismissCategoryPicker = {},
-            onDismissBudgetValuePicker = {}
+            onDismissBudgetValuePicker = {},
+            onNavigateBack = {}
         )
     }
 }
