@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -14,14 +13,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.group3.splurge.data.local.entities.Recurrence
+import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.models.CategoryUiModel
+import com.group3.splurge.ui.models.RecurrenceUiModel
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
-import com.group3.splurge.viewmodel.ExpenseViewModel
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 
@@ -29,16 +29,33 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun AddExpenseScreen(
     onNavigateBack: () -> Unit = {},
-    viewModel: ExpenseViewModel = hiltViewModel()
+    // viewModel: ExpenseViewModel = hiltViewModel()
 ) {
-    var amount by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }
-    var description by remember { mutableStateOf("") }
+    var amount: Double? by remember { mutableStateOf(null) }
+    var categoryId: Int? by remember { mutableStateOf(null) }
+    var description: String? by remember { mutableStateOf(null) }
+    var recurrenceOption: Recurrence by remember { mutableStateOf(Recurrence.NEVER) }
+
+    var categoryName: String? by remember { mutableStateOf(null) }
+    var recurrenceFormatted: String by remember { mutableStateOf("Never") }
+    var formattedAmount: String? by remember { mutableStateOf(null) }
+
     var showCategoryPicker by remember { mutableStateOf(false) }
+    var showAmountSheet by remember { mutableStateOf(false) }
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showDescriptionSheet by remember { mutableStateOf(false) }
+    var showRecurrencePicker by remember { mutableStateOf(false) }
 
     val currentDate = OffsetDateTime.now().format(DateTimeFormatter.ofPattern("dd MMM yyyy"))
 
-    // Sample categories using the new CategoryUiModel (icon as String, colorHex as String)
+    val recurrenceOptions = listOf(
+        RecurrenceUiModel("Never", Icons.Outlined.Close, Recurrence.NEVER),
+        RecurrenceUiModel("Daily", Icons.Outlined.EventRepeat, Recurrence.DAILY),
+        RecurrenceUiModel("Weekly", Icons.Outlined.EventRepeat, Recurrence.WEEKLY),
+        RecurrenceUiModel("Monthly", Icons.Outlined.EventRepeat, Recurrence.MONTHLY),
+        RecurrenceUiModel("Yearly", Icons.Outlined.EventRepeat, Recurrence.YEARLY)
+    )
+
     val sampleCategories = listOf(
         CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
         CategoryUiModel("Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
@@ -49,42 +66,37 @@ fun AddExpenseScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.background) // TODO: Use theme colors
     ) {
-        // Top header bar
-        Surface(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(200.dp),
-            shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp),
-            color = MaterialTheme.colorScheme.primaryContainer
+                .height(200.dp)
+                .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)) // TODO: Use theme colors
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 48.dp, start = 16.dp, end = 16.dp),
+                    .padding(top = 24.dp, start = 16.dp, end = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Close",
+                    tint = Color.White // TODO: Use theme colors
+                )
 
                 Text(
                     text = "Add Expense",
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = Color.White, // TODO: Use theme colors
                     style = AppTypography.titleMedium
                 )
 
-                Spacer(modifier = Modifier.size(48.dp))
+                Spacer(modifier = Modifier.size(24.dp))
             }
         }
 
-        // Form card
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -94,32 +106,17 @@ fun AddExpenseScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
-            // Amount field
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Amount",
-                    style = AppTypography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                OutlinedTextField(
-                    value = amount,
-                    onValueChange = { newAmount ->
-                        if (newAmount.isEmpty() || newAmount.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
-                            amount = newAmount
-                        }
-                    },
-                    placeholder = { Text("0.00") },
-                    leadingIcon = { Text("R", color = MaterialTheme.colorScheme.primary) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    singleLine = true
-                )
-            }
+            FormRow(
+                title = "Amount",
+                icon = Icons.Outlined.Money,
+                description = formattedAmount ?: "Enter an amount",
+                onClick = { showAmountSheet = true }
+            )
 
             FormRow(
                 title = "Category",
                 icon = Icons.Outlined.Category,
-                description = selectedCategory?.label ?: "Select a category",
+                description = categoryName ?: "Select a category",
                 onClick = { showCategoryPicker = true }
             )
 
@@ -127,30 +124,26 @@ fun AddExpenseScreen(
                 title = "Date",
                 icon = Icons.Outlined.CalendarToday,
                 description = currentDate,
-                onClick = { }
+                onClick = { showDatePicker = true }
             )
 
             FormRow(
                 title = "Description",
                 icon = Icons.Outlined.Description,
-                description = description.ifBlank { "Optional" },
-                onClick = { }
+                description = description ?: "Optional",
+                onClick = { showDescriptionSheet = true }
+            )
+
+            FormRow(
+                title = "Recurrence",
+                icon = Icons.Outlined.Autorenew,
+                description = recurrenceFormatted,
+                onClick = { showRecurrencePicker = true }
             )
         }
 
-        // Dscrpt input
-        OutlinedTextField(
-            value = description,
-            onValueChange = { description = it },
-            label = { Text("Description (optional)") },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-        )
-
         Spacer(modifier = Modifier.weight(1f))
 
-        // Save button
         Button(
             modifier = Modifier
                 .fillMaxWidth()
@@ -158,46 +151,81 @@ fun AddExpenseScreen(
                 .height(56.dp),
             shape = RoundedCornerShape(28.dp),
             onClick = {
-                val amountValue = amount.toDoubleOrNull()
-                if (amountValue != null && selectedCategory != null) {
-                    viewModel.saveExpense(
-                        amount = amountValue,
-                        categoryId = 0,
-                        description = description
-                    )
-                    onNavigateBack()
-                }
+                // TODO
             },
-            enabled = amount.isNotBlank() && selectedCategory != null,
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                containerColor = MaterialTheme.colorScheme.primary, // TODO: Use them colors
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant // TODO: Use them colors
             )
         ) {
             Text(
                 text = "Save Expense",
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = MaterialTheme.colorScheme.onPrimary, // TODO: Use them colors
                 style = AppTypography.bodyMedium
             )
         }
     }
 
-    // Category picker bottom sheet
+    if (showAmountSheet) {
+        BottomSheetField(
+            name = "Amount",
+            title = "Enter An Amount",
+            onDismiss = {
+                // TODO
+            },
+            onConfirm = {
+                // TODO
+            }
+        )
+    }
+
     if (showCategoryPicker) {
         BottomSheetPicker(
             title = "Select Category",
             items = sampleCategories,
-            onDismissRequest = { showCategoryPicker = false }
-        ) { category ->
-            // Convert String icon to ImageVector using textToIcon
-            // Convert String colorHex to Color using parseColor
+            onDismissRequest = {
+                // TODO
+            }
+        ) { item ->
             PickerItem(
-                label = category.label,
-                icon = category.icon,
-                color = category.color,
+                label = item.label,
+                icon = item.icon,
+                color = item.color,
                 onClick = {
-                    selectedCategory = category
-                    showCategoryPicker = false
+                    // TODO
+                }
+            )
+        }
+    }
+
+    // TODO: Date picker
+
+    if (showDescriptionSheet) {
+        BottomSheetField(
+            name = "Description",
+            title = "Enter a Description",
+            onDismiss = {
+                // TODO
+            },
+            onConfirm = {
+                // TODO
+            }
+        )
+    }
+
+    if (showRecurrencePicker) {
+        BottomSheetPicker(
+            title = "Choose Recurrence Period",
+            items = recurrenceOptions,
+            onDismissRequest = {
+                // TODO
+            }
+        ) { item ->
+            PickerItem(
+                label = item.label,
+                icon = item.icon,
+                onClick = {
+                    // TODO
                 }
             )
         }
