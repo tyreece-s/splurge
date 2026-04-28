@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
@@ -41,10 +42,14 @@ import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.models.ColorUiModel
 import com.group3.splurge.ui.models.IconUiModel
 import com.group3.splurge.ui.theme.AppTypography
+import com.group3.splurge.viewmodel.CategoryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-public fun AddCategoryScreen() {
+public fun AddCategoryScreen(
+    onNavigateBack: () -> Unit = {},
+    viewModel: CategoryViewModel = hiltViewModel()
+) {
     var showNameSheet by remember { mutableStateOf(false) }
     var showColorPicker by remember { mutableStateOf(false) }
     var showIconPicker by remember { mutableStateOf(false) }
@@ -123,7 +128,9 @@ public fun AddCategoryScreen() {
             shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
             contentPadding = PaddingValues(),
-            onClick = { /* TODO */ }
+            onClick = {
+                onNavigateBack()
+            }
         ) {
             Box(
                 modifier = Modifier
