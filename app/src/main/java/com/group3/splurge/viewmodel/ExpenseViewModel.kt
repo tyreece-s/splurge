@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
 import javax.inject.Inject
+import androidx.room.Update
 
 @HiltViewModel
 class ExpenseViewModel @Inject constructor(
@@ -66,6 +67,7 @@ class ExpenseViewModel @Inject constructor(
                     recurrence = recurrence
                 )
                 expenseDao.insertExpense(expense)
+                loadExpenses()  // refreshes list
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
@@ -78,6 +80,18 @@ class ExpenseViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 expenseDao.deleteExpense(expense)
+                loadExpenses()  // refreshes list
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun updateExpense(expense: Expense) {
+        viewModelScope.launch {
+            try {
+                expenseDao.updateExpense(expense)
+                loadExpenses()
             } catch (e: Exception) {
                 e.printStackTrace()
             }

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
@@ -23,15 +24,17 @@ import com.group3.splurge.ui.models.CategoryUiModel
 import com.group3.splurge.ui.models.RecurrenceUiModel
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
+import com.group3.splurge.viewmodel.ExpenseViewModel
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddExpenseScreen(
     onNavigateBack: () -> Unit = {},
     onAddCategory: () -> Unit = {},
-    // viewModel: ExpenseViewModel = hiltViewModel()
+    viewModel: ExpenseViewModel = hiltViewModel()
 ) {
     var amount: Double? by remember { mutableStateOf(null) }
     var categoryId: Int? by remember { mutableStateOf(null) }
@@ -65,19 +68,19 @@ fun AddExpenseScreen(
         CategoryUiModel("Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
         CategoryUiModel("Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED)),
         CategoryUiModel("Leisure", Icons.Default.Movie, Color(0xFFDB2777)),
-        CategoryUiModel("AddCategory",Icons.Default.PlusOne, Color.DarkGray)
+        CategoryUiModel("AddCategory", Icons.Default.PlusOne, Color.DarkGray)
     )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background) // TODO: Use theme colors
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)
-                .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)) // TODO: Use theme colors
+                .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
         ) {
             Row(
                 modifier = Modifier
@@ -86,19 +89,17 @@ fun AddExpenseScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    onClick = { onNavigateBack() }
-                ) {
+                IconButton(onClick = { onNavigateBack() }) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Close",
-                        tint = Color.White // TODO: Use theme colors
+                        tint = Color.White
                     )
                 }
 
                 Text(
                     text = "Add Expense",
-                    color = Color.White, // TODO: Use theme colors
+                    color = Color.White,
                     style = AppTypography.titleMedium
                 )
 
@@ -162,26 +163,40 @@ fun AddExpenseScreen(
                 .height(56.dp),
             shape = RoundedCornerShape(28.dp),
             onClick = {
+                var hasError = false
+
                 if (amount == null) {
                     amountError = "Please enter an amount"
+                    hasError = true
+                } else {
+                    amountError = null
                 }
 
                 if (categoryId == null) {
                     categoryError = "Please pick a category"
+                    hasError = true
+                } else {
+                    categoryError = null
                 }
 
-                if (amountError == null && categoryError == null) {
-                    // TODO: Push to repo
+                if (!hasError) {
+                    viewModel.saveExpense(
+                        amount = amount!!,
+                        categoryId = categoryId!!,
+                        description = description ?: "",
+                        recurrence = recurrenceOption
+                    )
+                    onNavigateBack()
                 }
             },
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary, // TODO: Use them colors
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant // TODO: Use them colors
+                containerColor = MaterialTheme.colorScheme.primary,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
             Text(
                 text = "Save Expense",
-                color = MaterialTheme.colorScheme.onPrimary, // TODO: Use them colors
+                color = MaterialTheme.colorScheme.onPrimary,
                 style = AppTypography.bodyMedium
             )
         }
@@ -194,18 +209,16 @@ fun AddExpenseScreen(
                     if (amount == null) {
                         amountError = "Please enter an amount"
                     }
-
                     showAmountSheet = false
                 },
-                onConfirm = {input ->
+                onConfirm = { input ->
                     if (input.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
                         amount = input.toDoubleOrNull()
-                        amountFormatted = "R${String.format("%.2f", amount)}"
+                        amountFormatted = String.format(Locale.US, "R%.2f", amount)
                         amountError = null
                     } else {
                         amountError = "Please enter a valid number"
                     }
-
                     showAmountSheet = false
                 }
             )
@@ -219,19 +232,15 @@ fun AddExpenseScreen(
                     if (categoryId == null) {
                         categoryError = "Please pick a category"
                     }
-
                     showCategoryPicker = false
                 }
             ) { item ->
-                if (item.label == "AddCategory")
-                {
+                if (item.label == "AddCategory") {
                     PickerItem(
                         label = item.label,
                         icon = item.icon,
                         color = item.color,
-                        onClick = {
-                            onAddCategory()
-                        }
+                        onClick = { onAddCategory() }
                     )
                 } else {
                     PickerItem(
@@ -242,7 +251,6 @@ fun AddExpenseScreen(
                             categoryId = 0 // TODO: Replace with real id
                             categoryName = item.label
                             categoryError = null
-
                             showCategoryPicker = false
                         }
                     )
@@ -259,7 +267,6 @@ fun AddExpenseScreen(
                 },
                 onConfirm = {
                     date = it
-
                     showDatePicker = false
                 }
             )

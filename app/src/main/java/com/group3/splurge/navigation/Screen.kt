@@ -1,4 +1,6 @@
 package com.group3.splurge.navigation
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 
  /*
  Every screen in the app is defined here as an object inside a sealed class.
@@ -20,6 +22,11 @@ sealed class Screen(val route: String) {
 
     // expenses
     object AddExpense : Screen("add_expense")
+
+    object EditExpense : Screen("edit_expense/{expenseId}") {
+        val arguments = listOf(navArgument("expenseId") { type = NavType.StringType })
+        fun createRoute(expenseId: Int) = "edit_expense/$expenseId"
+    }
 
     // category
     object AddCategory : Screen("add_category")
