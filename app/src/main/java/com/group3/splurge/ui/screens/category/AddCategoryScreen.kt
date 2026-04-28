@@ -59,6 +59,10 @@ public fun AddCategoryScreen(
     var color: String? by remember { mutableStateOf(null) }
     var icon: String? by remember { mutableStateOf(null) }
 
+    var nameError: String? by remember { mutableStateOf(null) }
+    var colorError: String? by remember { mutableStateOf(null) }
+    var iconError: String? by remember { mutableStateOf(null) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -105,6 +109,7 @@ public fun AddCategoryScreen(
                 icon = Icons.Outlined.Sell,
                 title = "Name",
                 description = "Enter a name",
+                errorMessage = nameError,
                 onClick = { showNameSheet = true }
             )
 
@@ -112,6 +117,7 @@ public fun AddCategoryScreen(
                 icon = Icons.Outlined.Photo,
                 title = "Icon",
                 description = "Select an icon",
+                errorMessage = iconError,
                 onClick = { showIconPicker = true }
             )
 
@@ -119,6 +125,7 @@ public fun AddCategoryScreen(
                 icon = Icons.Outlined.WaterDrop,
                 title = "Color",
                 description = "Pick a color",
+                errorMessage = colorError,
                 onClick = { showColorPicker = true }
             )
         }
@@ -134,10 +141,22 @@ public fun AddCategoryScreen(
             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
             contentPadding = PaddingValues(),
             onClick = {
+                if (name == null) {
+                    nameError = "Please enter a name"
+                }
+
+                if (icon == null) {
+                    iconError = "Please pick an icon"
+                }
+
+                if (color == null) {
+                    colorError = "Please choose a color"
+                }
+
                 if(
-                    name != null &&
-                    icon != null &&
-                    color != null
+                    nameError == null &&
+                    iconError == null &&
+                    colorError == null
                 ) {
                     viewModel.addCategory(
                         name = name!!,
@@ -178,7 +197,13 @@ public fun AddCategoryScreen(
             BottomSheetPicker(
                 title = "Pick a Color",
                 items = colors,
-                onDismissRequest = { showColorPicker = false },
+                onDismissRequest = {
+                    if (color == null) {
+                        colorError = "Please choose a color"
+                    }
+
+                    showColorPicker = false
+                },
                 itemContent = { item ->
                     PickerItem(
                         label = item.label,
@@ -208,7 +233,13 @@ public fun AddCategoryScreen(
             BottomSheetPicker(
                 title = "Select an Icon",
                 items = icons,
-                onDismissRequest = { showIconPicker = false },
+                onDismissRequest = {
+                    if (icon == null) {
+                        iconError = "Please pick an icon"
+                    }
+
+                    showIconPicker = false
+                },
                 itemContent = { item ->
                     PickerItem(
                         label = item.label,
@@ -228,7 +259,13 @@ public fun AddCategoryScreen(
             BottomSheetField(
                 name = "Category Name",
                 title = "Enter a Name",
-                onDismiss = { showNameSheet = false },
+                onDismiss = {
+                    if (color == null) {
+                        colorError = "Please choose a color"
+                    }
+
+                    showNameSheet = false
+                },
                 onConfirm = {
                     name = it
 
