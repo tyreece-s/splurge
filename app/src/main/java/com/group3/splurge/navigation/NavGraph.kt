@@ -1,7 +1,6 @@
 package com.group3.splurge.navigation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,9 +18,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.group3.splurge.ui.screens.auth.LoginScreen
 import com.group3.splurge.ui.screens.auth.SignupScreen
-import com.group3.splurge.viewmodel.AuthViewModel
 
-// Defines all routes in Splurge
+import com.group3.splurge.ui.screens.expense.AddExpenseScreen
+import com.group3.splurge.ui.screens.expense.ExpenseOverviewScreen
+import com.group3.splurge.viewmodel.AuthViewModel
 
 @Composable
 fun NavGraph(
@@ -54,14 +54,22 @@ fun NavGraph(
             PlaceholderScreen("Dashboard", navController = navController)
         }
 
-        // TODO: Add new screens here as they are built
-        // composable(Screen.Expenses.route) { PlaceholderScreen("Expenses") }
-        // composable(Screen.Budgets.route) { PlaceholderScreen("Budgets") }
-        // composable(Screen.Achievements.route) { PlaceholderScreen("Achievements") }
+        // Expense screens
+        composable(Screen.Expenses.route) {
+            ExpenseOverviewScreen(
+                onNavigateToAddExpense = { navController.navigate(Screen.AddExpense.route) },
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.AddExpense.route) {
+            AddExpenseScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
     }
 }
 
-// TODO: Delete this once we have screens
 @Composable
 fun PlaceholderScreen(
     name: String,
