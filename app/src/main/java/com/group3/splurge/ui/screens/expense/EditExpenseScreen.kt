@@ -20,8 +20,11 @@ import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
+import com.group3.splurge.ui.components.picker.BottomSheetDatePicker
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
+import com.group3.splurge.ui.converters.hexToColor
+import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.models.CategoryUiModel
 import com.group3.splurge.ui.models.RecurrenceUiModel
 import com.group3.splurge.ui.theme.AppTypography
@@ -33,18 +36,27 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditExpenseScreen(
-    expense: Expense, // Pass the expense to edit
+    expense: Expense,
     onNavigateBack: () -> Unit = {},
+    onAddCategory: () -> Unit = {},
     viewModel: ExpenseViewModel = viewModel()
 ) {
+    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+
     var amount: Double? by remember { mutableStateOf(expense.value) }
     var categoryId: Int? by remember { mutableStateOf(expense.categoryId) }
     var description: String? by remember { mutableStateOf(expense.description) }
     var recurrenceOption: Recurrence by remember { mutableStateOf(expense.recurrence) }
     var date: OffsetDateTime by remember { mutableStateOf(expense.createdAt) }
 
-    var amountFormatted: String? by remember { mutableStateOf("R${String.format("%.2f", expense.value)}") }
-    var categoryName: String? by remember { mutableStateOf(null) } // Will need to lookup category name
+    var amountFormatted: String? by remember { mutableStateOf(
+        "R${String.format("%.2f", expense.value)}"
+    )}
+
+    var categoryName: String? by remember { mutableStateOf(
+        categories.find { c -> c.categoryId == categoryId }?.name
+    )}
+
     var recurrenceFormatted: String by remember {
         mutableStateOf(
             when (expense.recurrence) {
@@ -175,7 +187,6 @@ fun EditExpenseScreen(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // Update button
         Button(
             modifier = Modifier
                 .fillMaxWidth()
@@ -216,116 +227,139 @@ fun EditExpenseScreen(
                 style = AppTypography.bodyMedium
             )
         }
-    }
 
-    // Amount sheet
-    if (showAmountSheet) {
-        BottomSheetField(
-            name = "Amount",
-            title = "Enter An Amount",
-            initialValue = amount?.toString() ?: "",
-            onDismiss = {
-                if (amount == null) {
-                    amountError = "Please enter an amount"
+        if (showAmountSheet) {
+            BottomSheetField(
+                name = "Amount",
+                title = "Enter An Amount",
+                initialValue = amount?.toString() ?: "",
+                onDismiss = {
+                    if (amount == null) {
+                        amountError = "Please enter an amount"
+                    }
+                    showAmountSheet = false
+                },
+                onConfirm = { input ->
+                    if (input.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
+                        amount = input.toDoubleOrNull()
+                        amountFormatted = "R${String.format("%.2f", amount)}"
+                        amountError = null
+                    } else {
+                        amountError = "Please enter a valid number"
+                    }
+                    showAmountSheet = false
                 }
-                showAmountSheet = false
-            },
-            onConfirm = { input ->
-                if (input.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
-                    amount = input.toDoubleOrNull()
-                    amountFormatted = "R${String.format("%.2f", amount)}"
-                    amountError = null
-                } else {
-                    amountError = "Please enter a valid number"
-                }
-                showAmountSheet = false
-            }
-        )
-    }
+            )
+        }
 
-    // Category picker
-    if (showCategoryPicker) {
-        BottomSheetPicker(
-            title = "Select Category",
-            items = sampleCategories,
-            onDismissRequest = {
-                if (categoryId == null) {
-                    categoryError = "Please pick a category"
-                }
-                showCategoryPicker = false
-            }
-        ) { item ->
-            PickerItem(
-                label = item.label,
-                icon = item.icon,
-                color = item.color,
-                onClick = {
-                    categoryId = 0 // TODO: Replace with real id
-                    categoryName = item.label
-                    categoryError = null
+        if (showCategoryPicker) {
+            BottomSheetPicker(
+                title = "Select Category",
+                items = categories,
+                onDismissRequest = {
+                    if (categoryId == null) {
+                        categoryError = "Please pick a category"
+                    }
                     showCategoryPicker = false
                 }
-            )
-        }
-    }
-
-    // Description sheet
-    if (showDescriptionSheet) {
-        BottomSheetField(
-            name = "Description",
-            title = "Enter a Description",
-            initialValue = description ?: "",
-            singleLine = false,
-            onDismiss = { showDescriptionSheet = false },
-            onConfirm = {
-                description = it
-                showDescriptionSheet = false
+            ) { item ->
+                if (item.categoryId == -1)
+                {
+                    PickerItem(
+                        label = item.name,
+                        icon = Icons.Outlined.AddBox,
+                        color = Color.DarkGray, // TODO: Use them colors
+                        onClick = {
+                            onAddCategory()
+                        }
+                    )
+                } else {
+                    PickerItem(
+                        label = item.name,
+                        icon = textToIcon(item.icon),
+                        color = hexToColor(item.color),
+                        onClick = {
+                            categoryId = item.categoryId
+                            categoryName = item.name
+                            categoryError = null
+                            showCategoryPicker = false
+                        }
+                    )
+                }
             }
-        )
-    }
+        }
 
-    // Recurrence picker
-    if (showRecurrencePicker) {
-        BottomSheetPicker(
-            title = "Choose Recurrence Period",
-            items = recurrenceOptions,
-            onDismissRequest = { showRecurrencePicker = false }
-        ) { item ->
-            PickerItem(
-                label = item.label,
-                icon = item.icon,
-                onClick = {
-                    recurrenceOption = item.recurrence
-                    recurrenceFormatted = item.label
-                    showRecurrencePicker = false
+        if (showDatePicker) {
+            BottomSheetDatePicker(
+                title = "Pick a date",
+                initialDate = date,
+                onDismiss = {
+                    showDatePicker = false
+                },
+                onConfirm = {
+                    date = it
+                    showDatePicker = false
                 }
             )
         }
-    }
 
-    // Delete confirmation dialog
-    if (showDeleteConfirmation) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirmation = false },
-            title = { Text("Delete Expense") },
-            text = { Text("Are you sure you want to delete this expense? This action cannot be undone.") },
-            confirmButton = {
-                TextButton(
+        if (showDescriptionSheet) {
+            BottomSheetField(
+                name = "Description",
+                title = "Enter a Description",
+                initialValue = description ?: "",
+                singleLine = false,
+                onDismiss = { showDescriptionSheet = false },
+                onConfirm = {
+                    description = it
+                    showDescriptionSheet = false
+                }
+            )
+        }
+
+        if (showRecurrencePicker) {
+            BottomSheetPicker(
+                title = "Choose Recurrence Period",
+                items = recurrenceOptions,
+                onDismissRequest = { showRecurrencePicker = false }
+            ) { item ->
+                PickerItem(
+                    label = item.label,
+                    icon = item.icon,
                     onClick = {
-                        viewModel.deleteExpense(expense)
-                        showDeleteConfirmation = false
-                        onNavigateBack()
+                        recurrenceOption = item.recurrence
+                        recurrenceFormatted = item.label
+                        showRecurrencePicker = false
                     }
-                ) {
-                    Text("Delete", color = Color.Red)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirmation = false }) {
-                    Text("Cancel")
-                }
+                )
             }
-        )
+        }
+
+        if (showDeleteConfirmation) {
+            AlertDialog(
+                onDismissRequest = { showDeleteConfirmation = false },
+                title = { Text("Delete Expense") },
+                text = {Text(
+                    "Are you sure you want to delete this expense? This action cannot be undone."
+                )},
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            viewModel.deleteExpense(expense)
+                            showDeleteConfirmation = false
+                            onNavigateBack()
+                        }
+                    ) {
+                        Text("Delete", color = Color.Red)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteConfirmation = false }) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
     }
 }
 

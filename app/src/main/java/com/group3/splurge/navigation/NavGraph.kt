@@ -91,7 +91,8 @@ fun NavGraph(
             if (expense != null) {
                 EditExpenseScreen(
                     expense = expense,
-                    onNavigateBack = { navController.popBackStack() }
+                    onNavigateBack = { navController.popBackStack() },
+                    onAddCategory = { navController.navigate(Screen.AddCategory.route) }
                 )
             } else {
                 navController.popBackStack()

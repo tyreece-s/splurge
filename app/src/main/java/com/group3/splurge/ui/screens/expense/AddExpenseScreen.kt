@@ -78,7 +78,7 @@ fun AddExpenseScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)
-                .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)) // TODO: USe theme colors
         ) {
             Row(
                 modifier = Modifier
@@ -91,13 +91,13 @@ fun AddExpenseScreen(
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Close",
-                        tint = Color.White
+                        tint = Color.White // TODO: Use theme colors
                     )
                 }
 
                 Text(
                     text = "Add Expense",
-                    color = Color.White,
+                    color = Color.White, // TODO: Use theme colors
                     style = AppTypography.titleMedium
                 )
 
@@ -111,7 +111,7 @@ fun AddExpenseScreen(
                 .padding(horizontal = 24.dp)
                 .offset(y = (-60).dp),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), // TODO: Use theme colors
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             FormRow(
@@ -187,13 +187,13 @@ fun AddExpenseScreen(
                 }
             },
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                containerColor = MaterialTheme.colorScheme.primary, // TODO: Use theme colors
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant // TODO: Use theme colors
             )
         ) {
             Text(
                 text = "Save Expense",
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = MaterialTheme.colorScheme.onPrimary, // TODO: Use theme colors
                 style = AppTypography.bodyMedium
             )
         }
