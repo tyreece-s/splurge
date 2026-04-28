@@ -1,31 +1,18 @@
 package com.group3.splurge.ui.screens.auth
 
 import androidx.compose.foundation.background
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,27 +24,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.group3.splurge.navigation.Screen
+import com.group3.splurge.ui.components.auth.AuthGradientButton
+import com.group3.splurge.ui.components.auth.AuthHeader
+import com.group3.splurge.ui.components.auth.AuthPasswordField
+import com.group3.splurge.ui.components.auth.AuthTextField
+import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.AuthViewModel
-
-private val Purple       = Color(0xFF7B2FBE)
-private val Pink         = Color(0xFFE91E8C)
-private val ErrorRed     = Color(0xFFD32F2F)
-private val BorderGray   = Color(0xFFE0E0E0)
-private val TextGray     = Color(0xFF757575)
-private val LogoGray     = Color(0xFF9E9E9E)
-private val Background   = Color(0xFFFFFFFF)
-private val PurpleGradient = Brush.horizontalGradient(listOf(Purple, Pink))
 
 @Composable
 fun SignupScreen(
@@ -65,11 +50,9 @@ fun SignupScreen(
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
-    var displayName     by remember { mutableStateOf("") }
-    var email           by remember { mutableStateOf("") }
-    var password        by remember { mutableStateOf("") }
-    var passwordVisible by remember { mutableStateOf(false) }
+    var displayName by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
 
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
@@ -79,31 +62,43 @@ fun SignupScreen(
         }
     }
 
+    SignupScreenContent(
+        displayName = displayName,
+        email = email,
+        password = password,
+        isLoading = uiState.isLoading,
+        errorMessage = uiState.errorMessage,
+        onDisplayNameChange = { displayName = it; viewModel.clearError() },
+        onEmailChange = { email = it; viewModel.clearError() },
+        onPasswordChange = { password = it; viewModel.clearError() },
+        onRegisterClick = { viewModel.register(email, password, displayName) },
+        onLoginClick = { navController.popBackStack() }
+    )
+}
+
+@Composable
+fun SignupScreenContent(
+    displayName: String,
+    email: String,
+    password: String,
+    isLoading: Boolean,
+    errorMessage: String?,
+    onDisplayNameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onRegisterClick: () -> Unit,
+    onLoginClick: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Background)
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 28.dp)
             .padding(top = 60.dp, bottom = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "LogoHere",
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
-                color = LogoGray,
-                letterSpacing = 0.sp
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Simplify your financial future.",
-                fontSize = 13.sp,
-                color = TextGray
-            )
-        }
+        AuthHeader()
 
         Spacer(modifier = Modifier.height(36.dp))
 
@@ -111,108 +106,53 @@ fun SignupScreen(
             text = "Create your account",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = Purple,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        Text("Full Name", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
-        Spacer(modifier = Modifier.height(6.dp))
-        OutlinedTextField(
+        AuthTextField(
             value = displayName,
-            onValueChange = { displayName = it; viewModel.clearError() },
-            label = { Text("Enter Full Name Here", color = TextGray, fontSize = 12.sp) },
-            leadingIcon = {
-                Icon(Icons.Default.Person, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(10.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Purple,
-                unfocusedBorderColor = BorderGray,
-                errorBorderColor = ErrorRed,
-                focusedLabelColor = Purple,
-                cursorColor = Purple
-            ),
-            modifier = Modifier.fillMaxWidth()
+            onValueChange = onDisplayNameChange,
+            label = "Username",
+            leadingIcon = Icons.Default.Person
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text("Email Address", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
-        Spacer(modifier = Modifier.height(6.dp))
-        OutlinedTextField(
+        AuthTextField(
             value = email,
-            onValueChange = { email = it; viewModel.clearError() },
-            label = { Text("Enter Email Address Here", color = TextGray, fontSize = 12.sp) },
-            leadingIcon = {
-                Icon(Icons.Default.Email, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            isError = uiState.errorMessage != null,
-            singleLine = true,
-            shape = RoundedCornerShape(10.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Purple,
-                unfocusedBorderColor = BorderGray,
-                errorBorderColor = ErrorRed,
-                focusedLabelColor = Purple,
-                cursorColor = Purple
-            ),
-            modifier = Modifier.fillMaxWidth()
+            onValueChange = onEmailChange,
+            label = "Email Address",
+            leadingIcon = Icons.Default.Email,
+            keyboardType = KeyboardType.Email,
+            isError = errorMessage != null
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text("Password", fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.fillMaxWidth())
-        Spacer(modifier = Modifier.height(6.dp))
-        OutlinedTextField(
+        AuthPasswordField(
             value = password,
-            onValueChange = { password = it; viewModel.clearError() },
-            label = { Text("Enter Password Here", color = TextGray, fontSize = 12.sp) },
-            leadingIcon = {
-                Icon(Icons.Default.Lock, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
-            },
-            trailingIcon = {
-                TextButton(onClick = { passwordVisible = !passwordVisible }) {
-                    Text(
-                        text = if (passwordVisible) "Hide" else "Show",
-                        fontSize = 13.sp,
-                        color = TextGray,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            },
-            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            isError = uiState.errorMessage != null,
-            singleLine = true,
-            shape = RoundedCornerShape(10.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Purple,
-                unfocusedBorderColor = BorderGray,
-                errorBorderColor = ErrorRed,
-                focusedLabelColor = Purple,
-                cursorColor = Purple
-            ),
-            modifier = Modifier.fillMaxWidth()
+            onValueChange = onPasswordChange,
+            isError = errorMessage != null
         )
+
+        Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Minimum 8 characters, including at least one symbol (!@#$*)",
+            text = "Minimum 8 characters, including at least one symbol (!@#\$*)",
             fontSize = 8.sp,
-            color = TextGray,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 4.dp)
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth()
         )
+
         Spacer(modifier = Modifier.height(8.dp))
 
-        uiState.errorMessage?.let { error ->
+        errorMessage?.let { error ->
             Text(
                 text = error,
-                color = ErrorRed,
+                color = MaterialTheme.colorScheme.error,
                 fontSize = 13.sp,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -221,30 +161,26 @@ fun SignupScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp)
-                .background(brush = PurpleGradient, shape = RoundedCornerShape(12.dp))
-                .clickable(enabled = !uiState.isLoading) { viewModel.register(email, password, displayName) },
-            contentAlignment = Alignment.Center
-        ) {
-            if (uiState.isLoading) {
-                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-            } else {
-                Text("Sign Up", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            }
-        }
+        AuthGradientButton(
+            text = "Sign Up",
+            onClick = onRegisterClick,
+            isLoading = isLoading
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TextButton(onClick = { navController.popBackStack() }) {
+        TextButton(onClick = onLoginClick) {
             Text(
                 buildAnnotatedString {
-                    withStyle(style = SpanStyle(color = TextGray)) {
+                    withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)) {
                         append("Already have an account? ")
                     }
-                    withStyle(style = SpanStyle(color = Purple, fontWeight = FontWeight.SemiBold)) {
+                    withStyle(
+                        style = SpanStyle(
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    ) {
                         append("Login")
                     }
                 },
@@ -255,9 +191,28 @@ fun SignupScreen(
         Text(
             text = "By signing up, you agree to our Terms of Service and Privacy Policy.",
             fontSize = 8.sp,
-            color = TextGray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             lineHeight = 16.sp
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SignupScreenPreview() {
+    SplurgeTheme {
+        SignupScreenContent(
+            displayName = "",
+            email = "",
+            password = "",
+            isLoading = false,
+            errorMessage = null,
+            onDisplayNameChange = {},
+            onEmailChange = {},
+            onPasswordChange = {},
+            onRegisterClick = {},
+            onLoginClick = {}
         )
     }
 }

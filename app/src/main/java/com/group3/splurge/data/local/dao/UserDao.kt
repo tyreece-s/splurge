@@ -16,9 +16,13 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE user_id = :userId")
     suspend fun getUser(userId: String): User?
 
+    @Query("SELECT * FROM users WHERE display_name = :displayName LIMIT 1")
+    suspend fun getUserByDisplayName(displayName: String): User?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertUser(user: User)
 
     @Query("DELETE FROM users WHERE user_id = :userId")
     suspend fun deleteUser(userId: String)
+
 }

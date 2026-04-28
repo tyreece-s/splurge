@@ -28,12 +28,19 @@ class AuthViewModel @Inject constructor(
         return authRepository.getCurrentUser() != null
     }
 
-    fun login(email: String, password: String) {
-        if (!validateInputs(email, password)) return
+    fun login(emailOrUsername: String, password: String) {
+        if (emailOrUsername.isBlank()) {
+            _uiState.value = AuthUiState(errorMessage = "Email or username cannot be empty")
+            return
+        }
+        if (password.isBlank()) {
+            _uiState.value = AuthUiState(errorMessage = "Password cannot be empty")
+            return
+        }
 
         viewModelScope.launch {
             _uiState.value = AuthUiState(isLoading = true)
-            val result = authRepository.login(email, password)
+            val result = authRepository.login(emailOrUsername, password)
             result.fold(
                 onSuccess = {
                     _uiState.value = AuthUiState(isSuccess = true)
@@ -68,11 +75,8 @@ class AuthViewModel @Inject constructor(
 
     fun logout() {
         viewModelScope.launch {
-            val currentUser = authRepository.getCurrentUser()
-            currentUser?.let {
-                authRepository.logout(it.uid)
-                _uiState.value = AuthUiState()
-            }
+            authRepository.logout()
+            _uiState.value = AuthUiState()
         }
     }
 
