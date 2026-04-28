@@ -25,6 +25,7 @@ import com.group3.splurge.ui.screens.expense.AddExpenseScreen
 import com.group3.splurge.ui.screens.expense.ExpenseOverviewScreen
 import com.group3.splurge.viewmodel.AuthViewModel
 import com.group3.splurge.ui.screens.expense.EditExpenseScreen
+import com.group3.splurge.ui.screens.home.HomeScreen
 
 @Composable
 fun NavGraph(
@@ -54,7 +55,7 @@ fun NavGraph(
 
         // Main screens
         composable(Screen.Home.route) {
-            PlaceholderScreen("Dashboard", navController = navController)
+            HomeScreen(navController = navController)
         }
 
         composable(Screen.Expenses.route) {
@@ -99,38 +100,6 @@ fun NavGraph(
 
         composable(Screen.BudgetCreate.route) {
             BudgetCreateScreen(navController=navController)
-        }
-    }
-}
-
-@Composable
-fun PlaceholderScreen(
-    name: String,
-    navController: NavHostController? = null
-) {
-    val authViewModel: AuthViewModel = hiltViewModel()
-
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = name,
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        if (navController != null) {
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = {
-                authViewModel.logout()
-                navController.navigate(Screen.Login.route) {
-                    popUpTo(0) { inclusive = true }
-                }
-            }) {
-                Text("Logout")
-            }
         }
     }
 }
