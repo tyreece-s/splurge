@@ -30,6 +30,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun AddExpenseScreen(
     onNavigateBack: () -> Unit = {},
+    onAddCategory: () -> Unit = {},
     // viewModel: ExpenseViewModel = hiltViewModel()
 ) {
     var amount: Double? by remember { mutableStateOf(null) }
@@ -64,6 +65,7 @@ fun AddExpenseScreen(
         CategoryUiModel("Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
         CategoryUiModel("Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED)),
         CategoryUiModel("Leisure", Icons.Default.Movie, Color(0xFFDB2777)),
+        CategoryUiModel("AddCategory",Icons.Default.PlusOne, Color.DarkGray)
     )
 
     Column(
@@ -84,12 +86,15 @@ fun AddExpenseScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = "Close",
-                    tint = Color.White // TO
-                // DO: Use theme colors
-                )
+                IconButton(
+                    onClick = { onNavigateBack() }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Close",
+                        tint = Color.White // TODO: Use theme colors
+                    )
+                }
 
                 Text(
                     text = "Add Expense",
@@ -218,18 +223,30 @@ fun AddExpenseScreen(
                     showCategoryPicker = false
                 }
             ) { item ->
-                PickerItem(
-                    label = item.label,
-                    icon = item.icon,
-                    color = item.color,
-                    onClick = {
-                        categoryId = 0 // TODO: Replace with real id
-                        categoryName = item.label
-                        categoryError = null
+                if (item.label == "AddCategory")
+                {
+                    PickerItem(
+                        label = item.label,
+                        icon = item.icon,
+                        color = item.color,
+                        onClick = {
+                            onAddCategory()
+                        }
+                    )
+                } else {
+                    PickerItem(
+                        label = item.label,
+                        icon = item.icon,
+                        color = item.color,
+                        onClick = {
+                            categoryId = 0 // TODO: Replace with real id
+                            categoryName = item.label
+                            categoryError = null
 
-                        showCategoryPicker = false
-                    }
-                )
+                            showCategoryPicker = false
+                        }
+                    )
+                }
             }
         }
 
