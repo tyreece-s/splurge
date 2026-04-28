@@ -31,13 +31,14 @@ class ExpenseViewModel @Inject constructor(
     fun loadExpenses() {
         viewModelScope.launch {
             _isLoading.value = true
+
             try {
                 expenseDao.getAllExpenses().collect { expenseList ->
                     _expenses.value = expenseList
+                    _isLoading.value = false
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-            } finally {
                 _isLoading.value = false
             }
         }
@@ -65,7 +66,6 @@ class ExpenseViewModel @Inject constructor(
                     recurrence = recurrence
                 )
                 expenseDao.insertExpense(expense)
-                loadExpenses()
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
@@ -78,7 +78,6 @@ class ExpenseViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 expenseDao.deleteExpense(expense)
-                loadExpenses()
             } catch (e: Exception) {
                 e.printStackTrace()
             }
