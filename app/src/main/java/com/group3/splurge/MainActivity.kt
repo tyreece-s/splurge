@@ -30,10 +30,9 @@ class MainActivity : ComponentActivity() {
 
                 val showBottomBar = currentRoute in listOf(
                     Screen.Home.route,
-                    Screen.Budgets.route
-                    // TODO: Add routes here as screens are built
-                    // Screen.Expenses.route,
-                    // Screen.Budgets.route,
+                    Screen.Expenses.route,
+                    Screen.Budgets.route,
+                    // Screen.Achievements.route,
                 )
 
                 Scaffold(

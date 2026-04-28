@@ -12,16 +12,22 @@ sealed class Screen(val route: String) {
 
     // Main
     object Home : Screen("home")
+    object Expenses : Screen("expenses")
 
+    // budgets
     object Budgets : Screen("budgets")
-    object BudgetCreate : Screen("budgets_create")
+    object BudgetCreate : Screen("budget_create")
 
-    // TODO: Add screens as they are built
-    // object Expenses : Screen("expenses")
-    // object AddExpense : Screen("add_expense")
-    // object AddCategory : Screen("add_category")
-    // object BudgetDetail : Screen("budget_detail/{budgetId}") {
-    //     fun createRoute(budgetId: Long) = "budget_detail/$budgetId"
-    // }
-    // etc
+    // expenses
+    object AddExpense : Screen("add_expense")
+
+    // category
+    object AddCategory : Screen("add_category")
+
+//    object BudgetDetail : Screen("budget_detail/{budgetId}") {
+//        fun createRoute(budgetId: Long) = "budget_detail/$budgetId"
+//    }
+
+
+
 }

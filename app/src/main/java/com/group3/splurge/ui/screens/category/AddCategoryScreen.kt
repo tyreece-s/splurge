@@ -32,8 +32,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
@@ -41,13 +43,25 @@ import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.models.ColorUiModel
 import com.group3.splurge.ui.models.IconUiModel
 import com.group3.splurge.ui.theme.AppTypography
+import com.group3.splurge.viewmodel.CategoryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-public fun AddCategoryScreen() {
+public fun AddCategoryScreen(
+    onNavigateBack: () -> Unit = {},
+    viewModel: CategoryViewModel = hiltViewModel()
+) {
     var showNameSheet by remember { mutableStateOf(false) }
     var showColorPicker by remember { mutableStateOf(false) }
     var showIconPicker by remember { mutableStateOf(false) }
+
+    var name: String? by remember { mutableStateOf(null) }
+    var color: String? by remember { mutableStateOf(null) }
+    var icon: String? by remember { mutableStateOf(null) }
+
+    var nameError: String? by remember { mutableStateOf(null) }
+    var colorError: String? by remember { mutableStateOf(null) }
+    var iconError: String? by remember { mutableStateOf(null) }
 
     Column(
         modifier = Modifier
@@ -95,6 +109,7 @@ public fun AddCategoryScreen() {
                 icon = Icons.Outlined.Sell,
                 title = "Name",
                 description = "Enter a name",
+                errorMessage = nameError,
                 onClick = { showNameSheet = true }
             )
 
@@ -102,6 +117,7 @@ public fun AddCategoryScreen() {
                 icon = Icons.Outlined.Photo,
                 title = "Icon",
                 description = "Select an icon",
+                errorMessage = iconError,
                 onClick = { showIconPicker = true }
             )
 
@@ -109,6 +125,7 @@ public fun AddCategoryScreen() {
                 icon = Icons.Outlined.WaterDrop,
                 title = "Color",
                 description = "Pick a color",
+                errorMessage = colorError,
                 onClick = { showColorPicker = true }
             )
         }
@@ -123,7 +140,33 @@ public fun AddCategoryScreen() {
             shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
             contentPadding = PaddingValues(),
-            onClick = { /* TODO */ }
+            onClick = {
+                if (name == null) {
+                    nameError = "Please enter a name"
+                }
+
+                if (icon == null) {
+                    iconError = "Please pick an icon"
+                }
+
+                if (color == null) {
+                    colorError = "Please choose a color"
+                }
+
+                if(
+                    nameError == null &&
+                    iconError == null &&
+                    colorError == null
+                ) {
+                    viewModel.addCategory(
+                        name = name!!,
+                        icon = icon!!,
+                        color = color!!
+                    )
+                }
+
+                onNavigateBack()
+            }
         ) {
             Box(
                 modifier = Modifier
@@ -154,39 +197,59 @@ public fun AddCategoryScreen() {
             BottomSheetPicker(
                 title = "Pick a Color",
                 items = colors,
-                onDismissRequest = { showColorPicker = false },
+                onDismissRequest = {
+                    if (color == null) {
+                        colorError = "Please choose a color"
+                    }
+
+                    showColorPicker = false
+                },
                 itemContent = { item ->
                     PickerItem(
                         label = item.label,
                         color = item.color,
-                        onClick = { showColorPicker = false }
+                        onClick = {
+                            color = item.color.toString()
+
+                            showColorPicker = false
+                        }
                     )
                 }
             )
         }
 
         val icons = listOf(
-            IconUiModel("Groceries", Icons.Outlined.ShoppingCart),
-            IconUiModel("Housing", Icons.Outlined.Home),
-            IconUiModel("Transport", Icons.Outlined.DirectionsCar),
-            IconUiModel("Dining", Icons.Outlined.Restaurant),
-            IconUiModel("Entertainment", Icons.Outlined.ConfirmationNumber),
-            IconUiModel("Health", Icons.Outlined.MedicalServices),
-            IconUiModel("Utilities", Icons.Outlined.Lightbulb),
-            IconUiModel("Savings", Icons.Outlined.Savings)
+            IconUiModel("GROCERIES", "Groceries", Icons.Outlined.ShoppingCart),
+            IconUiModel("HOUSING", "Housing", Icons.Outlined.Home),
+            IconUiModel("TRANSPORT", "Transport", Icons.Outlined.DirectionsCar),
+            IconUiModel("DINING", "Dining", Icons.Outlined.Restaurant),
+            IconUiModel("ENTERTAINMENT", "Entertainment", Icons.Outlined.ConfirmationNumber),
+            IconUiModel("HEALTH", "Health", Icons.Outlined.MedicalServices),
+            IconUiModel("UTILITIES", "Utilities", Icons.Outlined.Lightbulb),
+            IconUiModel("SAVINGS", "Savings", Icons.Outlined.Savings)
         )
 
         if (showIconPicker) {
             BottomSheetPicker(
                 title = "Select an Icon",
                 items = icons,
-                onDismissRequest = { showIconPicker = false },
+                onDismissRequest = {
+                    if (icon == null) {
+                        iconError = "Please pick an icon"
+                    }
+
+                    showIconPicker = false
+                },
                 itemContent = { item ->
                     PickerItem(
                         label = item.label,
                         icon = item.icon,
                         hasBg = false,
-                        onClick = { showIconPicker = false }
+                        onClick = {
+                            icon = item.id
+
+                            showIconPicker = false
+                        }
                     )
                 }
             )
@@ -196,8 +259,18 @@ public fun AddCategoryScreen() {
             BottomSheetField(
                 name = "Category Name",
                 title = "Enter a Name",
-                onDismiss = { showNameSheet = false },
-                onConfirm = { showNameSheet = false },
+                onDismiss = {
+                    if (color == null) {
+                        colorError = "Please choose a color"
+                    }
+
+                    showNameSheet = false
+                },
+                onConfirm = {
+                    name = it
+
+                    showNameSheet = false
+                },
             )
         }
     }

@@ -12,39 +12,40 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.KeyboardType
-
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.models.CategoryUiModel
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
-import java.time.LocalDate
+import com.group3.splurge.viewmodel.ExpenseViewModel
+import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
-
+import com.group3.splurge.ui.converters.textToIcon
+import android.graphics.Color as AndroidColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddExpenseScreen(
     onNavigateBack: () -> Unit = {},
-    onSaveExpense: (amount: Double, categoryId: String, date: LocalDate, description: String) -> Unit = { _, _, _, _ -> }
+    viewModel: ExpenseViewModel = viewModel()
 ) {
     var amount by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }
-    var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var description by remember { mutableStateOf("") }
-
     var showCategoryPicker by remember { mutableStateOf(false) }
 
-    // Sample categories — will come from ViewModel later
+    val currentDate = OffsetDateTime.now().format(DateTimeFormatter.ofPattern("dd MMM yyyy"))
+
+    // Sample categories using the new CategoryUiModel (icon as String, colorHex as String)
     val sampleCategories = listOf(
-        CategoryUiModel("1", "Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
-        CategoryUiModel("2", "Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
-        CategoryUiModel("3", "Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED)),
-        CategoryUiModel("4", "Leisure", Icons.Default.Movie, Color(0xFFDB2777)),
+        CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
+        CategoryUiModel("Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
+        CategoryUiModel("Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED)),
+        CategoryUiModel("Leisure", Icons.Default.Movie, Color(0xFFDB2777)),
     )
 
     Column(
@@ -95,7 +96,7 @@ fun AddExpenseScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
-            // Amount field (custom because it needs input)
+            // Amount field
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = "Amount",
@@ -104,14 +105,13 @@ fun AddExpenseScreen(
                 )
                 OutlinedTextField(
                     value = amount,
-                    onValueChange = {
-                        if (it.isEmpty() || it.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
-                            amount = it
+                    onValueChange = { newAmount ->
+                        if (newAmount.isEmpty() || newAmount.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
+                            amount = newAmount
                         }
                     },
                     placeholder = { Text("0.00") },
                     leadingIcon = { Text("R", color = MaterialTheme.colorScheme.primary) },
-
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true
@@ -128,17 +128,27 @@ fun AddExpenseScreen(
             FormRow(
                 title = "Date",
                 icon = Icons.Outlined.CalendarToday,
-                description = selectedDate.format(DateTimeFormatter.ofPattern("dd MMM yyyy")),
-                onClick = { /* Will add date picker */ }
+                description = currentDate,
+                onClick = { }
             )
 
             FormRow(
                 title = "Description",
                 icon = Icons.Outlined.Description,
-                description = if (description.isBlank()) "Optional" else description,
-                onClick = { /* Could add dialog for description */ }
+                description = description.ifBlank { "Optional" },
+                onClick = { }
             )
         }
+
+        // Dscrpt input
+        OutlinedTextField(
+            value = description,
+            onValueChange = { description = it },
+            label = { Text("Description (optional)") },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+        )
 
         Spacer(modifier = Modifier.weight(1f))
 
@@ -152,7 +162,11 @@ fun AddExpenseScreen(
             onClick = {
                 val amountValue = amount.toDoubleOrNull()
                 if (amountValue != null && selectedCategory != null) {
-                    onSaveExpense(amountValue, selectedCategory!!.id, selectedDate, description)
+                    viewModel.saveExpense(
+                        amount = amountValue,
+                        categoryId = 0,
+                        description = description
+                    )
                     onNavigateBack()
                 }
             },
@@ -177,6 +191,8 @@ fun AddExpenseScreen(
             items = sampleCategories,
             onDismissRequest = { showCategoryPicker = false }
         ) { category ->
+            // Convert String icon to ImageVector using textToIcon
+            // Convert String colorHex to Color using parseColor
             PickerItem(
                 label = category.label,
                 icon = category.icon,

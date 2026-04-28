@@ -94,9 +94,9 @@ fun BudgetCreateContent(
     onDismissCategoryPicker: () -> Unit
 ) {
     val categories = listOf(
-        CategoryUiModel("1", "Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
-        CategoryUiModel("2", "Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
-        CategoryUiModel("3", "Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED))
+        CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
+        CategoryUiModel("Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
+        CategoryUiModel("Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED))
     )
 
     Column(
@@ -168,9 +168,7 @@ fun BudgetCreateScreenPreview() {
     SplurgeTheme {
         BudgetCreateContent(
             budgetValue = "2500",
-            selectedCategory = CategoryUiModel(
-                "1", "Food", Icons.Default.Restaurant, Color(0xFFEA580C)
-            ),
+            selectedCategory = CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
             showCategoryPicker = false,
             showBudgetValuePicker = false,
             onBudgetValueClick = {},
