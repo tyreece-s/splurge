@@ -37,13 +37,16 @@ class AuthRepository @Inject constructor(
                 ?: userDao.getUser(firebaseUser.uid)?.displayName
                 ?: email // fallback if displayName somehow not set
 
-            userDao.insertUser(
-                User(
-                    userId = firebaseUser.uid,
-                    email = firebaseUser.email ?: email,
-                    displayName = displayName
+            val existingUser = userDao.getUser(firebaseUser.uid)
+            if (existingUser == null) {
+                userDao.insertUser(
+                    User(
+                        userId = firebaseUser.uid,
+                        email = firebaseUser.email ?: email,
+                        displayName = displayName
+                    )
                 )
-            )
+            }
 
             Result.success(firebaseUser)
         } catch (e: Exception) {

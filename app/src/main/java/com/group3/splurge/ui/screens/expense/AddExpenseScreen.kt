@@ -67,7 +67,7 @@ fun AddExpenseScreen(
         RecurrenceUiModel("Yearly", Icons.Outlined.EventRepeat, Recurrence.YEARLY)
     )
 
-    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+    val categories by viewModel.categories.collectAsState()
 
     Column(
         modifier = Modifier

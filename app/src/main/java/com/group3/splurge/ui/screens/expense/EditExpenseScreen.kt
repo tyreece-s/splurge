@@ -42,33 +42,46 @@ fun EditExpenseScreen(
     onAddCategory: () -> Unit = {},
     viewModel: ExpenseViewModel = hiltViewModel()
 ) {
-    val expense = viewModel.getExpense(expenseId)
+    val expense by viewModel.currentExpense.collectAsState()
+    val categories by viewModel.categories.collectAsState()
 
-    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+    LaunchedEffect(expenseId) {
+        viewModel.loadExpense(expenseId)
+    }
 
-    var amount: Double? by remember { mutableStateOf(expense.value) }
-    var categoryId: Int? by remember { mutableStateOf(expense.categoryId) }
-    var description: String? by remember { mutableStateOf(expense.description) }
-    var recurrenceOption: Recurrence by remember { mutableStateOf(expense.recurrence) }
-    var date: OffsetDateTime by remember { mutableStateOf(expense.createdAt) }
+    // Show loading until expense is fetched
+    if (expense == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
 
-    var amountFormatted: String? by remember { mutableStateOf(
-        "R${String.format("%.2f", expense.value)}"
-    )}
+    val loadedExpense = expense!!
 
-    var categoryName: String? by remember { mutableStateOf(
-        categories.find { c -> c.categoryId == categoryId }?.name
-    )}
+    var amount: Double? by remember { mutableStateOf(loadedExpense.value) }
+    var categoryId: Int? by remember { mutableStateOf(loadedExpense.categoryId) }
+    var description: String? by remember { mutableStateOf(loadedExpense.description) }
+    var recurrenceOption: Recurrence by remember { mutableStateOf(loadedExpense.recurrence) }
+    var date: OffsetDateTime by remember { mutableStateOf(loadedExpense.createdAt) }
 
+    var amountFormatted: String? by remember {
+        mutableStateOf("R${String.format("%.2f", loadedExpense.value)}")
+    }
+    var categoryName: String? by remember {
+        mutableStateOf(categories.find { it.categoryId == loadedExpense.categoryId }?.name)
+    }
     var recurrenceFormatted: String by remember {
         mutableStateOf(
-            when (expense.recurrence) {
+            when (loadedExpense.recurrence) {
                 Recurrence.NEVER -> "Never"
                 Recurrence.DAILY -> "Daily"
                 Recurrence.WEEKLY -> "Weekly"
                 Recurrence.MONTHLY -> "Monthly"
                 Recurrence.YEARLY -> "Yearly"
-                else -> "Never"
             }
         )
     }
@@ -96,12 +109,14 @@ fun EditExpenseScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Top header bar
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)
-                .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                .background(
+                    Color(0xFFD7C4FF),
+                    shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
+                )
         ) {
             Row(
                 modifier = Modifier
@@ -117,13 +132,11 @@ fun EditExpenseScreen(
                         tint = Color.White
                     )
                 }
-
                 Text(
                     text = "Edit Expense",
                     color = Color.White,
                     style = AppTypography.titleMedium
                 )
-
                 IconButton(onClick = { showDeleteConfirmation = true }) {
                     Icon(
                         imageVector = Icons.Default.Delete,
@@ -150,7 +163,6 @@ fun EditExpenseScreen(
                 errorMessage = amountError,
                 onClick = { showAmountSheet = true }
             )
-
             FormRow(
                 title = "Category",
                 icon = Icons.Outlined.Category,
@@ -158,21 +170,18 @@ fun EditExpenseScreen(
                 errorMessage = categoryError,
                 onClick = { showCategoryPicker = true }
             )
-
             FormRow(
                 title = "Date",
                 icon = Icons.Outlined.CalendarToday,
                 description = date.format(DateTimeFormatter.ofPattern("dd MMM yyyy")),
                 onClick = { showDatePicker = true }
             )
-
             FormRow(
                 title = "Description",
                 icon = Icons.Outlined.Description,
                 description = description ?: "Optional",
                 onClick = { showDescriptionSheet = true }
             )
-
             FormRow(
                 title = "Recurrence",
                 icon = Icons.Outlined.Autorenew,
@@ -191,24 +200,19 @@ fun EditExpenseScreen(
             shape = RoundedCornerShape(28.dp),
             onClick = {
                 var hasError = false
-                if (amount == null) {
-                    amountError = "Please enter an amount"
-                    hasError = true
-                }
-                if (categoryId == null) {
-                    categoryError = "Please pick a category"
-                    hasError = true
-                }
+                if (amount == null) { amountError = "Please enter an amount"; hasError = true }
+                if (categoryId == null) { categoryError = "Please pick a category"; hasError = true }
 
                 if (!hasError) {
-                    val updatedExpense = expense.copy(
-                        value = amount ?: 0.0,
-                        categoryId = categoryId ?: 0,
-                        description = description,
-                        recurrence = recurrenceOption,
-                        createdAt = date
+                    viewModel.updateExpense(
+                        loadedExpense.copy(
+                            value = amount ?: 0.0,
+                            categoryId = categoryId ?: 0,
+                            description = description,
+                            recurrence = recurrenceOption,
+                            createdAt = date
+                        )
                     )
-                    viewModel.updateExpense(updatedExpense)
                     onNavigateBack()
                 }
             },
@@ -229,12 +233,7 @@ fun EditExpenseScreen(
                 name = "Amount",
                 title = "Enter An Amount",
                 initialValue = amount?.toString() ?: "",
-                onDismiss = {
-                    if (amount == null) {
-                        amountError = "Please enter an amount"
-                    }
-                    showAmountSheet = false
-                },
+                onDismiss = { showAmountSheet = false },
                 onConfirm = { input ->
                     if (input.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
                         amount = input.toDoubleOrNull()
@@ -253,21 +252,16 @@ fun EditExpenseScreen(
                 title = "Select Category",
                 items = categories,
                 onDismissRequest = {
-                    if (categoryId == null) {
-                        categoryError = "Please pick a category"
-                    }
+                    if (categoryId == null) categoryError = "Please pick a category"
                     showCategoryPicker = false
                 }
             ) { item ->
-                if (item.categoryId == -1)
-                {
+                if (item.categoryId == -1) {
                     PickerItem(
                         label = item.name,
                         icon = Icons.Outlined.AddBox,
-                        color = Color.DarkGray, // TODO: Use them colors
-                        onClick = {
-                            onAddCategory()
-                        }
+                        color = Color.DarkGray,
+                        onClick = { onAddCategory() }
                     )
                 } else {
                     PickerItem(
@@ -289,13 +283,8 @@ fun EditExpenseScreen(
             BottomSheetDatePicker(
                 title = "Pick a date",
                 initialDate = date,
-                onDismiss = {
-                    showDatePicker = false
-                },
-                onConfirm = {
-                    date = it
-                    showDatePicker = false
-                }
+                onDismiss = { showDatePicker = false },
+                onConfirm = { date = it; showDatePicker = false }
             )
         }
 
@@ -306,10 +295,7 @@ fun EditExpenseScreen(
                 initialValue = description ?: "",
                 singleLine = false,
                 onDismiss = { showDescriptionSheet = false },
-                onConfirm = {
-                    description = it
-                    showDescriptionSheet = false
-                }
+                onConfirm = { description = it; showDescriptionSheet = false }
             )
         }
 
@@ -335,17 +321,13 @@ fun EditExpenseScreen(
             AlertDialog(
                 onDismissRequest = { showDeleteConfirmation = false },
                 title = { Text("Delete Expense") },
-                text = {Text(
-                    "Are you sure you want to delete this expense? This action cannot be undone."
-                )},
+                text = { Text("Are you sure you want to delete this expense? This action cannot be undone.") },
                 confirmButton = {
-                    TextButton(
-                        onClick = {
-                            viewModel.deleteExpense(expense)
-                            showDeleteConfirmation = false
-                            onNavigateBack()
-                        }
-                    ) {
+                    TextButton(onClick = {
+                        viewModel.deleteExpense(loadedExpense)
+                        showDeleteConfirmation = false
+                        onNavigateBack()
+                    }) {
                         Text("Delete", color = Color.Red)
                     }
                 },
