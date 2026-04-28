@@ -1,55 +1,135 @@
 package com.group3.splurge.ui.screens.budget
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.group3.splurge.navigation.Screen
+import com.group3.splurge.ui.components.budget.BudgetCard
+import com.group3.splurge.ui.components.budget.TotalBudgetCard
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.BudgetViewModel
 
+data class BudgetCardUiModel(
+    val categoryName: String,
+    val dateRange: String,
+    val spentAmount: Double,
+    val budgetAmount: Double,
+    val icon: ImageVector,
+    val iconColor: Color
+)
+
 @Composable
 fun BudgetIndexScreen(
-    navController : NavController,
+    navController: NavController,
     viewModel: BudgetViewModel = hiltViewModel()
-){
+) {
     val budgets by viewModel.budgets.collectAsState()
-    
+
+    BudgetIndexContent(
+        budgets = budgets.map {
+            BudgetCardUiModel(
+                categoryName = "Category ${it.categoryId}",
+                dateRange = "${it.month}/${it.year}",
+                spentAmount = 0.0,
+                budgetAmount = it.value,
+                icon = Icons.Default.Restaurant,
+                iconColor = Color(0xFFEA580C)
+            )
+        },
+        onCreateBudgetClick = {
+            navController.navigate(Screen.BudgetCreate.route)
+        },
+        onBudgetClick = {
+            // Later: navigate to details
+        }
+    )
+}
+
+@Composable
+fun BudgetIndexContent(
+    budgets: List<BudgetCardUiModel>,
+    onCreateBudgetClick: () -> Unit,
+    onBudgetClick: (BudgetCardUiModel) -> Unit
+) {
+    val totalBudget = budgets.sumOf { it.budgetAmount }
+    val totalSpent = budgets.sumOf { it.spentAmount }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp)
-    ){
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(16.dp)
+    ) {
         Text(
-            text="Budgets",
-            style = AppTypography.headlineMedium
+            text = "Budgets",
+            style = AppTypography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground
         )
 
-        Button(
-            onClick = {
-                navController.navigate(Screen.BudgetCreate.route)
-            }
+        Spacer(modifier = Modifier.height(16.dp))
+
+        TotalBudgetCard(
+            totalSpent = totalSpent,
+            totalBudget = totalBudget,
+            dateRange = "March 1, 2026 — March 31, 2026"
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Category Budgets",
+            style = AppTypography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Create Budget")
-        }
-        LazyColumn{
-            items(budgets){
-                budget -> Text(
-                    text = "Category ${budget.categoryId} - R${budget.value} - ${budget.month}/${budget.year}",
-                    style = AppTypography.bodyMedium,
-                    modifier = Modifier.padding(vertical = 8.dp)
+            items(budgets.size) { index ->
+                val budget = budgets[index]
+
+                BudgetCard(
+                    categoryName = budget.categoryName,
+                    dateRange = budget.dateRange,
+                    spentAmount = budget.spentAmount,
+                    budgetAmount = budget.budgetAmount,
+                    icon = budget.icon,
+                    iconColor = budget.iconColor,
+                    onClick = { onBudgetClick(budget) }
                 )
+            }
+
+            item {
+                Button(
+                    onClick = onCreateBudgetClick,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null
+                    )
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Text("Create a New Budget")
+                }
             }
         }
     }
@@ -59,21 +139,35 @@ fun BudgetIndexScreen(
 @Composable
 fun BudgetIndexScreenPreview() {
     SplurgeTheme {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-        ) {
-            Text(
-                text = "Budgets",
-                style = AppTypography.headlineMedium
-            )
-
-            Text(
-                text = "Category 1 - R2500.0 - 4/2026",
-                style = AppTypography.bodyMedium,
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
-        }
+        BudgetIndexContent(
+            budgets = listOf(
+                BudgetCardUiModel(
+                    categoryName = "Food",
+                    dateRange = "Mar 1 — Mar 31",
+                    spentAmount = 1550.0,
+                    budgetAmount = 1500.0,
+                    icon = Icons.Default.Restaurant,
+                    iconColor = Color(0xFFEA580C)
+                ),
+                BudgetCardUiModel(
+                    categoryName = "Shopping",
+                    dateRange = "Mar 1 — Mar 31",
+                    spentAmount = 400.0,
+                    budgetAmount = 1000.0,
+                    icon = Icons.Default.ShoppingBag,
+                    iconColor = Color(0xFF16A34A)
+                ),
+                BudgetCardUiModel(
+                    categoryName = "Transport",
+                    dateRange = "Mar 1 — Mar 31",
+                    spentAmount = 1200.0,
+                    budgetAmount = 2200.0,
+                    icon = Icons.Default.DirectionsCar,
+                    iconColor = Color(0xFF2563EB)
+                )
+            ),
+            onCreateBudgetClick = {},
+            onBudgetClick = {}
+        )
     }
 }
