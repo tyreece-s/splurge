@@ -75,7 +75,8 @@ fun NavGraph(
 
         composable(Screen.AddExpense.route) {
             AddExpenseScreen(
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onAddCategory = { navController.navigate(Screen.AddCategory.route) }
             )
         }
 
