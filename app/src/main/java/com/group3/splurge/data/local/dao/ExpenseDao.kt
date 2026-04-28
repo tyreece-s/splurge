@@ -18,7 +18,7 @@ interface ExpenseDao {
     fun getExpensesInCategory(categoryId: Int): Flow<List<Expense>>
 
     @Query("SELECT * FROM expenses WHERE expense_id = :expenseId")
-    fun getExpense(expenseId: Int): Expense
+    suspend fun getExpense(expenseId: Int): Expense?
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertExpense(expense: Expense)

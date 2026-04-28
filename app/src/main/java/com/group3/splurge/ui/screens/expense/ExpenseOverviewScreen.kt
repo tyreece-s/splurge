@@ -1,4 +1,4 @@
- package com.group3.splurge.ui.screens.expense
+package com.group3.splurge.ui.screens.expense
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,9 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
-import com.group3.splurge.navigation.Screen
 import com.group3.splurge.ui.components.expense.ExpenseRow
 import com.group3.splurge.ui.converters.hexToColor
 import com.group3.splurge.ui.converters.textToIcon
@@ -36,8 +32,7 @@ fun ExpenseOverviewScreen(
 ) {
     val expenses by viewModel.expenses.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
-
-    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+    val categories by viewModel.categories.collectAsState()
 
     Scaffold(
         topBar = {
@@ -99,6 +94,12 @@ fun ExpenseOverviewScreen(
                         items = expenses,
                         key = { it.expenseId }
                     ) { expense ->
+                        val realCategories = categories.filter { it.categoryId != -1 }
+
+                        if (realCategories.isEmpty()) return@items
+
+                        val category = realCategories.find { it.categoryId == expense.categoryId }
+
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -113,16 +114,12 @@ fun ExpenseOverviewScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val category = categories.find {
-                                    it.categoryId == expense.categoryId
-                                }!! // TODO: Error handling
-
                                 ExpenseRow(
-                                    title = category.name,
+                                    title = category?.name ?: "Unknown",
                                     description = expense.description ?: "No description",
                                     amount = "R ${"%.2f".format(expense.value)}",
-                                    icon = textToIcon(category.icon),
-                                    iconColor = hexToColor(category.color),
+                                    icon = textToIcon(category?.icon ?: ""),
+                                    iconColor = hexToColor(category?.color ?: "#FF888888"),
                                     modifier = Modifier.weight(1f)
                                 )
 
