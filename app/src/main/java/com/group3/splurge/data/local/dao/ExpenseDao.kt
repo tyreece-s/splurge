@@ -5,9 +5,9 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import com.group3.splurge.data.local.entities.Expense
 import kotlinx.coroutines.flow.Flow
-import androidx.room.Update
 
 @Dao
 interface ExpenseDao {

@@ -32,7 +32,7 @@ fun ExpenseOverviewScreen(
 ) {
     val expenses by viewModel.expenses.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
-    val categories by viewModel.categories.collectAsState()
+    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
 
     Scaffold(
         topBar = {
@@ -90,14 +90,16 @@ fun ExpenseOverviewScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val realCategories = categories.filter { it.categoryId != -1 }
+
+                    val userExpenses = expenses.filter { expense ->
+                        realCategories.any { it.categoryId == expense.categoryId }
+                    }
+
                     items(
-                        items = expenses,
+                        items = userExpenses,
                         key = { it.expenseId }
                     ) { expense ->
-                        val realCategories = categories.filter { it.categoryId != -1 }
-
-                        if (realCategories.isEmpty()) return@items
-
                         val category = realCategories.find { it.categoryId == expense.categoryId }
 
                         Card(
@@ -122,7 +124,6 @@ fun ExpenseOverviewScreen(
                                     iconColor = hexToColor(category?.color ?: "#FF888888"),
                                     modifier = Modifier.weight(1f)
                                 )
-
                                 IconButton(
                                     onClick = { viewModel.deleteExpense(expense) }
                                 ) {
