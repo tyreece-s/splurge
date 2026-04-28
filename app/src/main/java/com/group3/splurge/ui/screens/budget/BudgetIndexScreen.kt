@@ -14,12 +14,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavController
+import com.group3.splurge.navigation.Screen
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.BudgetViewModel
 
 @Composable
 fun BudgetIndexScreen(
+    navController : NavController,
     viewModel: BudgetViewModel = hiltViewModel()
 ){
     val budgets by viewModel.budgets.collectAsState()
@@ -33,6 +36,13 @@ fun BudgetIndexScreen(
             style = AppTypography.headlineMedium
         )
 
+        Button(
+            onClick = {
+                navController.navigate(Screen.BudgetCreate.route)
+            }
+        ) {
+            Text("Create Budget")
+        }
         LazyColumn{
             items(budgets){
                 budget -> Text(
