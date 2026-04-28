@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -53,6 +54,10 @@ public fun AddCategoryScreen(
     var showNameSheet by remember { mutableStateOf(false) }
     var showColorPicker by remember { mutableStateOf(false) }
     var showIconPicker by remember { mutableStateOf(false) }
+
+    var name: String? by remember { mutableStateOf(null) }
+    var color: String? by remember { mutableStateOf(null) }
+    var icon: String? by remember { mutableStateOf(null) }
 
     Column(
         modifier = Modifier
@@ -129,6 +134,18 @@ public fun AddCategoryScreen(
             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
             contentPadding = PaddingValues(),
             onClick = {
+                if(
+                    name != null &&
+                    icon != null &&
+                    color != null
+                ) {
+                    viewModel.addCategory(
+                        name = name!!,
+                        icon = icon!!,
+                        color = color!!
+                    )
+                }
+
                 onNavigateBack()
             }
         ) {
@@ -166,21 +183,25 @@ public fun AddCategoryScreen(
                     PickerItem(
                         label = item.label,
                         color = item.color,
-                        onClick = { showColorPicker = false }
+                        onClick = {
+                            color = item.color.toString()
+
+                            showColorPicker = false
+                        }
                     )
                 }
             )
         }
 
         val icons = listOf(
-            IconUiModel("Groceries", Icons.Outlined.ShoppingCart),
-            IconUiModel("Housing", Icons.Outlined.Home),
-            IconUiModel("Transport", Icons.Outlined.DirectionsCar),
-            IconUiModel("Dining", Icons.Outlined.Restaurant),
-            IconUiModel("Entertainment", Icons.Outlined.ConfirmationNumber),
-            IconUiModel("Health", Icons.Outlined.MedicalServices),
-            IconUiModel("Utilities", Icons.Outlined.Lightbulb),
-            IconUiModel("Savings", Icons.Outlined.Savings)
+            IconUiModel("GROCERIES", "Groceries", Icons.Outlined.ShoppingCart),
+            IconUiModel("HOUSING", "Housing", Icons.Outlined.Home),
+            IconUiModel("TRANSPORT", "Transport", Icons.Outlined.DirectionsCar),
+            IconUiModel("DINING", "Dining", Icons.Outlined.Restaurant),
+            IconUiModel("ENTERTAINMENT", "Entertainment", Icons.Outlined.ConfirmationNumber),
+            IconUiModel("HEALTH", "Health", Icons.Outlined.MedicalServices),
+            IconUiModel("UTILITIES", "Utilities", Icons.Outlined.Lightbulb),
+            IconUiModel("SAVINGS", "Savings", Icons.Outlined.Savings)
         )
 
         if (showIconPicker) {
@@ -193,7 +214,11 @@ public fun AddCategoryScreen(
                         label = item.label,
                         icon = item.icon,
                         hasBg = false,
-                        onClick = { showIconPicker = false }
+                        onClick = {
+                            icon = item.id
+
+                            showIconPicker = false
+                        }
                     )
                 }
             )
@@ -204,7 +229,11 @@ public fun AddCategoryScreen(
                 name = "Category Name",
                 title = "Enter a Name",
                 onDismiss = { showNameSheet = false },
-                onConfirm = { showNameSheet = false },
+                onConfirm = {
+                    name = it
+
+                    showNameSheet = false
+                },
             )
         }
     }

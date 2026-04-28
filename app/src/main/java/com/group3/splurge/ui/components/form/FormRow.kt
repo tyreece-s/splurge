@@ -1,6 +1,7 @@
 package com.group3.splurge.ui.components.form
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Icon
@@ -30,11 +32,20 @@ fun FormRow(
     icon: ImageVector,
     description: String,
     onClick: () -> Unit,
+    errorMessage: String? = null,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
+//            .then(
+//                if (errorMessage != null)
+//                {
+//                    Modifier.border(1.dp, Color.Red, RoundedCornerShape(8.dp)) // TODO: Use theme colors
+//                } else {
+//                    Modifier
+//                }
+//            )
             .clickable(onClick = onClick)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -42,13 +53,16 @@ fun FormRow(
         Box(
             modifier = Modifier
                 .size(48.dp)
-                .background(Color(0xFFF3EFFF), shape = CircleShape), // TODO: Use theme colors
+                .background(
+                    if (errorMessage != null) Color.Red.copy(alpha=0.15f) else Color(0xFFF3EFFF), // TODO: Use theme colors
+                    shape = CircleShape
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color(0xFF8A52FF),
+                tint = if (errorMessage != null) Color.Red else Color(0xFF8A52FF), // TODO: Use theme colors
                 modifier = Modifier.size(24.dp)
             )
         }
@@ -63,9 +77,9 @@ fun FormRow(
             )
 
             Text(
-                text = description,
+                text = errorMessage ?: description,
                 style = AppTypography.bodyMedium,
-                color = Color.Gray // TODO: Use theme colors
+                color = if (errorMessage != null) Color.Red else Color.Gray // TODO: Use theme colors
             )
         }
 
@@ -84,6 +98,7 @@ fun FormRowPreview() {
         icon = Icons.Default.AccountBalanceWallet,
         title = "Budget Value",
         description = "Enter Value Here",
+        errorMessage = "Field is required",
         onClick = {}
     )
 }
