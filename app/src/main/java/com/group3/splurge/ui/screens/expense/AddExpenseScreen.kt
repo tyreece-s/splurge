@@ -35,10 +35,11 @@ fun AddExpenseScreen(
     var categoryId: Int? by remember { mutableStateOf(null) }
     var description: String? by remember { mutableStateOf(null) }
     var recurrenceOption: Recurrence by remember { mutableStateOf(Recurrence.NEVER) }
+    var date: OffsetDateTime by remember { mutableStateOf(OffsetDateTime.now()) }
 
+    var amountFormatted: String? by remember { mutableStateOf(null) }
     var categoryName: String? by remember { mutableStateOf(null) }
     var recurrenceFormatted: String by remember { mutableStateOf("Never") }
-    var formattedAmount: String? by remember { mutableStateOf(null) }
 
     var showCategoryPicker by remember { mutableStateOf(false) }
     var showAmountSheet by remember { mutableStateOf(false) }
@@ -46,7 +47,8 @@ fun AddExpenseScreen(
     var showDescriptionSheet by remember { mutableStateOf(false) }
     var showRecurrencePicker by remember { mutableStateOf(false) }
 
-    val currentDate = OffsetDateTime.now().format(DateTimeFormatter.ofPattern("dd MMM yyyy"))
+    var amountError: String? by remember { mutableStateOf(null) }
+    var categoryError: String? by remember { mutableStateOf(null) }
 
     val recurrenceOptions = listOf(
         RecurrenceUiModel("Never", Icons.Outlined.Close, Recurrence.NEVER),
@@ -109,7 +111,8 @@ fun AddExpenseScreen(
             FormRow(
                 title = "Amount",
                 icon = Icons.Outlined.Money,
-                description = formattedAmount ?: "Enter an amount",
+                description = amountFormatted ?: "Enter an amount",
+                errorMessage = amountError,
                 onClick = { showAmountSheet = true }
             )
 
@@ -117,13 +120,14 @@ fun AddExpenseScreen(
                 title = "Category",
                 icon = Icons.Outlined.Category,
                 description = categoryName ?: "Select a category",
+                errorMessage = categoryError,
                 onClick = { showCategoryPicker = true }
             )
 
             FormRow(
                 title = "Date",
                 icon = Icons.Outlined.CalendarToday,
-                description = currentDate,
+                description = date.format(DateTimeFormatter.ofPattern("dd MMM yyyy")),
                 onClick = { showDatePicker = true }
             )
 
@@ -151,7 +155,17 @@ fun AddExpenseScreen(
                 .height(56.dp),
             shape = RoundedCornerShape(28.dp),
             onClick = {
-                // TODO
+                if (amount == null) {
+                    amountError = "Please enter an amount"
+                }
+
+                if (categoryId == null) {
+                    categoryError = "Please pick a category"
+                }
+
+                if (amountError == null && categoryError == null) {
+                    // TODO: Push to repo
+                }
             },
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary, // TODO: Use them colors
@@ -164,70 +178,94 @@ fun AddExpenseScreen(
                 style = AppTypography.bodyMedium
             )
         }
-    }
 
-    if (showAmountSheet) {
-        BottomSheetField(
-            name = "Amount",
-            title = "Enter An Amount",
-            onDismiss = {
-                // TODO
-            },
-            onConfirm = {
-                // TODO
-            }
-        )
-    }
+        if (showAmountSheet) {
+            BottomSheetField(
+                name = "Amount",
+                title = "Enter An Amount",
+                onDismiss = {
+                    if (amount == null) {
+                        amountError = "Please enter an amount"
+                    }
 
-    if (showCategoryPicker) {
-        BottomSheetPicker(
-            title = "Select Category",
-            items = sampleCategories,
-            onDismissRequest = {
-                // TODO
-            }
-        ) { item ->
-            PickerItem(
-                label = item.label,
-                icon = item.icon,
-                color = item.color,
-                onClick = {
-                    // TODO
+                    showAmountSheet = false
+                },
+                onConfirm = {input ->
+                    if (input.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
+                        amount = input.toDoubleOrNull()
+                        amountFormatted = "R${String.format("%.2f", amount)}"
+                        amountError = null
+                    } else {
+                        amountError = "Please enter a valid number"
+                    }
+
+                    showAmountSheet = false
                 }
             )
         }
-    }
 
-    // TODO: Date picker
+        if (showCategoryPicker) {
+            BottomSheetPicker(
+                title = "Select Category",
+                items = sampleCategories,
+                onDismissRequest = {
+                    if (categoryId == null) {
+                        categoryError = "Please pick a category"
+                    }
 
-    if (showDescriptionSheet) {
-        BottomSheetField(
-            name = "Description",
-            title = "Enter a Description",
-            onDismiss = {
-                // TODO
-            },
-            onConfirm = {
-                // TODO
+                    showCategoryPicker = false
+                }
+            ) { item ->
+                PickerItem(
+                    label = item.label,
+                    icon = item.icon,
+                    color = item.color,
+                    onClick = {
+                        categoryId = 0 // TODO: Replace with real id
+                        categoryName = item.label
+                        categoryError = null
+
+                        showCategoryPicker = false
+                    }
+                )
             }
-        )
-    }
+        }
 
-    if (showRecurrencePicker) {
-        BottomSheetPicker(
-            title = "Choose Recurrence Period",
-            items = recurrenceOptions,
-            onDismissRequest = {
-                // TODO
-            }
-        ) { item ->
-            PickerItem(
-                label = item.label,
-                icon = item.icon,
-                onClick = {
-                    // TODO
+        // TODO: Date picker
+
+        if (showDescriptionSheet) {
+            BottomSheetField(
+                name = "Description",
+                title = "Enter a Description",
+                singleLine = false,
+                onDismiss = {
+                    showDescriptionSheet = false
+                },
+                onConfirm = {
+                    description = it
+                    showDescriptionSheet = false
                 }
             )
+        }
+
+        if (showRecurrencePicker) {
+            BottomSheetPicker(
+                title = "Choose Recurrence Period",
+                items = recurrenceOptions,
+                onDismissRequest = {
+                    showRecurrencePicker = false
+                }
+            ) { item ->
+                PickerItem(
+                    label = item.label,
+                    icon = item.icon,
+                    onClick = {
+                        recurrenceOption = item.recurrence
+                        recurrenceFormatted = item.label
+                        showRecurrencePicker = false
+                    }
+                )
+            }
         }
     }
 }
