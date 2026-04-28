@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
+import com.group3.splurge.ui.components.picker.BottomSheetDatePicker
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.models.CategoryUiModel
@@ -231,7 +232,20 @@ fun AddExpenseScreen(
             }
         }
 
-        // TODO: Date picker
+        if (showDatePicker) {
+            BottomSheetDatePicker(
+                title = "Pick a date",
+                initialDate = date,
+                onDismiss = {
+                    showDatePicker = false
+                },
+                onConfirm = {
+                    date = it
+
+                    showDatePicker = false
+                }
+            )
+        }
 
         if (showDescriptionSheet) {
             BottomSheetField(
