@@ -20,6 +20,8 @@ import androidx.navigation.NavController
 import com.group3.splurge.navigation.Screen
 import com.group3.splurge.ui.components.budget.BudgetCard
 import com.group3.splurge.ui.components.budget.TotalBudgetCard
+import com.group3.splurge.ui.converters.hexToColor
+import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.BudgetViewModel
@@ -39,23 +41,30 @@ fun BudgetIndexScreen(
     viewModel: BudgetViewModel = hiltViewModel()
 ) {
     val budgets by viewModel.budgets.collectAsState()
+    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
 
     BudgetIndexContent(
-        budgets = budgets.map {
-            BudgetCardUiModel(
-                categoryName = "Category ${it.categoryId}",
-                dateRange = "${it.month}/${it.year}",
-                spentAmount = 0.0,
-                budgetAmount = it.value,
-                icon = Icons.Default.Restaurant,
-                iconColor = Color(0xFFEA580C)
-            )
+        budgets = budgets.mapNotNull { budget ->
+            val category = categories.find { it.categoryId == budget.categoryId }
+
+            if (category == null){
+                null
+            } else {
+                BudgetCardUiModel(
+                    categoryName = category.name,
+                    dateRange = "${budget.month}/${budget.year}", // need to fix this one
+                    spentAmount = 0.0,
+                    budgetAmount = budget.value,
+                    icon = textToIcon(category.icon),
+                    iconColor = hexToColor(category.color)
+                )
+            }
         },
         onCreateBudgetClick = {
             navController.navigate(Screen.BudgetCreate.route)
         },
         onBudgetClick = {
-            // Later: navigate to details
+            // Later: navigate to details or edit screen
         }
     )
 }
