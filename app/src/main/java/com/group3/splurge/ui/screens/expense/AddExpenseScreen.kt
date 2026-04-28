@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
@@ -24,14 +24,12 @@ import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.ExpenseViewModel
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
-import com.group3.splurge.ui.converters.textToIcon
-import android.graphics.Color as AndroidColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddExpenseScreen(
     onNavigateBack: () -> Unit = {},
-    viewModel: ExpenseViewModel = viewModel()
+    viewModel: ExpenseViewModel = hiltViewModel()
 ) {
     var amount by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }

@@ -14,8 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.group3.splurge.ui.components.expense.ExpenseRow
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.ExpenseViewModel
@@ -25,7 +25,7 @@ import com.group3.splurge.viewmodel.ExpenseViewModel
 fun ExpenseOverviewScreen(
     onNavigateToAddExpense: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
-    viewModel: ExpenseViewModel = viewModel()
+    viewModel: ExpenseViewModel = hiltViewModel()
 ) {
     val expenses by viewModel.expenses.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
