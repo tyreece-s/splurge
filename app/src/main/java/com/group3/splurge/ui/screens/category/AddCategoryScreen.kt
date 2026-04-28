@@ -41,6 +41,7 @@ import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
+import com.group3.splurge.ui.converters.colorToHex
 import com.group3.splurge.ui.models.ColorUiModel
 import com.group3.splurge.ui.models.IconUiModel
 import com.group3.splurge.ui.theme.AppTypography
@@ -114,7 +115,7 @@ public fun AddCategoryScreen(
             FormRow(
                 icon = Icons.Outlined.Sell,
                 title = "Name",
-                description = "Enter a name",
+                description = name ?: "Enter a name",
                 errorMessage = nameError,
                 onClick = { showNameSheet = true }
             )
@@ -169,9 +170,9 @@ public fun AddCategoryScreen(
                         icon = icon!!,
                         color = color!!
                     )
-                }
 
-                onNavigateBack()
+                    onNavigateBack()
+                }
             }
         ) {
             Box(
@@ -189,14 +190,14 @@ public fun AddCategoryScreen(
         }
 
         val colors = listOf(
-            ColorUiModel("Purple", Color(0xFF6E2FA6)),
-            ColorUiModel("Blue", Color(0xFFE9D5FF)),
-            ColorUiModel("Green", Color(0xFFE9D5FF)),
-            ColorUiModel("Orange", Color(0xFFE9D5FF)),
-            ColorUiModel("Yellow", Color(0xFFE9D5FF)),
-            ColorUiModel("Pink", Color(0xFFE9D5FF)),
-            ColorUiModel("Teal", Color(0xFFE9D5FF)),
-            ColorUiModel("Indigo", Color(0xFFE9D5FF)),
+            ColorUiModel("Purple", Color(0xFF9333EA)),
+            ColorUiModel("Blue", Color(0xFF2563EB)),
+            ColorUiModel("Green", Color(0xFF059669)),
+            ColorUiModel("Orange", Color(0xFFEA580C)),
+            ColorUiModel("Yellow", Color(0xFFD97706)),
+            ColorUiModel("Pink", Color(0xFFE11D48)),
+            ColorUiModel("Teal", Color(0xFF0D9488)),
+            ColorUiModel("Indigo", Color(0xFF4F46E5)),
         )
 
         if (showColorPicker) {
@@ -215,8 +216,8 @@ public fun AddCategoryScreen(
                         label = item.label,
                         color = item.color,
                         onClick = {
-                            color = item.color.toString()
-
+                            color = colorToHex(item.color)
+                            colorError = null
                             showColorPicker = false
                         }
                     )
@@ -253,7 +254,7 @@ public fun AddCategoryScreen(
                         hasBg = false,
                         onClick = {
                             icon = item.id
-
+                            iconError = null
                             showIconPicker = false
                         }
                     )
@@ -266,15 +267,15 @@ public fun AddCategoryScreen(
                 name = "Category Name",
                 title = "Enter a Name",
                 onDismiss = {
-                    if (color == null) {
-                        colorError = "Please choose a color"
+                    if (name == null) {
+                        nameError = "Please enter a name"
                     }
 
                     showNameSheet = false
                 },
                 onConfirm = {
                     name = it
-
+                    nameError = null
                     showNameSheet = false
                 },
             )

@@ -13,16 +13,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetDatePicker
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
+import com.group3.splurge.ui.converters.hexToColor
+import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.models.CategoryUiModel
 import com.group3.splurge.ui.models.RecurrenceUiModel
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
+import com.group3.splurge.viewmodel.ExpenseViewModel
+import kotlinx.coroutines.flow.map
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 
@@ -31,7 +37,7 @@ import java.time.format.DateTimeFormatter
 fun AddExpenseScreen(
     onNavigateBack: () -> Unit = {},
     onAddCategory: () -> Unit = {},
-    // viewModel: ExpenseViewModel = hiltViewModel()
+    viewModel: ExpenseViewModel = hiltViewModel()
 ) {
     var amount: Double? by remember { mutableStateOf(null) }
     var categoryId: Int? by remember { mutableStateOf(null) }
@@ -60,13 +66,7 @@ fun AddExpenseScreen(
         RecurrenceUiModel("Yearly", Icons.Outlined.EventRepeat, Recurrence.YEARLY)
     )
 
-    val sampleCategories = listOf(
-        CategoryUiModel("Food", Icons.Default.Restaurant, Color(0xFFEA580C)),
-        CategoryUiModel("Shopping", Icons.Default.ShoppingBag, Color(0xFF2563EB)),
-        CategoryUiModel("Transport", Icons.Default.DirectionsCar, Color(0xFF7C3AED)),
-        CategoryUiModel("Leisure", Icons.Default.Movie, Color(0xFFDB2777)),
-        CategoryUiModel("AddCategory",Icons.Default.PlusOne, Color.DarkGray)
-    )
+    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
 
     Column(
         modifier = Modifier
@@ -171,7 +171,15 @@ fun AddExpenseScreen(
                 }
 
                 if (amountError == null && categoryError == null) {
-                    // TODO: Push to repo
+                    viewModel.saveExpense(
+                        amount = amount!!,
+                        categoryId = categoryId!!,
+                        description = description,
+                        recurrence = recurrenceOption,
+                        photoUrl = null
+                    )
+
+                    onNavigateBack()
                 }
             },
             colors = ButtonDefaults.buttonColors(
@@ -214,7 +222,7 @@ fun AddExpenseScreen(
         if (showCategoryPicker) {
             BottomSheetPicker(
                 title = "Select Category",
-                items = sampleCategories,
+                items = categories,
                 onDismissRequest = {
                     if (categoryId == null) {
                         categoryError = "Please pick a category"
@@ -223,24 +231,24 @@ fun AddExpenseScreen(
                     showCategoryPicker = false
                 }
             ) { item ->
-                if (item.label == "AddCategory")
+                if (item.categoryId == -1)
                 {
                     PickerItem(
-                        label = item.label,
-                        icon = item.icon,
-                        color = item.color,
+                        label = item.name,
+                        icon = Icons.Outlined.AddBox,
+                        color = Color.DarkGray, // TODO: Use them colors
                         onClick = {
                             onAddCategory()
                         }
                     )
                 } else {
                     PickerItem(
-                        label = item.label,
-                        icon = item.icon,
-                        color = item.color,
+                        label = item.name,
+                        icon = textToIcon(item.icon),
+                        color = hexToColor(item.color),
                         onClick = {
-                            categoryId = 0 // TODO: Replace with real id
-                            categoryName = item.label
+                            categoryId = item.categoryId
+                            categoryName = item.name
                             categoryError = null
 
                             showCategoryPicker = false

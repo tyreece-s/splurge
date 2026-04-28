@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 data class User(
     @PrimaryKey
     @ColumnInfo(name = "user_id")
-    val userId: String,      // Firebase uid
+    val userId: String, // Firebase uid
 
     @ColumnInfo(name = "email")
     val email: String,
