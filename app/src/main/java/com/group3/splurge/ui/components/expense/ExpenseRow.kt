@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.group3.splurge.ui.theme.AppTypography
+import com.group3.splurge.ui.theme.SplurgeTheme
 
 @Composable
 fun ExpenseRow(
@@ -45,7 +46,8 @@ fun ExpenseRow(
                 .size(42.dp)
                 .background(
                     color = iconColor.copy(alpha = 0.15f),
-                    shape = CircleShape),
+                    shape = CircleShape
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -64,13 +66,12 @@ fun ExpenseRow(
             Text(
                 text = title,
                 style = AppTypography.titleMedium,
-                color = Color.Black
+                color = MaterialTheme.colorScheme.onSurface
             )
-
             Text(
                 text = description,
                 style = AppTypography.bodyMedium,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -78,19 +79,21 @@ fun ExpenseRow(
             text = amount,
             style = AppTypography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = Color.Black
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Preview(showBackground = true)
 @Composable
 fun ExpenseRowPreview() {
-    ExpenseRow(
-        icon = Icons.Default.Restaurant,
-        title = "Food & Dining",
-        description = "Lunch at The Grind",
-        amount = "ZAR 185.00",
-        iconColor = Color(0xFFEA580C),
-    )
+    SplurgeTheme {
+        ExpenseRow(
+            icon = Icons.Default.Restaurant,
+            title = "Food & Dining",
+            description = "Lunch at The Grind",
+            amount = "ZAR 185.00",
+            iconColor = Color(0xFFEA580C),
+        )
+    }
 }

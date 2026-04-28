@@ -4,20 +4,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.material.icons.Icons
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.group3.splurge.ui.models.CategoryUiModel
-import com.group3.splurge.ui.theme.AppTypography
-import androidx.compose.material.icons.filled.*
-import androidx.compose.ui.graphics.Color
+import com.group3.splurge.ui.theme.SplurgeTheme
 
 @Composable
 fun <T> PickerGrid(
@@ -33,13 +31,13 @@ fun <T> PickerGrid(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(items) {
-            item -> itemContent(item)
+        items(items) { item ->
+            itemContent(item)
         }
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Preview(showBackground = true)
 @Composable
 fun PickerGridPreview() {
     val sampleCategories = listOf(
@@ -56,13 +54,15 @@ fun PickerGridPreview() {
         CategoryUiModel("Bills", Icons.Default.Payments, Color(0xFF6366F1))
     )
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        PickerGrid(items = sampleCategories) { category ->
-            PickerItem(
-                label = category.label,
-                icon = category.icon,
-                color = category.color,
-            )
+    SplurgeTheme {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            PickerGrid(items = sampleCategories) { category ->
+                PickerItem(
+                    label = category.label,
+                    icon = category.icon,
+                    color = category.color,
+                )
+            }
         }
     }
 }

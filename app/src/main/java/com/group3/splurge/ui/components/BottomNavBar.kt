@@ -1,11 +1,11 @@
 package com.group3.splurge.ui.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -13,7 +13,9 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.tooling.preview.Preview
 import com.group3.splurge.navigation.Screen
+import com.group3.splurge.ui.theme.SplurgeTheme
 
 data class BottomNavItem(
     val label: String,
@@ -24,7 +26,7 @@ data class BottomNavItem(
 
 val bottomNavItems = listOf(
     BottomNavItem("Home", Screen.Home.route, Icons.Filled.Home, Icons.Outlined.Home),
-    BottomNavItem("Expenses", Screen.Expenses.route, Icons.Filled.ReceiptLong, Icons.Outlined.ReceiptLong),
+    BottomNavItem("Expenses", Screen.Expenses.route, Icons.AutoMirrored.Filled.ReceiptLong, Icons.AutoMirrored.Outlined.ReceiptLong),
     BottomNavItem("Budgets", Screen.Budgets.route, Icons.Filled.Savings, Icons.Outlined.Savings),
 )
 
@@ -48,5 +50,27 @@ fun BottomNavBar(
                 label = { Text(item.label) }
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BottomNavBarPreview() {
+    SplurgeTheme {
+        BottomNavBar(
+            currentRoute = Screen.Home.route,
+            onNavigate = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BottomNavBarExpensesPreview() {
+    SplurgeTheme {
+        BottomNavBar(
+            currentRoute = Screen.Expenses.route,
+            onNavigate = {}
+        )
     }
 }

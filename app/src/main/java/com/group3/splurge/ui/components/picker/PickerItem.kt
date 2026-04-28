@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,22 +23,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.group3.splurge.ui.theme.AppTypography
+import com.group3.splurge.ui.theme.SplurgeTheme
 
 @Composable
-public fun PickerItem(
+fun PickerItem(
     label: String,
     icon: ImageVector? = null,
-    color: Color = Color.DarkGray, // TODO: Use theme colors
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     hasBg: Boolean = true,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    val bgColor = if (hasBg)
-    {
-        color.copy(alpha = 0.15f)
-    } else {
-        Color.Transparent
-    }
+    val bgColor = if (hasBg) color.copy(alpha = 0.15f) else Color.Transparent
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -69,7 +66,7 @@ public fun PickerItem(
             text = label,
             modifier = Modifier.padding(top = 8.dp),
             style = AppTypography.labelMedium,
-            color = Color.Gray, // TODO: Use Theme colors here
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -77,13 +74,14 @@ public fun PickerItem(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Preview(showBackground = true)
 @Composable
-fun PickerItemPreview()
-{
-    PickerItem(
-        label = "Food",
-        icon = Icons.Default.Restaurant,
-        color = Color(0xFFEA580C)
-    )
+fun PickerItemPreview() {
+    SplurgeTheme {
+        PickerItem(
+            label = "Food",
+            icon = Icons.Default.Restaurant,
+            color = Color(0xFFEA580C)
+        )
+    }
 }
