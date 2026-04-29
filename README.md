@@ -211,3 +211,9 @@ Ankiersztajn, M. (2023) “Kotlin mapOf operator,” Medium, 5 December. Availab
 Eum, J. (2024) Designing effective compose uis for enhancing previews, Medium. Available at: https://proandroiddev.com/designing-effective-uis-for-enhancing-compose-previews-daa8565e109f (Accessed: April 29, 2026).
 
 Wafula, A. (2023) “Getting started with bottom sheets in android using kotlin part 1(Beginner friendly),” Medium, 26 April. Available at: https://arnoldwafula.medium.com/getting-started-with-bottom-sheets-in-android-using-kotlin-part-1-beginner-friendly-a4ae903c01d6 (Accessed: April 29, 2026).
+
+Android Developers (2024) *Room Persistence Library*. Available at: https://developer.android.com/training/data-storage/room (Accessed: 29 April 2026).
+
+Jetpack Compose Documentation (2024) *Compose UI Toolkit*. Available at: https://developer.android.com/jetpack/compose (Accessed: 29 April 2026).
+
+Investopedia (2023) *Budgeting Basics and Financial Planning*. Available at: https://www.investopedia.com/budgeting-and-savings-4427755 (Accessed: 29 April 2026).
