@@ -217,3 +217,13 @@ Android Developers (2024) *Room Persistence Library*. Available at: https://deve
 Jetpack Compose Documentation (2024) *Compose UI Toolkit*. Available at: https://developer.android.com/jetpack/compose (Accessed: 29 April 2026).
 
 Investopedia (2023) *Budgeting Basics and Financial Planning*. Available at: https://www.investopedia.com/budgeting-and-savings-4427755 (Accessed: 29 April 2026).
+
+Android (n.d.). Jetpack Compose UI App Development Toolkit. [online] Android Developers. Available at: https://developer.android.com/compose.Android.
+
+Developers. (n.d.). Referencing complex data using Room. [online] Available at: https://developer.android.com/training/data-storage/room/referencing-data [Accessed 22 Apr. 2026].
+
+Banes, C. (2017). Room + Time. [online] Medium. Available at: https://medium.com/androiddevelopers/room-time-2b4cf9672b98 [Accessed 22 Apr. 2026].
+
+GitHub. (n.d.). automated-build-android-app-with-github-action - GitHub Marketplace. [online] Available at: https://github.com/marketplace/actions/automated-build-android-app-with-github-action [Accessed 29 Apr. 2026].
+
+Google (2023). Material Design. [online] Material Design. Available at: https://m3.material.io/ [Accessed 26 Apr. 2026].
