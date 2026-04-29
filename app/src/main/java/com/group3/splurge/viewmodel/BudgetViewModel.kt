@@ -36,7 +36,8 @@ class BudgetViewModel @Inject constructor(
         )
     fun addBudget(
         categoryId: Int,
-        value: Double,
+        maxValue: Double,
+        minValue: Double,
         year: Int,
         month: Int
     ){
@@ -44,7 +45,8 @@ class BudgetViewModel @Inject constructor(
             val budget = Budget(
                 budgetId = 0, // 0 is passed , because room will automatically assign ID
                 categoryId = categoryId,
-                value = value,
+                minValue = minValue,
+                maxValue = maxValue,
                 year = year,
                 month = month
             )
@@ -112,10 +114,10 @@ class BudgetViewModel @Inject constructor(
                 categoryName = category.name,
                 month = budget.month,
                 year = budget.year,
-                isActive = budget.year == currentDate.year &&
-                        budget.month == currentDate.monthValue,
+                isActive = budget.year == currentDate.year && budget.month == currentDate.monthValue,
                 spentAmount = spentAmount,
-                budgetAmount = budget.value,
+                budgetMinAmount = budget.minValue,
+                budgetMaxAmount = budget.maxValue,
                 iconName = category.icon,
                 iconColorHex = category.color
             )

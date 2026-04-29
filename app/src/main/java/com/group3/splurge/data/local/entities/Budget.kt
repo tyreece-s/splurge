@@ -26,8 +26,11 @@ data class Budget(
     @ColumnInfo(name = "category_id")
     val categoryId: Int,
 
-    @ColumnInfo(name = "value")
-    val value: Double,
+    @ColumnInfo(name = "min_value")
+    val minValue: Double,
+
+    @ColumnInfo(name = "max_value")
+    val maxValue: Double,
 
     @ColumnInfo(name = "year")
     val year: Int,

@@ -33,8 +33,12 @@ fun BudgetEditScreen(
         return
     }
 
-    var budgetValue by remember(budget.budgetId) {
-        mutableStateOf(budget.value.toString())
+    var budgetMinValue by remember(budget.budgetId) {
+        mutableStateOf(budget.minValue.toString())
+    }
+
+    var budgetMaxValue by remember(budget.budgetId) {
+        mutableStateOf(budget.maxValue.toString())
     }
 
     var selectedCategory by remember(budget.budgetId, categories) {
@@ -42,13 +46,17 @@ fun BudgetEditScreen(
     }
 
     var showCategoryPicker by remember { mutableStateOf(false) }
-    var showBudgetValuePicker by remember { mutableStateOf(false) }
+    var showBudgetMinValuePicker by remember { mutableStateOf(false) }
+    var showBudgetMaxValuePicker by remember { mutableStateOf(false) }
 
-    var budgetValueError by remember { mutableStateOf<String?>(null) }
+    var budgetMinValueError by remember { mutableStateOf<String?>(null) }
+    var budgetMaxValueError by remember { mutableStateOf<String?>(null) }
     var categoryError by remember { mutableStateOf<String?>(null) }
 
+
     BudgetCreateContent(
-        budgetValue = budgetValue,
+        budgetMinValue = budgetMinValue,
+        budgetMaxValue = budgetMaxValue,
         selectedCategory = selectedCategory,
         categories = categories,
 
@@ -56,20 +64,32 @@ fun BudgetEditScreen(
         buttonText = "Update Budget",
 
         showCategoryPicker = showCategoryPicker,
-        showBudgetValuePicker = showBudgetValuePicker,
-        budgetValueError = budgetValueError,
+        showBudgetMinValuePicker = showBudgetMinValuePicker,
+        showBudgetMaxValuePicker = showBudgetMaxValuePicker,
+
+        budgetMinValueError = budgetMinValueError,
+        budgetMaxValueError = budgetMaxValueError,
         categoryError = categoryError,
 
         onCategoryClick = { showCategoryPicker = true },
-        onBudgetValueClick = { showBudgetValuePicker = true },
+        onBudgetMinValueClick = { showBudgetMinValuePicker = true },
+        onBudgetMaxValueClick = { showBudgetMaxValuePicker = true },
 
-        onDismissBudgetValuePicker = { showBudgetValuePicker = false },
+        onDismissBudgetMinValuePicker = { showBudgetMinValuePicker = false },
+        onDismissBudgetMaxValuePicker = { showBudgetMaxValuePicker = false },
         onDismissCategoryPicker = { showCategoryPicker = false },
 
-        onBudgetValueConfirmed = { value ->
-            budgetValue = value
-            budgetValueError = null
-            showBudgetValuePicker = false
+
+        onBudgetMinValueConfirmed = { value ->
+            budgetMinValue = value
+            budgetMinValueError = null
+            showBudgetMinValuePicker = false
+        },
+
+        onBudgetMaxValueConfirmed = { value ->
+            budgetMaxValue = value
+            budgetMaxValueError = null
+            showBudgetMaxValuePicker = false
         },
 
         onCategorySelected = { category: Category ->
@@ -84,23 +104,35 @@ fun BudgetEditScreen(
         },
 
         onSaveClick = {
-            val value = budgetValue.toDoubleOrNull()
+            val minValue = budgetMinValue.toDoubleOrNull()
+            val maxValue = budgetMaxValue.toDoubleOrNull()
 
-            budgetValueError = if (value == null) "Please enter a valid budget value" else null
+            budgetMinValueError = if (minValue == null) "Please enter a valid minimum value" else null
+            budgetMaxValueError = if (maxValue == null) "Please enter a valid maximum value" else null
             categoryError = if (selectedCategory == null) "Please select a category" else null
 
-            if (value != null && selectedCategory != null) {
+            if (minValue != null && maxValue != null && minValue > maxValue) {
+                budgetMinValueError = "Minimum cannot be greater than maximum"
+                budgetMaxValueError = "Maximum must be greater than minimum"
+            }
+
+            if (
+                minValue != null &&
+                maxValue != null &&
+                minValue <= maxValue &&
+                selectedCategory != null
+            ) {
                 viewModel.updateBudget(
                     budget.copy(
                         categoryId = selectedCategory!!.categoryId,
-                        value = value
+                        minValue = minValue,
+                        maxValue = maxValue
                     )
                 )
 
                 navController.popBackStack()
             }
         },
-
         onNavigateBack = {
             navController.popBackStack()
         }

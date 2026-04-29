@@ -58,17 +58,21 @@ fun BudgetCreateScreen(
 ){
     val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
 
-    var budgetValue by remember { mutableStateOf("") }
+    var budgetMinValue by remember { mutableStateOf("") }
+    var budgetMaxValue by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<Category?>(null) }
 
     var showCategoryPicker by remember { mutableStateOf(false) }
-    var showBudgetValuePicker by remember { mutableStateOf(false) }
+    var showBudgetMinValuePicker by remember { mutableStateOf(false) }
+    var showBudgetMaxValuePicker by remember { mutableStateOf(false) }
 
-    var budgetValueError by remember { mutableStateOf<String?>(null) }
+    var budgetMinValueError by remember { mutableStateOf<String?>(null) }
+    var budgetMaxValueError by remember { mutableStateOf<String?>(null) }
     var categoryError by remember { mutableStateOf<String?>(null) }
 
     BudgetCreateContent(
-        budgetValue = budgetValue,
+        budgetMinValue = budgetMinValue,
+        budgetMaxValue = budgetMaxValue,
         selectedCategory = selectedCategory,
         categories = categories,
 
@@ -76,20 +80,30 @@ fun BudgetCreateScreen(
         buttonText = "Save Budget",
 
         showCategoryPicker = showCategoryPicker,
-        showBudgetValuePicker = showBudgetValuePicker,
-        budgetValueError = budgetValueError,
+        showBudgetMinValuePicker = showBudgetMinValuePicker,
+        showBudgetMaxValuePicker = showBudgetMaxValuePicker,
+
+        budgetMinValueError = budgetMinValueError,
+        budgetMaxValueError = budgetMaxValueError,
         categoryError = categoryError,
 
         onCategoryClick = { showCategoryPicker = true },
-        onBudgetValueClick = { showBudgetValuePicker = true },
+        onBudgetMinValueClick = { showBudgetMinValuePicker = true },
+        onBudgetMaxValueClick = { showBudgetMaxValuePicker = true },
 
-        onDismissBudgetValuePicker = {showBudgetValuePicker = false},
+        onDismissBudgetMinValuePicker = {showBudgetMinValuePicker = false},
+        onDismissBudgetMaxValuePicker = {showBudgetMaxValuePicker = false},
         onDismissCategoryPicker = {showCategoryPicker = false},
 
-        onBudgetValueConfirmed = { value ->
-            budgetValue = value
-            budgetValueError = null
-            showBudgetValuePicker = false
+        onBudgetMinValueConfirmed = { value ->
+            budgetMinValue = value
+            budgetMinValueError = null
+            showBudgetMinValuePicker = false
+        },
+        onBudgetMaxValueConfirmed = { value ->
+            budgetMaxValue = value
+            budgetMaxValueError = null
+            showBudgetMaxValuePicker = false
         },
         onCategorySelected = { category ->
             if (category.categoryId == -1){
@@ -103,20 +117,33 @@ fun BudgetCreateScreen(
         },
 
         onSaveClick = {
-            val value = budgetValue.toDoubleOrNull()
+            val minValue = budgetMinValue.toDoubleOrNull()
+            val maxValue = budgetMaxValue.toDoubleOrNull()
             val currentDate = LocalDate.now()
 
-            budgetValueError = if (value == null) "Please enter a valid budget value" else null
+            budgetMinValueError = if (minValue == null) "Please enter a valid minimum value" else null
+            budgetMaxValueError = if (maxValue == null) "Please enter a valid maximum value" else null
             categoryError = if (selectedCategory == null) "Please select a category" else null
 
+            if (minValue != null && maxValue != null && minValue > maxValue) {
+                budgetMinValueError = "Minimum cannot be greater than maximum"
+                budgetMaxValueError = "Maximum must be greater than minimum"
+            }
 
-            if (value != null && selectedCategory != null) {
+            if (
+                minValue != null &&
+                maxValue != null &&
+                minValue <= maxValue &&
+                selectedCategory != null
+            ) {
                 viewModel.addBudget(
-                    categoryId = selectedCategory!!.categoryId, // need to wire this up to the correct category ID
-                    value = value,
+                    categoryId = selectedCategory!!.categoryId,
+                    minValue = minValue,
+                    maxValue = maxValue,
                     year = currentDate.year,
                     month = currentDate.monthValue
                 )
+
                 navController.popBackStack()
             }
         },
@@ -128,7 +155,8 @@ fun BudgetCreateScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BudgetCreateContent(
-    budgetValue: String,
+    budgetMinValue: String,
+    budgetMaxValue: String,
     selectedCategory: Category?,
     categories: List<Category>,
 
@@ -136,18 +164,25 @@ fun BudgetCreateContent(
     buttonText: String,
 
     showCategoryPicker: Boolean,
-    showBudgetValuePicker: Boolean,
-    budgetValueError: String?,
+    showBudgetMinValuePicker: Boolean,
+    showBudgetMaxValuePicker: Boolean,
+
+    budgetMinValueError: String?,
+    budgetMaxValueError: String?,
     categoryError: String?,
 
-    onBudgetValueClick: () -> Unit,
+    onBudgetMinValueClick: () -> Unit,
+    onBudgetMaxValueClick: () -> Unit,
     onCategoryClick: () -> Unit,
     onSaveClick: () -> Unit,
 
-    onBudgetValueConfirmed: (String) -> Unit,
+    onBudgetMinValueConfirmed: (String) -> Unit,
+    onBudgetMaxValueConfirmed: (String) -> Unit,
+    onDismissBudgetMinValuePicker: () -> Unit,
+    onDismissBudgetMaxValuePicker: () -> Unit,
+
     onCategorySelected: (Category) -> Unit,
 
-    onDismissBudgetValuePicker: () -> Unit,
     onDismissCategoryPicker: () -> Unit,
 
     onNavigateBack: () -> Unit
@@ -206,11 +241,19 @@ fun BudgetCreateContent(
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             FormRow(
-                title = "Budget Value",
-                description = if (budgetValue.isBlank()) "Enter value here" else "R$budgetValue",
+                title = "Budget Min Value",
+                description = if (budgetMinValue.isBlank()) "Enter value here" else "R$budgetMinValue",
                 icon = Icons.Default.AccountBalanceWallet,
-                errorMessage = budgetValueError,
-                onClick = onBudgetValueClick
+                errorMessage = budgetMinValueError,
+                onClick = onBudgetMinValueClick
+            )
+
+            FormRow(
+                title = "Budget Max Value",
+                description = if (budgetMaxValue.isBlank()) "Enter value here" else "R$budgetMaxValue",
+                icon = Icons.Default.AccountBalanceWallet,
+                errorMessage = budgetMaxValueError,
+                onClick = onBudgetMaxValueClick
             )
 
             FormRow(
@@ -242,17 +285,33 @@ fun BudgetCreateContent(
             )
         }
     }
-    if (showBudgetValuePicker) {
+    if (showBudgetMinValuePicker) {
         BottomSheetField(
-            name = "Budget Value",
-            title = "Enter Budget Value",
-            initialValue = budgetValue,
-            onDismiss = onDismissBudgetValuePicker,
+            name = "Budget Min Value",
+            title = "Enter Min Budget Value",
+            initialValue = budgetMinValue,
+            onDismiss = onDismissBudgetMinValuePicker,
             onConfirm = { value ->
                 val cleanValue = value.toDoubleOrNull()
 
                 if (cleanValue != null) {
-                    onBudgetValueConfirmed(value)
+                    onBudgetMinValueConfirmed(value)
+                }
+            }
+        )
+    }
+
+    if (showBudgetMaxValuePicker) {
+        BottomSheetField(
+            name = "Budget Max Value",
+            title = "Enter Max Budget Value",
+            initialValue = budgetMaxValue,
+            onDismiss = onDismissBudgetMaxValuePicker,
+            onConfirm = { value ->
+                val cleanValue = value.toDoubleOrNull()
+
+                if (cleanValue != null) {
+                    onBudgetMaxValueConfirmed(value)
                 }
             }
         )

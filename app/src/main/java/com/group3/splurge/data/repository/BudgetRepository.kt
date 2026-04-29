@@ -9,13 +9,7 @@ class BudgetRepository @Inject constructor(
 ){
     fun getAllBudgets() = budgetDao.getAllBudgets()
 
-    fun observeBudget(budgetId: Int) = budgetDao.observeBudget(budgetId)
-
     fun getBudget(budgetId: Int) = budgetDao.getBudget(budgetId)
-
-    fun getBudgetsForCategory(categoryId: Int) =
-        budgetDao.getBudgetsForCategory(categoryId)
-
     suspend fun insertBudget(budget: Budget) {
         budgetDao.insertBudget(budget)
     }

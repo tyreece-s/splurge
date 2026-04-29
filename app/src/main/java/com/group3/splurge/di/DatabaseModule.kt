@@ -48,10 +48,10 @@ object DatabaseModule {
                 "INSERT INTO expenses (category_id, value, created_at, description, photo_url, recurrence) VALUES (6, 620.00, ${System.currentTimeMillis() - 86400000}, 'Checkers shop', NULL, 'NEVER')" to "exp6",
                 "INSERT INTO expenses (category_id, value, created_at, description, photo_url, recurrence) VALUES (7, 199.00, ${System.currentTimeMillis() - 172800000}, 'Netflix subscription', NULL, 'MONTHLY')" to "exp7",
                 "INSERT INTO expenses (category_id, value, created_at, description, photo_url, recurrence) VALUES (8, 1000.00, ${System.currentTimeMillis() - 259200000}, 'Emergency fund deposit', NULL, 'MONTHLY')" to "exp8",
-                "INSERT INTO budgets (category_id, value, year, month) VALUES (1, 2000.00, 2026, 4)" to "budget1",
-                "INSERT INTO budgets (category_id, value, year, month) VALUES (2, 800.00, 2026, 4)" to "budget2",
-                "INSERT INTO budgets (category_id, value, year, month) VALUES (5, 9000.00, 2026, 4)" to "budget3",
-                "INSERT INTO budgets (category_id, value, year, month) VALUES (7, 500.00, 2026, 4)" to "budget4",
+                "INSERT INTO budgets (category_id, min_value, max_value, year, month) VALUES (1, 1000.00, 2000.00, 2026, 4)" to "budget1",
+                "INSERT INTO budgets (category_id, min_value, max_value, year, month) VALUES (2, 300.00, 800.00, 2026, 4)" to "budget2",
+                "INSERT INTO budgets (category_id, min_value, max_value, year, month) VALUES (5, 7000.00, 9000.00, 2026, 4)" to "budget3",
+                "INSERT INTO budgets (category_id, min_value, max_value, year, month) VALUES (7, 200.00, 500.00, 2026, 4)" to "budget4",
             ).forEach { (sql, label) ->
                 try {
                     db.execSQL(sql)

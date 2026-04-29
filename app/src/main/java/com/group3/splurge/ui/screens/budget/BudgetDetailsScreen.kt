@@ -80,14 +80,15 @@ fun BudgetDetailsScreen(
                 it.createdAt.monthValue == budget.month
     }
 
-    val remainingAmount = budget.budgetAmount - budget.spentAmount
+    val remainingAmount = budget.budgetMaxAmount - budget.spentAmount
 
     BudgetDetailsContent(
         categoryName = budget.categoryName,
         categoryIcon = textToIcon(budget.iconName),
         categoryColor = hexToColor(budget.iconColorHex),
         dateRange = formatBudgetMonth(budget.month, budget.year),
-        budgetAmount = budget.budgetAmount,
+        budgetMinAmount = budget.budgetMinAmount,
+        budgetMaxAmount = budget.budgetMaxAmount,
         spentAmount = budget.spentAmount,
         remainingAmount = remainingAmount,
         isActiveBudget = budget.isActive,
@@ -109,7 +110,8 @@ fun BudgetDetailsContent(
     categoryIcon: ImageVector,
     categoryColor: Color,
     dateRange: String,
-    budgetAmount: Double,
+    budgetMinAmount: Double,
+    budgetMaxAmount: Double,
     spentAmount: Double,
     remainingAmount: Double,
     isActiveBudget: Boolean,
@@ -182,7 +184,7 @@ fun BudgetDetailsContent(
         )
 
         Text(
-            text = "of ZAR ${"%.0f".format(budgetAmount)} budget",
+            text = "of ZAR ${"%.0f".format(budgetMaxAmount)} budget",
             style = AppTypography.bodySmall,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
@@ -191,7 +193,7 @@ fun BudgetDetailsContent(
 
         LinearProgressIndicator(
             progress = {
-                if (budgetAmount > 0) (spentAmount / budgetAmount).toFloat().coerceIn(0f, 1f) else 0f
+                if (budgetMaxAmount > 0) (spentAmount / budgetMaxAmount).toFloat().coerceIn(0f, 1f) else 0f
             },
             color = categoryColor,
             modifier = Modifier.fillMaxWidth()
@@ -200,7 +202,7 @@ fun BudgetDetailsContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "${"%.1f".format((spentAmount / budgetAmount) * 100)}% used",
+            text = "${"%.1f".format((spentAmount / budgetMaxAmount) * 100)}% used",
             style = AppTypography.bodySmall
         )
 
@@ -262,7 +264,8 @@ fun BudgetDetailsContentPreview() {
             categoryIcon = Icons.Default.Restaurant,
             categoryColor = Color(0xFFEA580C),
             dateRange = "March 1, 2026 — March 31, 2026",
-            budgetAmount = 1500.0,
+            budgetMinAmount = 1000.0,
+            budgetMaxAmount = 1500.0,
             spentAmount = 1450.0,
             remainingAmount = 50.0,
             isActiveBudget = true,
