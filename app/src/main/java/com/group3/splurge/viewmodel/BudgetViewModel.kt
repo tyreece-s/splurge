@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+
 @HiltViewModel
 class BudgetViewModel @Inject constructor(
     private val budgetRepository: BudgetRepository,
@@ -56,8 +58,9 @@ class BudgetViewModel @Inject constructor(
         }
     }
 
-    fun deleteBudget(budget: Budget) {
-        viewModelScope.launch {
+    fun deleteBudgetById(budgetId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val budget = budgetRepository.getBudget(budgetId)
             budgetRepository.deleteBudget(budget)
         }
     }
@@ -105,6 +108,7 @@ class BudgetViewModel @Inject constructor(
 
             BudgetUiModel(
                 budgetId = budget.budgetId,
+                categoryId = budget.categoryId,
                 categoryName = category.name,
                 month = budget.month,
                 year = budget.year,

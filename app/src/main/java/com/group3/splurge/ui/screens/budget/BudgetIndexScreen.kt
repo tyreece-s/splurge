@@ -32,6 +32,7 @@ import java.time.format.DateTimeFormatter
 
 data class BudgetCardUiModel(
     val budgetId: Int,
+    val categoryId: Int,
     val categoryName: String,
     val month: Int,
     val year: Int,
@@ -53,6 +54,7 @@ fun BudgetIndexScreen(
         budgets = budgets.map {
             BudgetCardUiModel(
                 budgetId = it.budgetId,
+                categoryId = it.categoryId,
                 categoryName = it.categoryName,
                 month = it.month,
                 year = it.year,
@@ -206,6 +208,7 @@ fun BudgetIndexScreenPreview() {
             budgets = listOf(
                 BudgetCardUiModel(
                     budgetId = 1,
+                    categoryId = 1,
                     categoryName = "Food",
                     month = LocalDate.now().monthValue,
                     year = LocalDate.now().year,
@@ -217,6 +220,7 @@ fun BudgetIndexScreenPreview() {
                 ),
                 BudgetCardUiModel(
                     budgetId = 2,
+                    categoryId = 2,
                     categoryName = "Shopping",
                     month = LocalDate.now().monthValue,
                     year = LocalDate.now().year,
@@ -228,6 +232,7 @@ fun BudgetIndexScreenPreview() {
                 ),
                 BudgetCardUiModel(
                     budgetId = 3,
+                    categoryId = 3,
                     categoryName = "Transport",
                     month = LocalDate.now().minusMonths(1).monthValue,
                     year = LocalDate.now().minusMonths(1).year,

@@ -59,8 +59,7 @@ fun BudgetDetailsScreen(
     navController: NavController,
     viewModel: BudgetViewModel = hiltViewModel()
 ) {
-    val budgets by viewModel.budgets.collectAsState()
-    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+    val budgets by viewModel.budgetUiModels.collectAsState()
     val expenses by viewModel.expenses.collectAsState()
 
     val budget = budgets.find { it.budgetId == budgetId }
@@ -75,32 +74,30 @@ fun BudgetDetailsScreen(
         return
     }
 
-    val category = categories.find { it.categoryId == budget.categoryId }
-
     val budgetExpenses = expenses.filter {
-        it.categoryId == budget.categoryId &&
+                it.categoryId == budget.categoryId &&
                 it.createdAt.year == budget.year &&
                 it.createdAt.monthValue == budget.month
     }
 
-    val spentAmount = budgetExpenses.sumOf { it.value }
-    val remainingAmount = budget.value - spentAmount
+    val remainingAmount = budget.budgetAmount - budget.spentAmount
 
     BudgetDetailsContent(
-        categoryName = category?.name ?: "Unknown Category",
-        categoryIcon = category?.let { textToIcon(it.icon) } ?: Icons.Default.Receipt,
-        categoryColor = category?.let { hexToColor(it.color) } ?: MaterialTheme.colorScheme.primary,
-        dateRange = "${budget.month}/${budget.year}",
-        budgetAmount = budget.value,
-        spentAmount = spentAmount,
+        categoryName = budget.categoryName,
+        categoryIcon = textToIcon(budget.iconName),
+        categoryColor = hexToColor(budget.iconColorHex),
+        dateRange = formatBudgetMonth(budget.month, budget.year),
+        budgetAmount = budget.budgetAmount,
+        spentAmount = budget.spentAmount,
         remainingAmount = remainingAmount,
+        isActiveBudget = budget.isActive,
         expenses = budgetExpenses,
         onNavigateBack = { navController.popBackStack() },
         onEditClick = {
             navController.navigate(Screen.BudgetEdit.createRoute(budget.budgetId))
         },
         onDeleteConfirm = {
-            viewModel.deleteBudget(budget)
+            viewModel.deleteBudgetById(budget.budgetId)
             navController.popBackStack()
         }
     )
@@ -115,6 +112,7 @@ fun BudgetDetailsContent(
     budgetAmount: Double,
     spentAmount: Double,
     remainingAmount: Double,
+    isActiveBudget: Boolean,
     expenses: List<Expense>,
     onNavigateBack: () -> Unit,
     onEditClick: () -> Unit,
@@ -154,6 +152,7 @@ fun BudgetDetailsContent(
                 ) {
                     DropdownMenuItem(
                         text = { Text("Edit") },
+                        enabled = isActiveBudget,
                         onClick = {
                             showOptionsMenu = false
                             onEditClick()
@@ -266,6 +265,7 @@ fun BudgetDetailsContentPreview() {
             budgetAmount = 1500.0,
             spentAmount = 1450.0,
             remainingAmount = 50.0,
+            isActiveBudget = true,
             expenses = listOf(
                 Expense(
                     expenseId = 1,
