@@ -184,7 +184,7 @@ fun BudgetDetailsContent(
         )
 
         Text(
-            text = "of ZAR ${"%.0f".format(budgetMaxAmount)} budget",
+            text = "Target: ZAR ${"%.0f".format(budgetMinAmount)} - ZAR ${"%.0f".format(budgetMaxAmount)}",
             style = AppTypography.bodySmall,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
