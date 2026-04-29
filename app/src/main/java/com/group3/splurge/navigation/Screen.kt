@@ -36,6 +36,11 @@ sealed class Screen(val route: String) {
         fun createRoute(expenseId: Int) = "edit_expense/$expenseId"
     }
 
+    object ExpenseDetails : Screen("expense_details/{expenseId}") {
+        val arguments = listOf(navArgument("expenseId") { type = NavType.StringType })
+        fun createRoute(expenseId: Int) = "expense_details/$expenseId"
+    }
+
     // category
     object AddCategory : Screen("add_category")
 

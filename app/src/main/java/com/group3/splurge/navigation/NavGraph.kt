@@ -1,17 +1,7 @@
 package com.group3.splurge.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -27,6 +17,7 @@ import com.group3.splurge.ui.screens.expense.AddExpenseScreen
 import com.group3.splurge.ui.screens.expense.ExpenseOverviewScreen
 import com.group3.splurge.viewmodel.AuthViewModel
 import com.group3.splurge.ui.screens.expense.EditExpenseScreen
+import com.group3.splurge.ui.screens.expense.ExpenseDetailsScreen
 import com.group3.splurge.ui.screens.home.HomeScreen
 
 @Composable
@@ -62,11 +53,8 @@ fun NavGraph(
 
         composable(Screen.Expenses.route) {
             ExpenseOverviewScreen(
-                onNavigateToAddExpense = { navController.navigate(Screen.AddExpense.route) },
+                onAddExpense = { navController.navigate(Screen.AddExpense.route) },
                 onNavigateBack = { navController.popBackStack() },
-                onNavigateToEditExpense = { expenseId ->
-                    navController.navigate(Screen.EditExpense.createRoute(expenseId))
-                }
             )
         }
 
@@ -84,8 +72,24 @@ fun NavGraph(
 
             EditExpenseScreen(
                 expenseId = expenseId,
-                onNavigateBack = { navController.popBackStack() },
+                onNavigateBack = { expenseId ->
+                    navController.navigate(Screen.ExpenseDetails.createRoute(expenseId))
+                },
                 onAddCategory = { navController.navigate(Screen.AddCategory.route) }
+            )
+        }
+
+        composable(
+            route = Screen.ExpenseDetails.route
+        ) { backStackEntry ->
+            val expenseId = backStackEntry.arguments?.getString("expenseId")?.toIntOrNull() ?: 0
+
+            ExpenseDetailsScreen(
+                expenseId = expenseId,
+                onCloseExpense = { navController.navigate(Screen.Home.route) },
+                onEditExpense = { expenseId ->
+                    navController.navigate(Screen.EditExpense.createRoute(expenseId))
+                }
             )
         }
 

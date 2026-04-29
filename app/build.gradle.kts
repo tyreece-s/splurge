@@ -80,9 +80,15 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
-    //Firebase
+    // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
+
+    // Charts
+    implementation(libs.vico.compose.m3)
+
+    // Photos
+    implementation(libs.coil.compose)
 }
 
 room {
