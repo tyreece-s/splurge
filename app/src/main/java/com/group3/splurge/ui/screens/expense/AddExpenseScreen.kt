@@ -59,6 +59,7 @@ import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.converters.hexToColor
 import com.group3.splurge.ui.converters.textToIcon
+import com.group3.splurge.ui.helpers.saveImageToInternalStorage
 import com.group3.splurge.ui.models.RecurrenceUiModel
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
@@ -366,21 +367,3 @@ fun AddExpenseScreen(
     }
 }
 
-private fun saveImageToInternalStorage(context: Context, uri: Uri): String? {
-    return try {
-        val fileName = "expense_${System.currentTimeMillis()}.jpg"
-        val file = File(context.filesDir, fileName)
-
-        context.contentResolver.openInputStream(uri)?.use { inputStream ->
-            file.outputStream().use { outputStream ->
-                inputStream.copyTo(outputStream)
-            }
-        }
-
-        file.absolutePath
-    } catch (e: Exception)
-    {
-        e.printStackTrace()
-        null
-    }
-}

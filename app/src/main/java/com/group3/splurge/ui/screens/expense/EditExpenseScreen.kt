@@ -1,5 +1,8 @@
 package com.group3.splurge.ui.screens.expense
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.AddBox
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Category
@@ -45,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.group3.splurge.data.local.entities.Recurrence
@@ -55,6 +60,7 @@ import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.converters.hexToColor
 import com.group3.splurge.ui.converters.textToIcon
+import com.group3.splurge.ui.helpers.saveImageToInternalStorage
 import com.group3.splurge.ui.models.RecurrenceUiModel
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.viewmodel.ExpenseViewModel
@@ -91,9 +97,10 @@ fun EditExpenseScreen(
 
     var amount: Double? by remember { mutableStateOf(loadedExpense.value) }
     var categoryId: Int? by remember { mutableStateOf(loadedExpense.categoryId) }
+    var date: OffsetDateTime by remember { mutableStateOf(loadedExpense.createdAt) }
     var description: String? by remember { mutableStateOf(loadedExpense.description) }
     var recurrenceOption: Recurrence by remember { mutableStateOf(loadedExpense.recurrence) }
-    var date: OffsetDateTime by remember { mutableStateOf(loadedExpense.createdAt) }
+    var photoUrl: String? by remember { mutableStateOf(loadedExpense.photoUrl) }
 
     var amountFormatted: String? by remember {
         mutableStateOf("R${String.format("%.2f", loadedExpense.value)}")
@@ -129,6 +136,16 @@ fun EditExpenseScreen(
         RecurrenceUiModel("Monthly", Icons.Outlined.EventRepeat, Recurrence.MONTHLY),
         RecurrenceUiModel("Yearly", Icons.Outlined.EventRepeat, Recurrence.YEARLY)
     )
+
+    val context = LocalContext.current
+
+    val pickMedia = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            photoUrl = saveImageToInternalStorage(context, uri)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -186,6 +203,7 @@ fun EditExpenseScreen(
                 errorMessage = amountError,
                 onClick = { showAmountSheet = true }
             )
+
             FormRow(
                 title = "Category",
                 icon = Icons.Outlined.Category,
@@ -193,18 +211,33 @@ fun EditExpenseScreen(
                 errorMessage = categoryError,
                 onClick = { showCategoryPicker = true }
             )
+
             FormRow(
                 title = "Date",
                 icon = Icons.Outlined.CalendarToday,
                 description = date.format(DateTimeFormatter.ofPattern("dd MMM yyyy")),
                 onClick = { showDatePicker = true }
             )
+
             FormRow(
                 title = "Description",
                 icon = Icons.Outlined.Description,
                 description = description ?: "Optional",
                 onClick = { showDescriptionSheet = true }
             )
+
+            FormRow(
+                title = "Photo",
+                icon = Icons.Outlined.AddPhotoAlternate,
+                description = if (photoUrl != null) "Photo attached" else "Optional",
+                onClick = {
+                    pickMedia.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                }
+            )
+
+
             FormRow(
                 title = "Recurrence",
                 icon = Icons.Outlined.Autorenew,
@@ -233,6 +266,7 @@ fun EditExpenseScreen(
                             categoryId = categoryId ?: 0,
                             description = description,
                             recurrence = recurrenceOption,
+                            photoUrl = photoUrl,
                             createdAt = date
                         )
                     )
