@@ -77,6 +77,9 @@ fun HomeScreen(
             navController.navigate(Screen.Login.route) {
                 popUpTo(0) { inclusive = true }
             }
+        },
+        onOpenExpense = { id ->
+            navController.navigate(Screen.ExpenseDetails.createRoute(id))
         }
     )
 }
@@ -86,7 +89,8 @@ fun HomeScreenContent(
     displayName: String,
     expenses: List<Expense>,
     categories: List<Category>,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onOpenExpense: (Int) -> Unit,
 ) {
     val greeting = when (LocalTime.now().hour) {
         in 0..11 -> "Good morning"
@@ -214,7 +218,8 @@ fun HomeScreenContent(
                         amount = "R ${"%.2f".format(expense.value)}",
                         icon = textToIcon(category?.icon ?: ""),
                         iconColor = hexToColor(category?.color ?: "#888888"),
-                        modifier = Modifier.padding(8.dp)
+                        modifier = Modifier.padding(8.dp),
+                        onClick ={ onOpenExpense(expense.expenseId) }
                     )
                 }
             }
@@ -289,7 +294,8 @@ fun HomeScreenPreview() {
             displayName = "John",
             expenses = expenses,
             categories = categories,
-            onLogout = {}
+            onLogout = { },
+            onOpenExpense = { }
         )
     }
 }
@@ -361,7 +367,8 @@ fun HomeScreenDarkPreview() {
             displayName = "John",
             expenses = expenses,
             categories = categories,
-            onLogout = {}
+            onLogout = { },
+            onOpenExpense = { }
         )
     }
 }
