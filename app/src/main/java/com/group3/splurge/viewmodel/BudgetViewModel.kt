@@ -2,12 +2,12 @@ package com.group3.splurge.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.group3.splurge.data.local.dao.CategoryDao
-import com.group3.splurge.data.local.dao.ExpenseDao
 import com.group3.splurge.data.local.entities.Budget
 import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.repository.AuthRepository
 import com.group3.splurge.data.repository.BudgetRepository
+import com.group3.splurge.data.repository.CategoryRepository
+import com.group3.splurge.data.repository.ExpenseRepository
 import com.group3.splurge.ui.models.BudgetUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -23,8 +23,8 @@ import kotlinx.coroutines.Dispatchers
 @HiltViewModel
 class BudgetViewModel @Inject constructor(
     private val budgetRepository: BudgetRepository,
-    private val expenseDao: ExpenseDao,
-    private val categoryDao: CategoryDao,
+    private val expenseRepository: ExpenseRepository,
+    private val categoryRepository: CategoryRepository,
     private val authRepo: AuthRepository
 ) : ViewModel() {
 
@@ -68,7 +68,7 @@ class BudgetViewModel @Inject constructor(
     fun getAllCategories(): Flow<List<Category>> {
         val userId = authRepo.getCurrentUser()?.uid!!
 
-        return categoryDao.getUserCategories(userId).map { list ->
+        return categoryRepository.getAllCategories(userId).map { list ->
             list + Category(
                 categoryId = -1,
                 userId = "",
@@ -79,7 +79,7 @@ class BudgetViewModel @Inject constructor(
         }
     }
 
-    val expenses = expenseDao.getAllExpenses()
+    val expenses = expenseRepository.getAllExpenses()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -88,8 +88,8 @@ class BudgetViewModel @Inject constructor(
 
     val budgetUiModels = combine(
         budgetRepository.getAllBudgets(),
-        categoryDao.getUserCategories(authRepo.getCurrentUser()?.uid ?: ""),
-        expenseDao.getAllExpenses()
+        categoryRepository.getAllCategories(authRepo.getCurrentUser()?.uid ?: ""),
+        expenseRepository.getAllExpenses()
     ) { budgets, categories, expenses ->
 
         val currentDate = LocalDate.now()
