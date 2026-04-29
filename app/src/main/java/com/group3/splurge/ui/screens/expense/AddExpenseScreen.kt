@@ -1,5 +1,10 @@
 package com.group3.splurge.ui.screens.expense
 
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AddBox
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Category
@@ -41,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -56,6 +63,7 @@ import com.group3.splurge.ui.models.RecurrenceUiModel
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.ExpenseViewModel
+import java.io.File
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -69,9 +77,10 @@ fun AddExpenseScreen(
 ) {
     var amount: Double? by remember { mutableStateOf(null) }
     var categoryId: Int? by remember { mutableStateOf(null) }
-    var description: String? by remember { mutableStateOf(null) }
-    var recurrenceOption: Recurrence by remember { mutableStateOf(Recurrence.NEVER) }
     var date: OffsetDateTime by remember { mutableStateOf(OffsetDateTime.now()) }
+    var description: String? by remember { mutableStateOf(null) }
+    var photoUrl: String? by remember { mutableStateOf(null) }
+    var recurrenceOption: Recurrence by remember { mutableStateOf(Recurrence.NEVER) }
 
     var amountFormatted: String? by remember { mutableStateOf(null) }
     var categoryName: String? by remember { mutableStateOf(null) }
@@ -95,6 +104,16 @@ fun AddExpenseScreen(
     )
 
     val categories by viewModel.getAllCategoriesWithTail().collectAsState(initial = emptyList())
+
+    val context = LocalContext.current
+
+    val pickMedia = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            photoUrl = saveImageToInternalStorage(context, uri)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -172,6 +191,17 @@ fun AddExpenseScreen(
             )
 
             FormRow(
+                title = "Photo",
+                icon = Icons.Outlined.AddPhotoAlternate,
+                description = if (photoUrl != null) "Photo attached" else "Optional",
+                onClick = {
+                    pickMedia.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                }
+            )
+
+            FormRow(
                 title = "Recurrence",
                 icon = Icons.Outlined.Autorenew,
                 description = recurrenceFormatted,
@@ -207,7 +237,7 @@ fun AddExpenseScreen(
                         categoryId = categoryId!!,
                         description = description,
                         recurrence = recurrenceOption,
-                        photoUrl = null
+                        photoUrl = photoUrl
                     )
 
                     onNavigateBack()
@@ -336,10 +366,21 @@ fun AddExpenseScreen(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun AddExpenseScreenPreview() {
-    SplurgeTheme {
-        AddExpenseScreen()
+private fun saveImageToInternalStorage(context: Context, uri: Uri): String? {
+    return try {
+        val fileName = "expense_${System.currentTimeMillis()}.jpg"
+        val file = File(context.filesDir, fileName)
+
+        context.contentResolver.openInputStream(uri)?.use { inputStream ->
+            file.outputStream().use { outputStream ->
+                inputStream.copyTo(outputStream)
+            }
+        }
+
+        file.absolutePath
+    } catch (e: Exception)
+    {
+        e.printStackTrace()
+        null
     }
 }
