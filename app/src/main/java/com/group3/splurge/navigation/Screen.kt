@@ -19,6 +19,10 @@ sealed class Screen(val route: String) {
     // budgets
     object Budgets : Screen("budgets")
     object BudgetCreate : Screen("budget_create")
+    object BudgetDetails : Screen("budget_details/{budgetId}") {
+        val arguments = listOf(navArgument("budgetId") { type = NavType.IntType })
+        fun createRoute(budgetId: Int) = "budget_details/$budgetId"
+    }
 
     // expenses
     object AddExpense : Screen("add_expense")

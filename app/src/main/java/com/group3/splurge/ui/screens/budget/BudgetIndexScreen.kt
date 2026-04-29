@@ -27,6 +27,7 @@ import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.BudgetViewModel
 
 data class BudgetCardUiModel(
+    val budgetId: Int,
     val categoryName: String,
     val dateRange: String,
     val spentAmount: Double,
@@ -58,6 +59,7 @@ fun BudgetIndexScreen(
                     .sumOf { it.value }
 
                 BudgetCardUiModel(
+                    budgetId = budget.budgetId,
                     categoryName = category.name,
                     dateRange = "${budget.month}/${budget.year}", // need to fix this one
                     spentAmount = spentAmount,
@@ -70,8 +72,8 @@ fun BudgetIndexScreen(
         onCreateBudgetClick = {
             navController.navigate(Screen.BudgetCreate.route)
         },
-        onBudgetClick = {
-            // Later: navigate to details or edit screen
+        onBudgetClick = { budget ->
+            navController.navigate(Screen.BudgetDetails.createRoute(budget.budgetId))
         }
     )
 }
@@ -158,6 +160,7 @@ fun BudgetIndexScreenPreview() {
         BudgetIndexContent(
             budgets = listOf(
                 BudgetCardUiModel(
+                    budgetId = 1,
                     categoryName = "Food",
                     dateRange = "Mar 1 — Mar 31",
                     spentAmount = 1550.0,
@@ -166,6 +169,7 @@ fun BudgetIndexScreenPreview() {
                     iconColor = Color(0xFFEA580C)
                 ),
                 BudgetCardUiModel(
+                    budgetId = 2,
                     categoryName = "Shopping",
                     dateRange = "Mar 1 — Mar 31",
                     spentAmount = 400.0,
@@ -174,6 +178,7 @@ fun BudgetIndexScreenPreview() {
                     iconColor = Color(0xFF16A34A)
                 ),
                 BudgetCardUiModel(
+                    budgetId = 3,
                     categoryName = "Transport",
                     dateRange = "Mar 1 — Mar 31",
                     spentAmount = 1200.0,

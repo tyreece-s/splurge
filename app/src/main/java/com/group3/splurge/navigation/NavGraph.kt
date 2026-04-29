@@ -19,6 +19,7 @@ import androidx.navigation.compose.composable
 import com.group3.splurge.ui.screens.auth.LoginScreen
 import com.group3.splurge.ui.screens.auth.SignupScreen
 import com.group3.splurge.ui.screens.budget.BudgetCreateScreen
+import com.group3.splurge.ui.screens.budget.BudgetDetailsScreen
 import com.group3.splurge.ui.screens.budget.BudgetIndexScreen
 import com.group3.splurge.ui.screens.category.AddCategoryScreen
 import com.group3.splurge.ui.screens.expense.AddExpenseScreen
@@ -100,6 +101,18 @@ fun NavGraph(
 
         composable(Screen.BudgetCreate.route) {
             BudgetCreateScreen(navController=navController)
+        }
+
+        composable(
+            route = Screen.BudgetDetails.route,
+            arguments = Screen.BudgetDetails.arguments
+        ) { backStackEntry ->
+            val budgetId = backStackEntry.arguments?.getInt("budgetId") ?: 0
+
+            BudgetDetailsScreen(
+                budgetId = budgetId,
+                navController = navController
+            )
         }
     }
 }
