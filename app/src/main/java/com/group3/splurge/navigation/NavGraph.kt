@@ -1,17 +1,7 @@
 package com.group3.splurge.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -99,7 +89,7 @@ fun NavGraph(
 
             ExpenseDetailsScreen(
                 expenseId = expenseId,
-                onNavigateBack = { navController.popBackStack() },
+                onCloseExpense = { navController.navigate(Screen.Expenses.route) },
                 onEditExpense = { expenseId ->
                     navController.navigate(Screen.EditExpense.createRoute(expenseId))
                 }

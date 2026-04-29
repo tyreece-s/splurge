@@ -1,7 +1,6 @@
 package com.group3.splurge.ui.screens.expense
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,10 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.AlertDialog
@@ -57,7 +56,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 public fun ExpenseDetailsScreen(
     expenseId: Int,
-    onNavigateBack: () -> Unit = {},
+    onCloseExpense: () -> Unit = {},
     onEditExpense: (Int) -> Unit = {},
     viewModel: ExpenseViewModel = hiltViewModel()
 ) {
@@ -90,11 +89,11 @@ public fun ExpenseDetailsScreen(
     ExpenseDetailsContent(
         category = categoryUiModel,
         expense = loadedExpense,
-        onNavigateBack = onNavigateBack,
+        onCloseExpense = onCloseExpense,
         onEditExpense = onEditExpense,
         onDeleteConfirm = {
             viewModel.deleteExpense(loadedExpense)
-            onNavigateBack()
+            onCloseExpense()
         }
     )
 }
@@ -103,7 +102,7 @@ public fun ExpenseDetailsScreen(
 fun ExpenseDetailsContent(
     category: CategoryUiModel,
     expense: Expense,
-    onNavigateBack: () -> Unit,
+    onCloseExpense: () -> Unit,
     onEditExpense: (Int) -> Unit,
     onDeleteConfirm: () -> Unit
 ) {
@@ -121,8 +120,8 @@ fun ExpenseDetailsContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onNavigateBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            IconButton(onClick = onCloseExpense) {
+                Icon(Icons.Default.Close, contentDescription = "Back")
             }
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -274,7 +273,7 @@ fun ExpenseDetailsContentPreview() {
     ExpenseDetailsContent(
         category = category,
         expense = expense,
-        onNavigateBack = { },
+        onCloseExpense = { },
         onEditExpense = { },
         onDeleteConfirm = { }
     )
