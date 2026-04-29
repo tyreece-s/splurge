@@ -1,11 +1,27 @@
 # Splurge Finance
 
-## Quickstart + Info
+## About the App
+
+---
+
+**For a full demo, please watch this video:** <video_url>
+
+**Splurge Finance** is a budget tracking app for Android phones and devices. The app follows a KISS (Keep It Simple, Stupid!) philosophy,
+making it easy for users to understand. The app is designed to save both the user's money **and** their time. Splurge Finance provides
+the following features:
+ - Custom expense category creation.
+ - Expense creation and storage.
+ - Creation of budgets with goals.
+ - Monthly summaries and useful metrics, allowing users to understand their financial habits.
+ - Storing of receipts, allowing users to validate expenses.
+ - A beautiful and minimalist UI, ensuring that users of all technical ability can use the app.
+
+## Technical Breakdown
 
 ---
 
 ### File Tree
-
+Below is the general structure of the repository, not that not all files are listed here.
 ```
 com.group3.splurge/
 │
@@ -108,84 +124,12 @@ app/src/androidTest/java/com/group3/splurge/    — INSTRUMENTED TESTS (runs on 
 
 ---
 
-### Git Workflow
+### Repository Rules
 
-We use one protected branch (`main`) and one working branch (`feature`). All changes go through Pull Requests.
-
-#### First Time — Clone the Repo
-
-```bash
-git clone https://github.com/EMKNDW/prog7313-g1-2026-poe-group-3.git
-cd prog7313-g1-2026-poe-group-3
-```
-
-#### Starting Work — Pull Latest, Switch to Feature
-
-```bash
-# 1. Make sure you're on main
-git checkout main
-
-# 2. Pull the latest code from GitHub
-git pull origin main
-
-# 3. Switch to the feature branch
-git checkout feature
-
-# 4. Merge latest main into feature so you're up to date
-git merge main
-```
-
-#### While Working — Commit Often
-
-```bash
-# Stage your changes
-git add .
-
-# Commit with a descriptive message e.g.
-git commit -m "feat: add expense creation form with validation"
-```
-
-#### Done Working — Push and Create PR
-
-```bash
-# Push your commits to GitHub
-git push origin feature
-```
-
-Then go to GitHub:
-1. You'll see a banner saying "feature had recent pushes — Compare & pull request"
-2. Click it
-3. Set the target branch to `main`
-4. Write a short description of what you built/changed
-5. Request a review from a teammate
-6. Once approved, merge the PR on GitHub
-
-#### After PR is Merged — Start the Cycle Again
-
-```bash
-# Switch back to main
-git checkout main
-
-# Pull the merged changes
-git pull origin main
-
-# Switch back to feature
-git checkout feature
-
-# Merge main into feature to stay current
-git merge main
-
-# Continue working...
-```
-
-#### Rules
-
-1. **Never push directly to `main`.** Everything goes through a Pull Request.
-2. **Always pull from `main` before starting new work.** This prevents merge conflicts.
-3. **Commit often.** Small commits are easier to review and revert. Don't sit on 500 lines of uncommitted changes.
-4. **App must build before you push.** Run the app in the emulator. If it crashes, fix it before pushing.
-5. **No hardcoded strings in UI.** Use string resources (`strings.xml`).
-
+1. **Always pull from `main` before starting new work.** This prevents merge conflicts.
+2. **Commit often.** Small commits are easier to review and revert. Don't sit on 500 lines of uncommitted changes.
+3. **App must build before you push.** Run the app in the emulator. If it crashes, fix it before pushing.
+4. 
 ---
 
 ### How the Architecture Works
@@ -215,7 +159,7 @@ Supporting layers:
 
 ---
 
-### Data Flow
+#### Data Flow
 
 Every user action follows this path down and back up:
 
@@ -259,50 +203,4 @@ SplurgeDatabase          → row written to SQLite
 ExpenseViewModel         → updates StateFlow → clears form
        ↓
 AddExpenseScreen          → recomposes → shows success, form resets
-```
-
----
-
-### Where Do I Put Things?
-
-#### Adding a new screen
-1. Create folder: `ui/screens/yourfeature/`
-2. Create `YourScreen.kt` inside it
-3. Add route to `navigation/Screen.kt`
-4. Add `composable()` block in `navigation/NavGraph.kt`
-
-#### Adding a new database table
-1. Create entity: `data/local/entity/YourEntity.kt`
-2. Create DAO: `data/local/dao/YourEntityDao.kt`
-3. Register both in `data/local/database/SplurgeDatabase.kt`
-4. Add `@Provides` function in `di/DatabaseModule.kt`
-
-#### Adding feature logic
-1. Create repository: `data/repository/YourRepository.kt` (use `@Inject constructor`)
-2. Create ViewModel: `viewmodel/YourViewModel.kt` (use `@HiltViewModel`)
-3. Screen gets it via `hiltViewModel<YourViewModel>()` — Hilt handles the rest
-
-#### Adding a reusable UI component
-1. Create it in `ui/components/YourComponent.kt`
-2. Import and use from any screen
-
-#### Writing a test
-- Pure logic (ViewModel, util, validation) → `app/src/test/java/.../`
-- Needs Android (DAO, Room, UI) → `app/src/androidTest/java/.../`
-
----
-
-### Build Order
-
-Features depend on each other. Build in this order:
-
-```
-1. Foundation (done)  → Hilt, Room, Theme, Navigation, BottomNavBar
-2. Auth               → UserRepository, AuthViewModel, Login + Signup screens
-3. Categories         → CategoryRepository, CategoryViewModel, AddCategory screen
-4. Expenses           → depends on Categories
-5. Budgets            → depends on Categories
-6. Home Dashboard     → depends on Expenses + Budgets
-7. Achievements       → depends on Expenses (XP triggers on expense creation)
-8. Polish & Testing   → bug fixes, remaining tests, CI/CD, demo video
 ```
