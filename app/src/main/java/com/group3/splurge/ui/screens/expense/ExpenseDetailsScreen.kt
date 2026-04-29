@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -26,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -66,7 +68,6 @@ public fun ExpenseDetailsScreen(
         viewModel.loadExpense(expenseId)
     }
 
-    // Show loading until expense is fetched
     if (expense == null) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -90,7 +91,11 @@ public fun ExpenseDetailsScreen(
         category = categoryUiModel,
         expense = loadedExpense,
         onNavigateBack = onNavigateBack,
-        onEditExpense = onEditExpense
+        onEditExpense = onEditExpense,
+        onDeleteConfirm = {
+            viewModel.deleteExpense(loadedExpense)
+            onNavigateBack()
+        }
     )
 }
 
@@ -99,7 +104,8 @@ fun ExpenseDetailsContent(
     category: CategoryUiModel,
     expense: Expense,
     onNavigateBack: () -> Unit,
-    onEditExpense: (Int) -> Unit
+    onEditExpense: (Int) -> Unit,
+    onDeleteConfirm: () -> Unit
 ) {
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -232,6 +238,30 @@ fun ExpenseDetailsContent(
             }
         }
 
+        if (showDeleteDialog) {
+            AlertDialog(
+                onDismissRequest = { showDeleteDialog = false },
+                title = { Text("Delete Expense?") },
+                text = { Text("Are you sure you want to delete this expense? This cannot be undone.") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showDeleteDialog = false
+                            onDeleteConfirm()
+                        }
+                    ) {
+                        Text("Delete")
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = { showDeleteDialog = false }
+                    ) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
     }
 }
 
@@ -245,6 +275,7 @@ fun ExpenseDetailsContentPreview() {
         category = category,
         expense = expense,
         onNavigateBack = { },
-        onEditExpense = { }
+        onEditExpense = { },
+        onDeleteConfirm = { }
     )
 }

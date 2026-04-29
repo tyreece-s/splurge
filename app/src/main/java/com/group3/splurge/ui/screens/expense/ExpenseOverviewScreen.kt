@@ -122,15 +122,6 @@ fun ExpenseOverviewScreen(
                                     iconColor = hexToColor(category?.color ?: "#FF888888"),
                                     modifier = Modifier.weight(1f)
                                 )
-                                IconButton(
-                                    onClick = { viewModel.deleteExpense(expense) }
-                                ) {
-                                    Icon(
-                                        Icons.Default.Delete,
-                                        contentDescription = "Delete",
-                                        tint = MaterialTheme.colorScheme.error
-                                    )
-                                }
                             }
                         }
                     }

@@ -118,7 +118,6 @@ fun EditExpenseScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var showDescriptionSheet by remember { mutableStateOf(false) }
     var showRecurrencePicker by remember { mutableStateOf(false) }
-    var showDeleteConfirmation by remember { mutableStateOf(false) }
 
     var amountError: String? by remember { mutableStateOf(null) }
     var categoryError: String? by remember { mutableStateOf(null) }
@@ -168,13 +167,6 @@ fun EditExpenseScreen(
                     color = Color.White,
                     style = AppTypography.titleMedium
                 )
-                IconButton(onClick = { showDeleteConfirmation = true }) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete",
-                        tint = Color.White
-                    )
-                }
             }
         }
 
@@ -346,28 +338,6 @@ fun EditExpenseScreen(
                     }
                 )
             }
-        }
-
-        if (showDeleteConfirmation) {
-            AlertDialog(
-                onDismissRequest = { showDeleteConfirmation = false },
-                title = { Text("Delete Expense") },
-                text = { Text("Are you sure you want to delete this expense? This action cannot be undone.") },
-                confirmButton = {
-                    TextButton(onClick = {
-                        viewModel.deleteExpense(loadedExpense)
-                        showDeleteConfirmation = false
-                        onNavigateBack(expenseId)
-                    }) {
-                        Text("Delete", color = Color.Red)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showDeleteConfirmation = false }) {
-                        Text("Cancel")
-                    }
-                }
-            )
         }
     }
 }
