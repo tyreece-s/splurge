@@ -10,6 +10,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class IconConverterTest {
 
+    // (Ankiersztajn, 2023)
     @Test
     fun textToIcon_validInputs_returnsCorrectIcons() {
         val expectations = mapOf(

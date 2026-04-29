@@ -18,6 +18,7 @@ import com.group3.splurge.ui.theme.AppTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+// (Wafula, 2023)
 fun <T> BottomSheetPicker(
     title: String,
     items: List<T>,
