@@ -45,13 +45,17 @@ import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.navigation.Screen
+import com.group3.splurge.ui.components.budget.TotalBudgetCard
 import com.group3.splurge.ui.components.charts.SpendingBarChart
 import com.group3.splurge.ui.components.expense.ExpenseRow
 import com.group3.splurge.ui.converters.hexToColor
 import com.group3.splurge.ui.converters.textToIcon
+import com.group3.splurge.ui.models.BudgetUiModel
+import com.group3.splurge.ui.screens.budget.formatBudgetMonth
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.HomeViewModel
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.OffsetDateTime
 
@@ -64,6 +68,9 @@ fun HomeScreen(
     val expenses by viewModel.expenses.collectAsState()
     val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
 
+    val budgets by viewModel.budgetUiModels.collectAsState()
+    val activeBudgets = budgets.filter { it.isActive }
+
     val userExpenses = expenses.filter { expense ->
         categories.any { it.categoryId == expense.categoryId }
     }
@@ -72,6 +79,7 @@ fun HomeScreen(
         displayName = displayName,
         expenses = userExpenses,
         categories = categories,
+        budgets = activeBudgets,
         onLogout = {
             viewModel.logout()
             navController.navigate(Screen.Login.route) {
@@ -89,6 +97,7 @@ fun HomeScreenContent(
     displayName: String,
     expenses: List<Expense>,
     categories: List<Category>,
+    budgets: List<BudgetUiModel>,
     onLogout: () -> Unit,
     onOpenExpense: (Int) -> Unit,
 ) {
@@ -140,44 +149,14 @@ fun HomeScreenContent(
         Spacer(modifier = Modifier.height(20.dp))
 
         // Budget summary placeholder
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Text(
-                    text = "ZAR 0.00 spent",
-                    style = AppTypography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Text(
-                    text = "of ZAR 0.00 budget",
-                    style = AppTypography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(4.dp)
-                        )
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "// TODO: Daily allowance",
-                    style = AppTypography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f)
-                )
-            }
-        }
+        TotalBudgetCard(
+            totalSpent = budgets.sumOf { it.spentAmount },
+            totalBudget = budgets.sumOf { it.budgetAmount },
+            dateRange = formatBudgetMonth(
+                month = LocalDate.now().monthValue,
+                year = LocalDate.now().year
+            )
+        )
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -294,6 +273,7 @@ fun HomeScreenPreview() {
             displayName = "John",
             expenses = expenses,
             categories = categories,
+            budgets = emptyList(),
             onLogout = { },
             onOpenExpense = { }
         )
@@ -367,6 +347,7 @@ fun HomeScreenDarkPreview() {
             displayName = "John",
             expenses = expenses,
             categories = categories,
+            budgets = emptyList(),
             onLogout = { },
             onOpenExpense = { }
         )
