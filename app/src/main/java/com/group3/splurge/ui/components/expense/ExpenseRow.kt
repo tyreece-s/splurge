@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,14 +36,15 @@ fun ExpenseRow(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     iconColor: Color = MaterialTheme.colorScheme.primary,
-    onClick: () -> Unit = { }
+    photoUrl: String? = null,
+    onClick: () -> Unit = {}
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 10.dp, horizontal = 16.dp)
             .clickable { onClick() },
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
@@ -63,9 +65,7 @@ fun ExpenseRow(
 
         Spacer(modifier = Modifier.width(14.dp))
 
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = AppTypography.titleMedium,
@@ -78,12 +78,24 @@ fun ExpenseRow(
             )
         }
 
-        Text(
-            text = amount,
-            style = AppTypography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = amount,
+                style = AppTypography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (photoUrl != null) {
+                Icon(
+                    imageVector = Icons.Outlined.Receipt,
+                    contentDescription = "Has receipt",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .size(14.dp)
+                        .padding(top = 2.dp)
+                )
+            }
+        }
     }
 }
 
@@ -97,6 +109,22 @@ fun ExpenseRowPreview() {
             description = "Lunch at The Grind",
             amount = "ZAR 185.00",
             iconColor = Color(0xFFEA580C),
+            photoUrl = null
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ExpenseRowWithReceiptPreview() {
+    SplurgeTheme {
+        ExpenseRow(
+            icon = Icons.Default.Restaurant,
+            title = "Food & Dining",
+            description = "Lunch at The Grind",
+            amount = "ZAR 185.00",
+            iconColor = Color(0xFFEA580C),
+            photoUrl = "https://example.com/receipt.jpg"
         )
     }
 }

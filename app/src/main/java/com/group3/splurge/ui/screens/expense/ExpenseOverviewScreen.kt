@@ -1,14 +1,10 @@
 package com.group3.splurge.ui.screens.expense
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,22 +12,79 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.group3.splurge.ui.components.expense.ExpenseRow
-import com.group3.splurge.ui.converters.hexToColor
-import com.group3.splurge.ui.converters.textToIcon
+import com.group3.splurge.data.local.entities.Category
+import com.group3.splurge.data.local.entities.Expense
+import com.group3.splurge.data.local.entities.Recurrence
+import com.group3.splurge.ui.components.charts.ExpenseFilterSheet
+import com.group3.splurge.ui.components.charts.LineChartFilter
+import com.group3.splurge.ui.components.charts.SpendingDonutChart
+import com.group3.splurge.ui.components.charts.SpendingLineChart
+import com.group3.splurge.ui.components.charts.rememberExpenseFilterState
+import com.group3.splurge.ui.components.expense.DateGroupedExpenseList
+import com.group3.splurge.ui.components.expense.ExpenseSummaryCard
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.ExpenseViewModel
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.temporal.TemporalAdjusters
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseOverviewScreen(
     onAddExpense: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
+    onNavigateToExpenseDetails: (Int) -> Unit = {},
     viewModel: ExpenseViewModel = hiltViewModel()
 ) {
     val expenses by viewModel.expenses.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+
+    ExpenseOverviewContent(
+        expenses = expenses,
+        isLoading = isLoading,
+        categories = categories,
+        onAddExpense = onAddExpense,
+        onNavigateBack = onNavigateBack,
+        onNavigateToExpenseDetails = onNavigateToExpenseDetails
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ExpenseOverviewContent(
+    expenses: List<Expense>,
+    isLoading: Boolean,
+    categories: List<Category>,
+    onAddExpense: () -> Unit = {},
+    onNavigateBack: () -> Unit = {},
+    onNavigateToExpenseDetails: (Int) -> Unit = {}
+) {
+    val filterState = rememberExpenseFilterState()
+
+    val realCategories = categories.filter { it.categoryId != -1 }
+    val userExpenses = expenses.filter { expense ->
+        realCategories.any { it.categoryId == expense.categoryId }
+    }
+
+    val today = LocalDate.now()
+    val filteredExpenses = remember(
+        userExpenses,
+        filterState.filter.value,
+        filterState.customStart.value,
+        filterState.customEnd.value
+    ) {
+        filterExpensesByPeriod(
+            expenses = userExpenses,
+            filter = filterState.filter.value,
+            today = today,
+            customStart = filterState.customStart.value,
+            customEnd = filterState.customEnd.value
+        )
+    }
+
+    val totalSpent = filteredExpenses.sumOf { it.value }
 
     Scaffold(
         topBar = {
@@ -42,18 +95,16 @@ fun ExpenseOverviewScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                actions = {
-                    IconButton(onClick = onAddExpense) {
-                        Icon(Icons.Default.Add, contentDescription = "Add Expense")
-                    }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
                 )
             )
+        },
+        floatingActionButton = {
+            com.group3.splurge.ui.components.home.FloatingAddButton(onClick = onAddExpense)
         }
     ) { paddingValues ->
         when {
@@ -67,7 +118,7 @@ fun ExpenseOverviewScreen(
                     CircularProgressIndicator()
                 }
             }
-            expenses.isEmpty() -> {
+            userExpenses.isEmpty() -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -87,52 +138,117 @@ fun ExpenseOverviewScreen(
                         .fillMaxSize()
                         .padding(paddingValues),
                     contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    val userExpenses = expenses.filter { expense ->
-                        categories.any { it.categoryId == expense.categoryId }
+                    item {
+                        SpendingLineChart(
+                            expenses = userExpenses,
+                            filter = filterState.filter.value,
+                            customStart = filterState.customStart.value,
+                            customEnd = filterState.customEnd.value,
+                            customError = filterState.customError.value,
+                            onFilterClick = { filterState.showFilterSheet.value = true }
+                        )
                     }
 
-                    items(
-                        items = userExpenses,
-                        key = { it.expenseId }
-                    ) { expense ->
-                        val category = categories.find { it.categoryId == expense.categoryId }
+                    item {
+                        ExpenseSummaryCard(totalSpent = totalSpent)
+                    }
 
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface
-                            )
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                ExpenseRow(
-                                    title = category?.name ?: "Unknown",
-                                    description = expense.description ?: "No description",
-                                    amount = "R ${"%.2f".format(expense.value)}",
-                                    icon = textToIcon(category?.icon ?: ""),
-                                    iconColor = hexToColor(category?.color ?: "#FF888888"),
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
+                    item {
+                        SpendingDonutChart(
+                            expenses = filteredExpenses,
+                            categories = realCategories
+                        )
+                    }
+
+                    item {
+                        DateGroupedExpenseList(
+                            expenses = filteredExpenses,
+                            categories = realCategories,
+                            onExpenseClick = { onNavigateToExpenseDetails(it) }
+                        )
                     }
                 }
             }
+        }
+    }
+
+    ExpenseFilterSheet(state = filterState)
+}
+
+private fun filterExpensesByPeriod(
+    expenses: List<Expense>,
+    filter: LineChartFilter,
+    today: LocalDate,
+    customStart: LocalDate?,
+    customEnd: LocalDate?
+): List<Expense> {
+    return when (filter) {
+        LineChartFilter.THIS_WEEK -> {
+            val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            val sunday = monday.plusDays(6)
+            expenses.filter { it.createdAt.toLocalDate() in monday..sunday }
+        }
+        LineChartFilter.THIS_MONTH -> {
+            val first = today.withDayOfMonth(1)
+            val last = today.with(TemporalAdjusters.lastDayOfMonth())
+            expenses.filter { it.createdAt.toLocalDate() in first..last }
+        }
+        LineChartFilter.THIS_YEAR -> {
+            expenses.filter { it.createdAt.year == today.year }
+        }
+        LineChartFilter.ALL_TIME -> expenses
+        LineChartFilter.CUSTOM -> {
+            if (customStart == null || customEnd == null) expenses
+            else expenses.filter { it.createdAt.toLocalDate() in customStart..customEnd }
         }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun ExpenseOverviewScreenPreview() {
+fun ExpenseOverviewScreenWithDataPreview() {
+    val now = OffsetDateTime.now()
+    val expenses = listOf(
+        Expense(1, 1, 185.0, now, "Lunch at The Grind", null, Recurrence.NEVER),
+        Expense(2, 2, 1200.0, now, "New Sneakers", null, Recurrence.NEVER),
+        Expense(3, 1, 65.0, now.minusDays(1), "Uber to Office", null, Recurrence.NEVER),
+        Expense(4, 2, 450.0, now.minusDays(3), "Weekly shop", null, Recurrence.NEVER),
+    )
+    val categories = listOf(
+        Category(1, "user1", "Food & Dining", "DINING", "#FFDB2777"),
+        Category(2, "user1", "Shopping", "GROCERIES", "#FF2563EB"),
+    )
     SplurgeTheme {
-        ExpenseOverviewScreen()
+        ExpenseOverviewContent(
+            expenses = expenses,
+            isLoading = false,
+            categories = categories
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ExpenseOverviewScreenEmptyPreview() {
+    SplurgeTheme {
+        ExpenseOverviewContent(
+            expenses = emptyList(),
+            isLoading = false,
+            categories = emptyList()
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ExpenseOverviewScreenLoadingPreview() {
+    SplurgeTheme {
+        ExpenseOverviewContent(
+            expenses = emptyList(),
+            isLoading = true,
+            categories = emptyList()
+        )
     }
 }

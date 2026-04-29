@@ -67,6 +67,11 @@ import com.group3.splurge.viewmodel.ExpenseViewModel
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditExpenseScreen(
@@ -151,6 +156,9 @@ fun EditExpenseScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .imePadding()
     ) {
         Box(
             modifier = Modifier
@@ -246,7 +254,7 @@ fun EditExpenseScreen(
             )
         }
 
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.height(32.dp))
 
         Button(
             modifier = Modifier
