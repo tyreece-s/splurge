@@ -45,6 +45,7 @@ import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.navigation.Screen
+import com.group3.splurge.ui.components.charts.SpendingBarChart
 import com.group3.splurge.ui.components.expense.ExpenseRow
 import com.group3.splurge.ui.converters.hexToColor
 import com.group3.splurge.ui.converters.textToIcon
@@ -177,23 +178,7 @@ fun HomeScreenContent(
         Spacer(modifier = Modifier.height(20.dp))
 
         // Month selector placeholder
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-        ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Text(
-                    text = "// TODO: Month selector + spending chart",
-                    style = AppTypography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(80.dp))
-            }
-        }
+        SpendingBarChart(expenses = expenses)
 
         Spacer(modifier = Modifier.height(20.dp))
 
