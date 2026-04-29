@@ -29,20 +29,32 @@ fun BudgetCard(
     categoryName: String,
     dateRange: String,
     spentAmount: Double,
-    budgetAmount: Double,
+    budgetMinAmount: Double,
+    budgetMaxAmount: Double,
     icon: ImageVector,
     iconColor: Color,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    val progress = if (budgetAmount > 0) {
-        (spentAmount / budgetAmount).coerceIn(0.0, 1.0).toFloat()
+    val progress = if (budgetMaxAmount > 0) {
+        (spentAmount / budgetMaxAmount).coerceIn(0.0, 1.0).toFloat()
     } else {
         0f
     }
 
-    val difference = budgetAmount - spentAmount
-    val isOverBudget = difference < 0
+    val difference = budgetMaxAmount - spentAmount
+
+    val statusText = when {
+        spentAmount < budgetMinAmount -> "Below minimum goal"
+        spentAmount > budgetMaxAmount -> "ZAR ${kotlin.math.abs(difference).toInt()} over limit"
+        else -> "Within goal range"
+    }
+
+    val statusColor = when {
+        spentAmount > budgetMaxAmount -> MaterialTheme.colorScheme.error
+        spentAmount < budgetMinAmount -> MaterialTheme.colorScheme.tertiary
+        else -> iconColor
+    }
 
     Column(
         modifier = modifier
@@ -99,9 +111,15 @@ fun BudgetCard(
         Spacer(modifier = Modifier.height(14.dp))
 
         Text(
-            text = "ZAR ${spentAmount.toInt()} spent of ZAR ${budgetAmount.toInt()}",
+            text = "ZAR ${spentAmount.toInt()} spent",
             style = AppTypography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Text(
+            text = "Goal: ZAR ${budgetMinAmount.toInt()} — ZAR ${budgetMaxAmount.toInt()}",
+            style = AppTypography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -112,20 +130,20 @@ fun BudgetCard(
                 .fillMaxWidth()
                 .height(6.dp)
                 .clip(RoundedCornerShape(50.dp)),
-            color = if (isOverBudget) MaterialTheme.colorScheme.error else iconColor,
+            color = statusColor,
             trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = if (isOverBudget) {
-                "ZAR ${kotlin.math.abs(difference).toInt()} over limit"
-            } else {
+            text = if (spentAmount in budgetMinAmount..budgetMaxAmount) {
                 "ZAR ${difference.toInt()} remaining"
+            } else {
+                statusText
             },
             style = AppTypography.bodyMedium,
-            color = if (isOverBudget) MaterialTheme.colorScheme.error else iconColor,
+            color = statusColor,
             fontWeight = FontWeight.SemiBold
         )
     }
@@ -144,7 +162,8 @@ fun BudgetCardPreview() {
                 categoryName = "Food",
                 dateRange = "Mar 1 — Mar 31",
                 spentAmount = 1550.0,
-                budgetAmount = 1500.0,
+                budgetMaxAmount = 1500.0,
+                budgetMinAmount = 500.0,
                 icon = Icons.Default.Restaurant,
                 iconColor = Color(0xFFFF9800)
             )

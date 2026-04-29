@@ -39,6 +39,7 @@ data class BudgetCardUiModel(
     val isActive: Boolean,
     val spentAmount: Double,
     val budgetMaxAmount: Double,
+    val budgetMinAmount: Double,
     val icon: ImageVector,
     val iconColor: Color
 )
@@ -61,6 +62,7 @@ fun BudgetIndexScreen(
                 isActive = it.isActive,
                 spentAmount = it.spentAmount,
                 budgetMaxAmount = it.budgetMaxAmount,
+                budgetMinAmount = it.budgetMinAmount,
                 icon = textToIcon(it.iconName),
                 iconColor = hexToColor(it.iconColorHex)
             )
@@ -145,7 +147,8 @@ fun BudgetIndexContent(
                     categoryName = budget.categoryName,
                     dateRange = formatBudgetMonth(budget.month, budget.year),
                     spentAmount = budget.spentAmount,
-                    budgetAmount = budget.budgetMaxAmount,
+                    budgetMinAmount = budget.budgetMinAmount,
+                    budgetMaxAmount = budget.budgetMaxAmount,
                     icon = budget.icon,
                     iconColor = budget.iconColor,
                     onClick = { onBudgetClick(budget) }
@@ -168,7 +171,8 @@ fun BudgetIndexContent(
                         categoryName = budget.categoryName,
                         dateRange = formatBudgetMonth(budget.month, budget.year),
                         spentAmount = budget.spentAmount,
-                        budgetAmount = budget.budgetMaxAmount,
+                        budgetMinAmount = budget.budgetMinAmount,
+                        budgetMaxAmount = budget.budgetMaxAmount,
                         icon = budget.icon,
                         iconColor = MaterialTheme.colorScheme.outline,
                         onClick = { onBudgetClick(budget) }
@@ -215,6 +219,7 @@ fun BudgetIndexScreenPreview() {
                     isActive = true,
                     spentAmount = 1550.0,
                     budgetMaxAmount = 1500.0,
+                    budgetMinAmount = 1000.0,
                     icon = Icons.Default.Restaurant,
                     iconColor = Color(0xFFEA580C)
                 ),
@@ -227,6 +232,7 @@ fun BudgetIndexScreenPreview() {
                     isActive = true,
                     spentAmount = 400.0,
                     budgetMaxAmount = 1000.0,
+                    budgetMinAmount = 300.0,
                     icon = Icons.Default.ShoppingBag,
                     iconColor = Color(0xFF16A34A)
                 ),
@@ -239,6 +245,7 @@ fun BudgetIndexScreenPreview() {
                     isActive = false,
                     spentAmount = 1200.0,
                     budgetMaxAmount = 2200.0,
+                    budgetMinAmount = 1700.0,
                     icon = Icons.Default.DirectionsCar,
                     iconColor = Color(0xFF2563EB)
                 )
