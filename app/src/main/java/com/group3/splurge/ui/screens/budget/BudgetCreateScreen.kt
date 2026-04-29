@@ -72,6 +72,9 @@ fun BudgetCreateScreen(
         selectedCategory = selectedCategory,
         categories = categories,
 
+        screenTitle = "Add Budget",
+        buttonText = "Save Budget",
+
         showCategoryPicker = showCategoryPicker,
         showBudgetValuePicker = showBudgetValuePicker,
         budgetValueError = budgetValueError,
@@ -129,6 +132,9 @@ fun BudgetCreateContent(
     selectedCategory: Category?,
     categories: List<Category>,
 
+    screenTitle: String,
+    buttonText: String,
+
     showCategoryPicker: Boolean,
     showBudgetValuePicker: Boolean,
     budgetValueError: String?,
@@ -179,7 +185,7 @@ fun BudgetCreateContent(
                 }
 
                 Text(
-                    text = "Add Budget",
+                    text = screenTitle,
                     color = Color.White,
                     style = AppTypography.titleMedium
                 )
@@ -230,7 +236,7 @@ fun BudgetCreateContent(
             )
         ) {
             Text(
-                text = "Save Budget",
+                text = buttonText,
                 color = MaterialTheme.colorScheme.onPrimary,
                 style = AppTypography.bodyMedium
             )
