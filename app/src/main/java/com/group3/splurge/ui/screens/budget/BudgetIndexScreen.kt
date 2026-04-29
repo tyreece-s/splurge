@@ -3,6 +3,7 @@ package com.group3.splurge.ui.screens.budget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -10,6 +11,7 @@ import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -25,11 +27,15 @@ import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.BudgetViewModel
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 data class BudgetCardUiModel(
     val budgetId: Int,
     val categoryName: String,
-    val dateRange: String,
+    val month: Int,
+    val year: Int,
+    val isActive: Boolean,
     val spentAmount: Double,
     val budgetAmount: Double,
     val icon: ImageVector,
@@ -41,33 +47,21 @@ fun BudgetIndexScreen(
     navController: NavController,
     viewModel: BudgetViewModel = hiltViewModel()
 ) {
-    val budgets by viewModel.budgets.collectAsState()
-    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
-    val expenses by viewModel.expenses.collectAsState()
+    val budgets by viewModel.budgetUiModels.collectAsState()
 
     BudgetIndexContent(
-        budgets = budgets.mapNotNull { budget ->
-            val category = categories.find { it.categoryId == budget.categoryId }
-
-            if (category == null){
-                null
-            } else {
-                val spentAmount = expenses
-                    .filter { // filter checks for expenses created this year and current month
-                        it.categoryId == budget.categoryId && it.createdAt.year == budget.year && it.createdAt.monthValue == budget.month
-                    }
-                    .sumOf { it.value }
-
-                BudgetCardUiModel(
-                    budgetId = budget.budgetId,
-                    categoryName = category.name,
-                    dateRange = "${budget.month}/${budget.year}", // need to fix this one
-                    spentAmount = spentAmount,
-                    budgetAmount = budget.value,
-                    icon = textToIcon(category.icon),
-                    iconColor = hexToColor(category.color)
-                )
-            }
+        budgets = budgets.map {
+            BudgetCardUiModel(
+                budgetId = it.budgetId,
+                categoryName = it.categoryName,
+                month = it.month,
+                year = it.year,
+                isActive = it.isActive,
+                spentAmount = it.spentAmount,
+                budgetAmount = it.budgetAmount,
+                icon = textToIcon(it.iconName),
+                iconColor = hexToColor(it.iconColorHex)
+            )
         },
         onCreateBudgetClick = {
             navController.navigate(Screen.BudgetCreate.route)
@@ -84,8 +78,16 @@ fun BudgetIndexContent(
     onCreateBudgetClick: () -> Unit,
     onBudgetClick: (BudgetCardUiModel) -> Unit
 ) {
-    val totalBudget = budgets.sumOf { it.budgetAmount }
-    val totalSpent = budgets.sumOf { it.spentAmount }
+    val activeBudgets = budgets.filter { it.isActive }
+    val expiredBudgets = budgets.filter { !it.isActive }
+
+    val totalBudget = activeBudgets.sumOf { it.budgetAmount }
+    val totalSpent = activeBudgets.sumOf { it.spentAmount }
+
+    val totalDateRange = formatBudgetMonth(
+        month = LocalDate.now().monthValue,
+        year = LocalDate.now().year
+    )
 
     Column(
         modifier = Modifier
@@ -93,45 +95,83 @@ fun BudgetIndexContent(
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
-        Text(
-            text = "Budgets",
-            style = AppTypography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Spacer(modifier = Modifier.size(48.dp))
+
+            Text(
+                text = "Budgets",
+                style = AppTypography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            IconButton(onClick = onCreateBudgetClick) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Create Budget",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         TotalBudgetCard(
             totalSpent = totalSpent,
             totalBudget = totalBudget,
-            dateRange = "March 1, 2026 — March 31, 2026"
+            dateRange = totalDateRange
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Text(
-            text = "Category Budgets",
-            style = AppTypography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(budgets.size) { index ->
-                val budget = budgets[index]
+            item {
+                Text(
+                    text = "Active Budgets",
+                    style = AppTypography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
 
+            items(activeBudgets) { budget ->
                 BudgetCard(
                     categoryName = budget.categoryName,
-                    dateRange = budget.dateRange,
+                    dateRange = formatBudgetMonth(budget.month, budget.year),
                     spentAmount = budget.spentAmount,
                     budgetAmount = budget.budgetAmount,
                     icon = budget.icon,
                     iconColor = budget.iconColor,
                     onClick = { onBudgetClick(budget) }
                 )
+            }
+
+            if (expiredBudgets.isNotEmpty()) {
+                item {
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text(
+                        text = "Expired Budgets",
+                        style = AppTypography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                items(expiredBudgets) { budget ->
+                    BudgetCard(
+                        categoryName = budget.categoryName,
+                        dateRange = formatBudgetMonth(budget.month, budget.year),
+                        spentAmount = budget.spentAmount,
+                        budgetAmount = budget.budgetAmount,
+                        icon = budget.icon,
+                        iconColor = MaterialTheme.colorScheme.outline,
+                        onClick = { onBudgetClick(budget) }
+                    )
+                }
             }
 
             item {
@@ -153,6 +193,11 @@ fun BudgetIndexContent(
     }
 }
 
+fun formatBudgetMonth(month: Int, year: Int): String {
+    val date = LocalDate.of(year, month, 1)
+    val formatter = DateTimeFormatter.ofPattern("MMM yyyy")
+    return date.format(formatter)
+}
 @Preview(showBackground = true)
 @Composable
 fun BudgetIndexScreenPreview() {
@@ -162,7 +207,9 @@ fun BudgetIndexScreenPreview() {
                 BudgetCardUiModel(
                     budgetId = 1,
                     categoryName = "Food",
-                    dateRange = "Mar 1 — Mar 31",
+                    month = LocalDate.now().monthValue,
+                    year = LocalDate.now().year,
+                    isActive = true,
                     spentAmount = 1550.0,
                     budgetAmount = 1500.0,
                     icon = Icons.Default.Restaurant,
@@ -171,7 +218,9 @@ fun BudgetIndexScreenPreview() {
                 BudgetCardUiModel(
                     budgetId = 2,
                     categoryName = "Shopping",
-                    dateRange = "Mar 1 — Mar 31",
+                    month = LocalDate.now().monthValue,
+                    year = LocalDate.now().year,
+                    isActive = true,
                     spentAmount = 400.0,
                     budgetAmount = 1000.0,
                     icon = Icons.Default.ShoppingBag,
@@ -180,7 +229,9 @@ fun BudgetIndexScreenPreview() {
                 BudgetCardUiModel(
                     budgetId = 3,
                     categoryName = "Transport",
-                    dateRange = "Mar 1 — Mar 31",
+                    month = LocalDate.now().minusMonths(1).monthValue,
+                    year = LocalDate.now().minusMonths(1).year,
+                    isActive = false,
                     spentAmount = 1200.0,
                     budgetAmount = 2200.0,
                     icon = Icons.Default.DirectionsCar,
