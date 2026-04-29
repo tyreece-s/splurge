@@ -38,6 +38,48 @@ jobs:
       - name: Change wrapper permissions
         run: chmod +x ./gradlew
 
+      # Google Services plugin needs this file to build, but it shouldn't be in version control.
+      # Create a dummy one just so the CI can compile the app.
+      - name: Create dummy google-services.json
+        run: |
+          cat << 'EOF' > app/google-services.json
+          {
+            "project_info": {
+              "project_number": "123456789012",
+              "firebase_url": "https://dummy-project.firebaseio.com",
+              "project_id": "dummy-project",
+              "storage_bucket": "dummy-project.appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:123456789012:android:abcdef1234567890",
+                  "android_client_info": {
+                    "package_name": "com.group3.splurge"
+                  }
+                },
+                "oauth_client": [
+                  {
+                    "client_id": "12345-abcde.apps.googleusercontent.com",
+                    "client_type": 3
+                  }
+                ],
+                "api_key": [
+                  {
+                    "current_key": "dummy-api-key-12345"
+                  }
+                ],
+                "services": {
+                  "appinvite_service": {
+                    "other_platform_oauth_client": []
+                  }
+                }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          EOF
+
       # Run Local Unit Tests
       - name: Run gradle unit tests
         run: ./gradlew test
