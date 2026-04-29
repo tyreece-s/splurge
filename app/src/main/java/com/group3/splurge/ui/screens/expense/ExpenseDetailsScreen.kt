@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Restaurant
@@ -52,7 +51,12 @@ import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.viewmodel.ExpenseViewModel
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
-
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.text.font.FontWeight
 @Composable
 public fun ExpenseDetailsScreen(
     expenseId: Int,
@@ -98,6 +102,9 @@ public fun ExpenseDetailsScreen(
     )
 }
 
+
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseDetailsContent(
     category: CategoryUiModel,
@@ -113,127 +120,184 @@ fun ExpenseDetailsContent(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onCloseExpense) {
-                Icon(Icons.Default.Close, contentDescription = "Back")
-            }
-
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(category.label, style = AppTypography.titleMedium)
-                Text(
-                    expense.createdAt.format(DateTimeFormatter.ofPattern("dd MMM yyyy")),
-                    style = AppTypography.bodySmall
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(260.dp)
+                .background(
+                    category.color.copy(alpha = 0.85f),
+                    shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
                 )
-            }
-
-            Box {
-                IconButton(onClick = { showOptionsMenu = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "Options")
-                }
-
-                DropdownMenu(
-                    expanded = showOptionsMenu,
-                    onDismissRequest = { showOptionsMenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("Edit") },
-                        onClick = {
-                            showOptionsMenu = false
-                            onEditExpense(expense.expenseId)
-                        }
-                    )
-
-                    HorizontalDivider()
-
-                    DropdownMenuItem(
-                        text = { Text("Delete") },
-                        onClick = {
-                            showOptionsMenu = false
-                            showDeleteDialog = true
-                        }
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Row(
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.Bottom,
         ) {
-            Text(
-                text = "ZAR ${"%.2f".format(expense.value)}",
-                style = AppTypography.headlineLarge,
-                color = category.color
-            )
-
-            if (expense.recurrence != Recurrence.NEVER) {
-                Text(
-                    text = "/ ${expense.recurrence.name.lowercase()}",
-                    style = AppTypography.labelLarge,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        ElevatedCard(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text(
-                text = "Description",
-                style = AppTypography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp, start = 8.dp)
-            )
-
-            Text(
-                text = expense.description ?: "None provided.",
-                style = AppTypography.bodySmall,
-                modifier = Modifier.padding(top = 8.dp, start = 8.dp, bottom = 10.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        ElevatedCard(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text(
-                text = "Attachment",
-                style = AppTypography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp, start = 8.dp)
-            )
-
-            if (!expense.photoUrl.isNullOrBlank())
-            {
-                AsyncImage(
-                    model = expense.photoUrl,
-                    contentDescription = "Expense attachment",
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(250.dp)
-                        .clip(RoundedCornerShape(12.dp)),
-                    contentScale = ContentScale.Crop
+                        .padding(top = 40.dp, start = 16.dp, end = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onCloseExpense) {
+                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
+                    }
+
+                    Text(
+                        text = "Expense Details",
+                        color = Color.White,
+                        style = AppTypography.titleMedium
+                    )
+
+                    Box {
+                        IconButton(onClick = { showOptionsMenu = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "Options", tint = Color.White)
+                        }
+
+                        DropdownMenu(
+                            expanded = showOptionsMenu,
+                            onDismissRequest = { showOptionsMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Edit") },
+                                onClick = {
+                                    showOptionsMenu = false
+                                    onEditExpense(expense.expenseId)
+                                }
+                            )
+
+                            HorizontalDivider()
+
+                            DropdownMenuItem(
+                                text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                                onClick = {
+                                    showOptionsMenu = false
+                                    showDeleteDialog = true
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = category.icon,
+                        contentDescription = category.label,
+                        tint = Color.White,
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = category.label,
+                        style = AppTypography.labelLarge,
+                        color = Color.White.copy(alpha = 0.9f)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            text = "ZAR ${"%.2f".format(expense.value)}",
+                            style = AppTypography.headlineLarge,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (expense.recurrence != Recurrence.NEVER) {
+                            Text(
+                                text = "/ ${expense.recurrence.name.lowercase()}",
+                                style = AppTypography.labelMedium,
+                                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
+                                color = Color.White.copy(alpha = 0.8f)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = expense.createdAt.format(DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm")),
+                        style = AppTypography.bodySmall,
+                        color = Color.White.copy(alpha = 0.7f)
+                    )
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp)
+        ) {
+            ElevatedCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.elevatedCardElevation(
+                    defaultElevation = 2.dp
                 )
-            } else {
-                Text(
-                    text = "None provided.",
-                    style = AppTypography.bodySmall,
-                    modifier = Modifier.padding(top = 8.dp, start = 8.dp, bottom = 10.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Description",
+                        style = AppTypography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = expense.description ?: "None provided.",
+                        style = AppTypography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            ElevatedCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.elevatedCardElevation(
+                    defaultElevation = 2.dp
                 )
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Attachment",
+                        style = AppTypography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    if (!expense.photoUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = expense.photoUrl,
+                            contentDescription = "Expense attachment",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                                .clip(RoundedCornerShape(12.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Text(
+                            text = "None provided.",
+                            style = AppTypography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
             }
         }
 
