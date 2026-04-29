@@ -18,15 +18,23 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -36,6 +44,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.Recurrence
+import com.group3.splurge.navigation.Screen
 import com.group3.splurge.ui.components.expense.ExpenseRow
 import com.group3.splurge.ui.converters.hexToColor
 import com.group3.splurge.ui.converters.textToIcon
@@ -87,8 +96,12 @@ fun BudgetDetailsScreen(
         remainingAmount = remainingAmount,
         expenses = budgetExpenses,
         onNavigateBack = { navController.popBackStack() },
-        onOptionsClick = {
-            // Later: show edit/delete bottom sheet
+        onEditClick = {
+            navController.navigate(Screen.BudgetEdit.createRoute(budget.budgetId))
+        },
+        onDeleteConfirm = {
+            viewModel.deleteBudget(budget)
+            navController.popBackStack()
         }
     )
 }
@@ -104,8 +117,12 @@ fun BudgetDetailsContent(
     remainingAmount: Double,
     expenses: List<Expense>,
     onNavigateBack: () -> Unit,
-    onOptionsClick: () -> Unit
+    onEditClick: () -> Unit,
+    onDeleteConfirm: () -> Unit
 ) {
+    var showOptionsMenu by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -126,8 +143,33 @@ fun BudgetDetailsContent(
                 Text(dateRange, style = AppTypography.bodySmall)
             }
 
-            IconButton(onClick = onOptionsClick) {
-                Icon(Icons.Default.MoreVert, contentDescription = "Options")
+            Box {
+                IconButton(onClick = { showOptionsMenu = true }) {
+                    Icon(Icons.Default.MoreVert, contentDescription = "Options")
+                }
+
+                DropdownMenu(
+                    expanded = showOptionsMenu,
+                    onDismissRequest = { showOptionsMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Edit") },
+                        onClick = {
+                            showOptionsMenu = false
+                            onEditClick()
+                        }
+                    )
+
+                    HorizontalDivider()
+
+                    DropdownMenuItem(
+                        text = { Text("Delete") },
+                        onClick = {
+                            showOptionsMenu = false
+                            showDeleteDialog = true
+                        }
+                    )
+                }
             }
         }
 
@@ -186,6 +228,30 @@ fun BudgetDetailsContent(
             }
         }
     }
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete Budget?") },
+            text = { Text("Are you sure you want to delete this budget? This cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        onDeleteConfirm()
+                    }
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteDialog = false }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
 
 @Preview(showBackground = true)
@@ -230,7 +296,8 @@ fun BudgetDetailsContentPreview() {
                 )
             ),
             onNavigateBack = {},
-            onOptionsClick = {}
+            onEditClick = {},
+            onDeleteConfirm = {}
         )
     }
 }
