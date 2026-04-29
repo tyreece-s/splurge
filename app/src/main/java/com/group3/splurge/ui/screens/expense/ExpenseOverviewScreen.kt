@@ -25,9 +25,9 @@ import com.group3.splurge.viewmodel.ExpenseViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseOverviewScreen(
-    onNavigateToAddExpense: () -> Unit = {},
+    onAddExpense: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
-    onNavigateToEditExpense: (Int) -> Unit = {},
+    onOpenExpense: (Int) -> Unit = {},
     viewModel: ExpenseViewModel = hiltViewModel()
 ) {
     val expenses by viewModel.expenses.collectAsState()
@@ -44,7 +44,7 @@ fun ExpenseOverviewScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onNavigateToAddExpense) {
+                    IconButton(onClick = onAddExpense) {
                         Icon(Icons.Default.Add, contentDescription = "Add Expense")
                     }
                 },
@@ -103,7 +103,7 @@ fun ExpenseOverviewScreen(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onNavigateToEditExpense(expense.expenseId) },
+                                .clickable { onOpenExpense(expense.expenseId) },
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surface

@@ -76,7 +76,6 @@ fun EditExpenseScreen(
         viewModel.loadExpense(expenseId)
     }
 
-    // Show loading until expense is fetched
     if (expense == null) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -84,6 +83,7 @@ fun EditExpenseScreen(
         ) {
             CircularProgressIndicator()
         }
+
         return
     }
 

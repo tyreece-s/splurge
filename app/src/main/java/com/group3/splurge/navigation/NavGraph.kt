@@ -27,6 +27,7 @@ import com.group3.splurge.ui.screens.expense.AddExpenseScreen
 import com.group3.splurge.ui.screens.expense.ExpenseOverviewScreen
 import com.group3.splurge.viewmodel.AuthViewModel
 import com.group3.splurge.ui.screens.expense.EditExpenseScreen
+import com.group3.splurge.ui.screens.expense.ExpenseDetailsScreen
 import com.group3.splurge.ui.screens.home.HomeScreen
 
 @Composable
@@ -62,10 +63,10 @@ fun NavGraph(
 
         composable(Screen.Expenses.route) {
             ExpenseOverviewScreen(
-                onNavigateToAddExpense = { navController.navigate(Screen.AddExpense.route) },
+                onAddExpense = { navController.navigate(Screen.AddExpense.route) },
                 onNavigateBack = { navController.popBackStack() },
-                onNavigateToEditExpense = { expenseId ->
-                    navController.navigate(Screen.EditExpense.createRoute(expenseId))
+                onOpenExpense = { expenseId ->
+                    navController.navigate(Screen.ExpenseDetails.createRoute(expenseId))
                 }
             )
         }
@@ -86,6 +87,20 @@ fun NavGraph(
                 expenseId = expenseId,
                 onNavigateBack = { navController.popBackStack() },
                 onAddCategory = { navController.navigate(Screen.AddCategory.route) }
+            )
+        }
+
+        composable(
+            route = Screen.ExpenseDetails.route
+        ) { backStackEntry ->
+            val expenseId = backStackEntry.arguments?.getString("expenseId")?.toIntOrNull() ?: 0
+
+            ExpenseDetailsScreen(
+                expenseId = expenseId,
+                onNavigateBack = { navController.popBackStack() },
+                onEditExpense = { expenseId ->
+                    navController.navigate(Screen.EditExpense.createRoute(expenseId))
+                }
             )
         }
 
