@@ -90,7 +90,7 @@ jobs:
         with:
           api-level: 33
           target: google_apis
-          arch: aarch64
+          arch: arm64-v8a
           profile: pixel_6
           script: ./gradlew connectedAndroidTest --stacktrace
 
