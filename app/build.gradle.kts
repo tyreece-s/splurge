@@ -86,6 +86,9 @@ dependencies {
 
     // Charts
     implementation(libs.vico.compose.m3)
+
+    // Photos
+    implementation(libs.coil.compose)
 }
 
 room {
