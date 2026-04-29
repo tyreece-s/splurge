@@ -8,7 +8,8 @@ data class BudgetUiModel(
     val year: Int,
     val isActive: Boolean,
     val spentAmount: Double,
-    val budgetAmount: Double,
+    val budgetMinAmount: Double,
+    val budgetMaxAmount: Double,
     val iconName: String,
     val iconColorHex: String
 )

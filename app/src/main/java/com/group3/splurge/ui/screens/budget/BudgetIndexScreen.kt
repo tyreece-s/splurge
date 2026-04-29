@@ -38,7 +38,7 @@ data class BudgetCardUiModel(
     val year: Int,
     val isActive: Boolean,
     val spentAmount: Double,
-    val budgetAmount: Double,
+    val budgetMaxAmount: Double,
     val icon: ImageVector,
     val iconColor: Color
 )
@@ -60,7 +60,7 @@ fun BudgetIndexScreen(
                 year = it.year,
                 isActive = it.isActive,
                 spentAmount = it.spentAmount,
-                budgetAmount = it.budgetAmount,
+                budgetMaxAmount = it.budgetMaxAmount,
                 icon = textToIcon(it.iconName),
                 iconColor = hexToColor(it.iconColorHex)
             )
@@ -83,7 +83,7 @@ fun BudgetIndexContent(
     val activeBudgets = budgets.filter { it.isActive }
     val expiredBudgets = budgets.filter { !it.isActive }
 
-    val totalBudget = activeBudgets.sumOf { it.budgetAmount }
+    val totalBudget = activeBudgets.sumOf { it.budgetMaxAmount }
     val totalSpent = activeBudgets.sumOf { it.spentAmount }
 
     val totalDateRange = formatBudgetMonth(
@@ -145,7 +145,7 @@ fun BudgetIndexContent(
                     categoryName = budget.categoryName,
                     dateRange = formatBudgetMonth(budget.month, budget.year),
                     spentAmount = budget.spentAmount,
-                    budgetAmount = budget.budgetAmount,
+                    budgetAmount = budget.budgetMaxAmount,
                     icon = budget.icon,
                     iconColor = budget.iconColor,
                     onClick = { onBudgetClick(budget) }
@@ -168,7 +168,7 @@ fun BudgetIndexContent(
                         categoryName = budget.categoryName,
                         dateRange = formatBudgetMonth(budget.month, budget.year),
                         spentAmount = budget.spentAmount,
-                        budgetAmount = budget.budgetAmount,
+                        budgetAmount = budget.budgetMaxAmount,
                         icon = budget.icon,
                         iconColor = MaterialTheme.colorScheme.outline,
                         onClick = { onBudgetClick(budget) }
@@ -214,7 +214,7 @@ fun BudgetIndexScreenPreview() {
                     year = LocalDate.now().year,
                     isActive = true,
                     spentAmount = 1550.0,
-                    budgetAmount = 1500.0,
+                    budgetMaxAmount = 1500.0,
                     icon = Icons.Default.Restaurant,
                     iconColor = Color(0xFFEA580C)
                 ),
@@ -226,7 +226,7 @@ fun BudgetIndexScreenPreview() {
                     year = LocalDate.now().year,
                     isActive = true,
                     spentAmount = 400.0,
-                    budgetAmount = 1000.0,
+                    budgetMaxAmount = 1000.0,
                     icon = Icons.Default.ShoppingBag,
                     iconColor = Color(0xFF16A34A)
                 ),
@@ -238,7 +238,7 @@ fun BudgetIndexScreenPreview() {
                     year = LocalDate.now().minusMonths(1).year,
                     isActive = false,
                     spentAmount = 1200.0,
-                    budgetAmount = 2200.0,
+                    budgetMaxAmount = 2200.0,
                     icon = Icons.Default.DirectionsCar,
                     iconColor = Color(0xFF2563EB)
                 )

@@ -151,7 +151,7 @@ fun HomeScreenContent(
         // Budget summary placeholder
         TotalBudgetCard(
             totalSpent = budgets.sumOf { it.spentAmount },
-            totalBudget = budgets.sumOf { it.budgetAmount },
+            totalBudget = budgets.sumOf { it.budgetMaxAmount },
             dateRange = formatBudgetMonth(
                 month = LocalDate.now().monthValue,
                 year = LocalDate.now().year

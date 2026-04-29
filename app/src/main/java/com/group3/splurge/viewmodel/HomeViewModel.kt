@@ -89,7 +89,8 @@ class HomeViewModel @Inject constructor(
                 isActive = budget.year == currentDate.year &&
                         budget.month == currentDate.monthValue,
                 spentAmount = spentAmount,
-                budgetAmount = budget.value,
+                budgetMaxAmount = budget.maxValue,
+                budgetMinAmount = budget.minValue,
                 iconName = category.icon,
                 iconColorHex = category.color
             )
