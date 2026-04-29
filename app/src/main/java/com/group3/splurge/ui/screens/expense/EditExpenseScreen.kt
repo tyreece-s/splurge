@@ -65,7 +65,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun EditExpenseScreen(
     expenseId: Int,
-    onNavigateBack: () -> Unit = {},
+    onNavigateBack: (Int) -> Unit = {},
     onAddCategory: () -> Unit = {},
     viewModel: ExpenseViewModel = hiltViewModel()
 ) {
@@ -152,7 +152,11 @@ fun EditExpenseScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
+                IconButton(
+                    onClick = {
+                        onNavigateBack(expenseId)
+                    }
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
@@ -240,7 +244,7 @@ fun EditExpenseScreen(
                             createdAt = date
                         )
                     )
-                    onNavigateBack()
+                    onNavigateBack(expenseId)
                 }
             },
             colors = ButtonDefaults.buttonColors(
@@ -353,7 +357,7 @@ fun EditExpenseScreen(
                     TextButton(onClick = {
                         viewModel.deleteExpense(loadedExpense)
                         showDeleteConfirmation = false
-                        onNavigateBack()
+                        onNavigateBack(expenseId)
                     }) {
                         Text("Delete", color = Color.Red)
                     }
