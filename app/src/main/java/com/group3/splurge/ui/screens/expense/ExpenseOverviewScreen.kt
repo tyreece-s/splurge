@@ -90,17 +90,15 @@ fun ExpenseOverviewScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val realCategories = categories.filter { it.categoryId != -1 }
-
                     val userExpenses = expenses.filter { expense ->
-                        realCategories.any { it.categoryId == expense.categoryId }
+                        categories.any { it.categoryId == expense.categoryId }
                     }
 
                     items(
                         items = userExpenses,
                         key = { it.expenseId }
                     ) { expense ->
-                        val category = realCategories.find { it.categoryId == expense.categoryId }
+                        val category = categories.find { it.categoryId == expense.categoryId }
 
                         Card(
                             modifier = Modifier

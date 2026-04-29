@@ -7,6 +7,7 @@ import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.data.local.dao.CategoryDao
 import com.group3.splurge.data.repository.AuthRepository
+import com.group3.splurge.data.repository.CategoryRepository
 import com.group3.splurge.data.repository.ExpenseRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -23,7 +24,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ExpenseViewModel @Inject constructor(
     private val expenseRepository: ExpenseRepository,
-    private val categoryDao: CategoryDao,
+    private val categoryRepo: CategoryRepository,
     private val authRepo: AuthRepository
 ) : ViewModel() {
 
@@ -35,9 +36,9 @@ class ExpenseViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
-    fun getAllCategories(): Flow<List<Category>> {
+    fun getAllCategoriesWithTail(): Flow<List<Category>> {
         val userId = authRepo.getCurrentUser()?.uid ?: ""
-        return categoryDao.getUserCategories(userId).map { list ->
+        return categoryRepo.getAllCategories(userId).map { list ->
             list + Category(
                 categoryId = -1,
                 userId = "",
@@ -46,6 +47,11 @@ class ExpenseViewModel @Inject constructor(
                 color = ""
             )
         }
+    }
+
+    fun getAllCategories(): Flow<List<Category>> {
+        val userId = authRepo.getCurrentUser()?.uid ?: ""
+        return categoryRepo.getAllCategories(userId)
     }
 
     private val _isLoading = MutableStateFlow(false)

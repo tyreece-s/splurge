@@ -2,9 +2,11 @@ package com.group3.splurge.ui.screens.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,11 +14,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -36,11 +41,18 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.group3.splurge.R
+import com.group3.splurge.data.local.entities.Category
+import com.group3.splurge.data.local.entities.Expense
+import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.navigation.Screen
+import com.group3.splurge.ui.components.expense.ExpenseRow
+import com.group3.splurge.ui.converters.hexToColor
+import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.HomeViewModel
 import java.time.LocalTime
+import java.time.OffsetDateTime
 
 @Composable
 fun HomeScreen(
@@ -48,9 +60,17 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val displayName by viewModel.displayName.collectAsState()
+    val expenses by viewModel.expenses.collectAsState()
+    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+
+    val userExpenses = expenses.filter { expense ->
+        categories.any { it.categoryId == expense.categoryId }
+    }
 
     HomeScreenContent(
         displayName = displayName,
+        expenses = userExpenses,
+        categories = categories,
         onLogout = {
             viewModel.logout()
             navController.navigate(Screen.Login.route) {
@@ -63,6 +83,8 @@ fun HomeScreen(
 @Composable
 fun HomeScreenContent(
     displayName: String,
+    expenses: List<Expense>,
+    categories: List<Category>,
     onLogout: () -> Unit
 ) {
     val greeting = when (LocalTime.now().hour) {
@@ -185,33 +207,29 @@ fun HomeScreenContent(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        repeat(3) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        if (expenses.isEmpty()) {
+            Text(
+                text = "No recent expenses.",
+                style = AppTypography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 16.dp)
+            )
+        } else {
+            val sortedExpenses = expenses.sortedBy { it.createdAt }
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "// TODO: Expense item",
-                        style = AppTypography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "ZAR 0.00",
-                        style = AppTypography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Bold
+                sortedExpenses.forEach { expense ->
+                    val category = categories.find { it.categoryId == expense.categoryId }
+
+                    ExpenseRow(
+                        title = category?.name ?: "Unknown",
+                        description = expense.description ?: "No description",
+                        amount = "R ${"%.2f".format(expense.value)}",
+                        icon = textToIcon(category?.icon ?: ""),
+                        iconColor = hexToColor(category?.color ?: "#888888"),
+                        modifier = Modifier.padding(8.dp)
                     )
                 }
             }
@@ -222,9 +240,70 @@ fun HomeScreenContent(
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
+    val expenses = listOf(
+        Expense(1, 2, 250.0, OffsetDateTime.now(), null, null, Recurrence.NEVER),
+        Expense(2, 3, 250.0, OffsetDateTime.now(), null, null, Recurrence.NEVER),
+        Expense(3, 4, 250.0, OffsetDateTime.now(), null, null, Recurrence.NEVER),
+        Expense(4, 5, 250.0, OffsetDateTime.now(), null, null, Recurrence.NEVER)
+    )
+
+    val categories = listOf(
+        Category(
+            categoryId = 2,
+            userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+            name = "Transport",
+            icon = "TRANSPORT",
+            color = "#FF2563EB"
+        ),
+        Category(
+            categoryId = 3,
+            userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+            name = "Dining",
+            icon = "DINING",
+            color = "#FFDB2777"
+        ),
+        Category(
+            categoryId = 4,
+            userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+            name = "Health",
+            icon = "HEALTH",
+            color = "#FF16A34A"
+        ),
+        Category(
+            categoryId = 5,
+            userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+            name = "Housing",
+            icon = "HOUSING",
+            color = "#FF4F46E5"
+        ),
+        Category(
+            categoryId = 6,
+            userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+            name = "Groceries",
+            icon = "GROCERIES",
+            color = "#FFEA580C"
+        ),
+        Category(
+            categoryId = 7,
+            userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+            name = "Entertainment",
+            icon = "ENTERTAINMENT",
+            color = "#FF9333EA"
+        ),
+        Category(
+            categoryId = 8,
+            userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+            name = "Savings",
+            icon = "SAVINGS",
+            color = "#FF059669"
+        )
+    )
+
     SplurgeTheme {
         HomeScreenContent(
             displayName = "John",
+            expenses = expenses,
+            categories = categories,
             onLogout = {}
         )
     }
@@ -233,9 +312,70 @@ fun HomeScreenPreview() {
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenDarkPreview() {
+    val expenses = listOf(
+        Expense(1, 2, 250.0, OffsetDateTime.now(), null, null, Recurrence.NEVER),
+        Expense(2, 3, 250.0, OffsetDateTime.now(), null, null, Recurrence.NEVER),
+        Expense(3, 4, 250.0, OffsetDateTime.now(), null, null, Recurrence.NEVER),
+        Expense(4, 5, 250.0, OffsetDateTime.now(), null, null, Recurrence.NEVER)
+    )
+
+    val categories = listOf(
+        Category(
+            categoryId = 2,
+            userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+            name = "Transport",
+            icon = "TRANSPORT",
+            color = "#FF2563EB"
+        ),
+        Category(
+            categoryId = 3,
+            userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+            name = "Dining",
+            icon = "DINING",
+            color = "#FFDB2777"
+        ),
+        Category(
+            categoryId = 4,
+            userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+            name = "Health",
+            icon = "HEALTH",
+            color = "#FF16A34A"
+        ),
+        Category(
+            categoryId = 5,
+            userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+            name = "Housing",
+            icon = "HOUSING",
+            color = "#FF4F46E5"
+        ),
+        Category(
+            categoryId = 6,
+            userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+            name = "Groceries",
+            icon = "GROCERIES",
+            color = "#FFEA580C"
+        ),
+        Category(
+            categoryId = 7,
+            userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+            name = "Entertainment",
+            icon = "ENTERTAINMENT",
+            color = "#FF9333EA"
+        ),
+        Category(
+            categoryId = 8,
+            userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+            name = "Savings",
+            icon = "SAVINGS",
+            color = "#FF059669"
+        )
+    )
+
     SplurgeTheme(darkTheme = true) {
         HomeScreenContent(
             displayName = "John",
+            expenses = expenses,
+            categories = categories,
             onLogout = {}
         )
     }

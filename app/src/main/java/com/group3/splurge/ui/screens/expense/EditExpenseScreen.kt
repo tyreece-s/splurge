@@ -70,7 +70,7 @@ fun EditExpenseScreen(
     viewModel: ExpenseViewModel = hiltViewModel()
 ) {
     val expense by viewModel.currentExpense.collectAsState()
-    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+    val categories by viewModel.getAllCategoriesWithTail().collectAsState(initial = emptyList())
 
     LaunchedEffect(expenseId) {
         viewModel.loadExpense(expenseId)
