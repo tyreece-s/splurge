@@ -64,6 +64,9 @@ public fun AddCategoryScreen(
     var color: String? by remember { mutableStateOf(null) }
     var icon: String? by remember { mutableStateOf(null) }
 
+    var iconName: String? by remember { mutableStateOf(null) }
+    var colorName: String? by remember { mutableStateOf(null) }
+
     var nameError: String? by remember { mutableStateOf(null) }
     var colorError: String? by remember { mutableStateOf(null) }
     var iconError: String? by remember { mutableStateOf(null) }
@@ -128,7 +131,7 @@ public fun AddCategoryScreen(
                 FormRow(
                     icon = Icons.Outlined.Photo,
                     title = "Icon",
-                    description = "Select an icon",
+                    description = iconName ?: "Select an icon",
                     errorMessage = iconError,
                     onClick = { showIconPicker = true }
                 )
@@ -136,7 +139,7 @@ public fun AddCategoryScreen(
                 FormRow(
                     icon = Icons.Outlined.WaterDrop,
                     title = "Color",
-                    description = "Pick a color",
+                    description = colorName ?: "Pick a color",
                     errorMessage = colorError,
                     onClick = { showColorPicker = true }
                 )
@@ -221,6 +224,7 @@ public fun AddCategoryScreen(
                             color = item.color,
                             onClick = {
                                 color = colorToHex(item.color)
+                                colorName = item.label
                                 colorError = null
                                 showColorPicker = false
                             }
@@ -258,6 +262,7 @@ public fun AddCategoryScreen(
                             hasBg = false,
                             onClick = {
                                 icon = item.id
+                                iconName = item.label
                                 iconError = null
                                 showIconPicker = false
                             }
