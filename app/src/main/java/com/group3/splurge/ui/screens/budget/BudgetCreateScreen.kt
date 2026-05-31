@@ -35,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -46,6 +45,7 @@ import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.converters.hexToColor
+import com.group3.splurge.ui.converters.onColorFor
 import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.viewmodel.BudgetViewModel
@@ -187,6 +187,15 @@ fun BudgetCreateContent(
 
     onNavigateBack: () -> Unit
 ) {
+    // Banner + save button take on the selected category's colour, falling back to the
+    // theme primary while nothing is chosen.
+    val accentColor = selectedCategory
+        ?.color
+        ?.takeIf { it.isNotBlank() }
+        ?.let { hexToColor(it) }
+        ?: MaterialTheme.colorScheme.primary
+    val onAccentColor = onColorFor(accentColor)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -197,7 +206,7 @@ fun BudgetCreateContent(
                 .fillMaxWidth()
                 .height(200.dp)
                 .background(
-                    Color(0xFFD7C4FF),
+                    accentColor,
                     shape = RoundedCornerShape(
                         bottomStart = 32.dp,
                         bottomEnd = 32.dp
@@ -215,13 +224,13 @@ fun BudgetCreateContent(
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Close",
-                        tint = Color.White
+                        tint = onAccentColor
                     )
                 }
 
                 Text(
                     text = screenTitle,
-                    color = Color.White,
+                    color = onAccentColor,
                     style = AppTypography.titleMedium
                 )
 
@@ -275,12 +284,13 @@ fun BudgetCreateContent(
             shape = RoundedCornerShape(28.dp),
             onClick = onSaveClick,
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary
+                containerColor = accentColor,
+                contentColor = onAccentColor
             )
         ) {
             Text(
                 text = buttonText,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = onAccentColor,
                 style = AppTypography.bodyMedium
             )
         }
@@ -327,7 +337,7 @@ fun BudgetCreateContent(
                 PickerItem(
                     label = category.name,
                     icon = Icons.Outlined.AddBox,
-                    color = Color.DarkGray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     onClick = { onCategorySelected(category) }
                 )
             } else {

@@ -47,7 +47,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -60,6 +59,7 @@ import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.BottomSheetTimePicker
 import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.converters.hexToColor
+import com.group3.splurge.ui.converters.onColorFor
 import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.helpers.saveImageToInternalStorage
 import com.group3.splurge.ui.models.RecurrenceUiModel
@@ -122,6 +122,14 @@ fun AddExpenseScreen(
 
     val categories by viewModel.getAllCategoriesWithTail().collectAsState(initial = emptyList())
 
+    // Banner + save button take on the selected category's colour, falling back to the
+    // theme primary while nothing is chosen.
+    val selectedCategoryColor = categoryId?.let { id ->
+        categories.firstOrNull { it.categoryId == id }?.color?.takeIf { it.isNotBlank() }?.let { hexToColor(it) }
+    }
+    val accentColor = selectedCategoryColor ?: MaterialTheme.colorScheme.primary
+    val onAccentColor = onColorFor(accentColor)
+
     val context = LocalContext.current
 
     val pickMedia = rememberLauncherForActivityResult(
@@ -144,7 +152,7 @@ fun AddExpenseScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)
-                .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)) // TODO: USe theme colors
+                .background(accentColor, shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
         ) {
             Row(
                 modifier = Modifier
@@ -157,13 +165,13 @@ fun AddExpenseScreen(
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Close",
-                        tint = Color.White // TODO: Use theme colors
+                        tint = onAccentColor
                     )
                 }
 
                 Text(
                     text = "Add Expense",
-                    color = Color.White, // TODO: Use theme colors
+                    color = onAccentColor,
                     style = AppTypography.titleMedium
                 )
 
@@ -177,7 +185,7 @@ fun AddExpenseScreen(
                 .padding(horizontal = 24.dp)
                 .offset(y = (-60).dp),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), // TODO: Use theme colors
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             FormRow(
@@ -285,13 +293,13 @@ fun AddExpenseScreen(
                 }
             },
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary, // TODO: Use theme colors
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant // TODO: Use theme colors
+                containerColor = accentColor,
+                contentColor = onAccentColor
             )
         ) {
             Text(
                 text = "Save Expense",
-                color = MaterialTheme.colorScheme.onPrimary, // TODO: Use theme colors
+                color = onAccentColor,
                 style = AppTypography.bodyMedium
             )
         }
@@ -335,7 +343,7 @@ fun AddExpenseScreen(
                     PickerItem(
                         label = item.name,
                         icon = Icons.Outlined.AddBox,
-                        color = Color.DarkGray, // TODO: Use them colors
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         onClick = {
                             onAddCategory()
                         }

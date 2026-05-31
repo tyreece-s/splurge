@@ -45,6 +45,7 @@ import coil.compose.AsyncImage
 import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.ui.converters.hexToColor
+import com.group3.splurge.ui.converters.onColorFor
 import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.models.CategoryUiModel
 import com.group3.splurge.ui.theme.AppTypography
@@ -116,6 +117,9 @@ fun ExpenseDetailsContent(
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
+    // The header is filled with the category colour, so its text/icons use a contrasting on-colour.
+    val onHeaderColor = onColorFor(category.color)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -140,18 +144,18 @@ fun ExpenseDetailsContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = onCloseExpense) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
+                        Icon(Icons.Default.Close, contentDescription = "Close", tint = onHeaderColor)
                     }
 
                     Text(
                         text = "Expense Details",
-                        color = Color.White,
+                        color = onHeaderColor,
                         style = AppTypography.titleMedium
                     )
 
                     Box {
                         IconButton(onClick = { showOptionsMenu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "Options", tint = Color.White)
+                            Icon(Icons.Default.MoreVert, contentDescription = "Options", tint = onHeaderColor)
                         }
 
                         DropdownMenu(
@@ -188,21 +192,21 @@ fun ExpenseDetailsContent(
                     Icon(
                         imageVector = category.icon,
                         contentDescription = category.label,
-                        tint = Color.White,
+                        tint = onHeaderColor,
                         modifier = Modifier.size(48.dp)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = category.label,
                         style = AppTypography.labelLarge,
-                        color = Color.White.copy(alpha = 0.9f)
+                        color = onHeaderColor.copy(alpha = 0.9f)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             text = "ZAR ${"%.2f".format(expense.value)}",
                             style = AppTypography.headlineLarge,
-                            color = Color.White,
+                            color = onHeaderColor,
                             fontWeight = FontWeight.Bold
                         )
                         if (expense.recurrence != Recurrence.NEVER) {
@@ -210,7 +214,7 @@ fun ExpenseDetailsContent(
                                 text = "/ ${expense.recurrence.name.lowercase()}",
                                 style = AppTypography.labelMedium,
                                 modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
-                                color = Color.White.copy(alpha = 0.8f)
+                                color = onHeaderColor.copy(alpha = 0.8f)
                             )
                         }
                     }
@@ -218,7 +222,7 @@ fun ExpenseDetailsContent(
                     Text(
                         text = expense.date.format(DateTimeFormatter.ofPattern("dd MMM yyyy")),
                         style = AppTypography.bodySmall,
-                        color = Color.White.copy(alpha = 0.7f)
+                        color = onHeaderColor.copy(alpha = 0.7f)
                     )
                     if (expense.startTime != null) {
                         val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
@@ -231,7 +235,7 @@ fun ExpenseDetailsContent(
                         Text(
                             text = timeLabel,
                             style = AppTypography.bodySmall,
-                            color = Color.White.copy(alpha = 0.7f)
+                            color = onHeaderColor.copy(alpha = 0.7f)
                         )
                     }
                     Spacer(modifier = Modifier.height(24.dp))

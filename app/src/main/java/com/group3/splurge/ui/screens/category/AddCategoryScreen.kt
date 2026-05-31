@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +23,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -44,6 +44,8 @@ import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.converters.colorToHex
+import com.group3.splurge.ui.converters.hexToColor
+import com.group3.splurge.ui.converters.onColorFor
 import com.group3.splurge.ui.models.ColorUiModel
 import com.group3.splurge.ui.models.IconUiModel
 import com.group3.splurge.ui.theme.AppTypography
@@ -73,17 +75,25 @@ public fun AddCategoryScreen(
 
     val isLoading by viewModel.isLoading.collectAsState()
 
+    // Banner + create button take on the chosen category colour, falling back to the
+    // theme primary while no colour is picked yet.
+    val accentColor = color
+        ?.takeIf { it.isNotBlank() }
+        ?.let { hexToColor(it) }
+        ?: MaterialTheme.colorScheme.primary
+    val onAccentColor = onColorFor(accentColor)
+
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.White) // TODO: Use theme colors
+                .background(MaterialTheme.colorScheme.background)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(200.dp)
-                    .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)) // TODO: Use theme colors
+                    .background(accentColor, shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
             ) {
                 Row(
                     modifier = Modifier
@@ -98,13 +108,13 @@ public fun AddCategoryScreen(
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Close",
-                            tint = Color.White // TODO: Use theme colors
+                            tint = onAccentColor
                         )
                     }
 
                     Text(
                         text = "Add Category",
-                        color = Color.White, // TODO: Use theme colors
+                        color = onAccentColor,
                         style = AppTypography.titleMedium
                     )
 
@@ -117,7 +127,7 @@ public fun AddCategoryScreen(
                     .padding(horizontal = 24.dp)
                     .offset(y = (-60).dp),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White), // TODO: Use theme colors
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
                 FormRow(
@@ -151,10 +161,12 @@ public fun AddCategoryScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(24.dp)
-                    .height(56 .dp),
+                    .height(56.dp),
                 shape = RoundedCornerShape(28.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                contentPadding = PaddingValues(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = accentColor,
+                    contentColor = onAccentColor
+                ),
                 onClick = {
                     if (name == null) {
                         nameError = "Please enter a name"
@@ -182,18 +194,11 @@ public fun AddCategoryScreen(
                     }
                 }
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color(0xFFD7C4FF)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Create Category",
-                        color = Color.White,
-                        style = AppTypography.bodyMedium
-                    )
-                }
+                Text(
+                    text = "Create Category",
+                    color = onAccentColor,
+                    style = AppTypography.bodyMedium
+                )
             }
 
             val colors = listOf(

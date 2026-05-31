@@ -41,13 +41,13 @@ data class Expense(
     @ColumnInfo(name = "recurrence")
     val recurrence: Recurrence,
 
-    // The date the user assigns to the expense (when it actually happened).
-    // All period/category filtering uses this, not createdAt (the record's creation timestamp).
-    // Defaults to createdAt so existing call sites that only set createdAt keep working.
+    // The date the user assigns to the expense.
+    // All period/category filtering now uses this, not createdAt (records timestamp)
+    // Defaults to createdAt so existing call sites that only set createdAt keep working (i.e. chart component previews etc).
     @ColumnInfo(name = "date")
     val date: OffsetDateTime = createdAt,
 
-    // Optional appointment window for time-bound expenses (e.g. a hair appointment).
+    // Optional period window for time-bound expenses (e.g. a hair appointment).
     @ColumnInfo(name = "start_time")
     val startTime: OffsetDateTime? = null,
 

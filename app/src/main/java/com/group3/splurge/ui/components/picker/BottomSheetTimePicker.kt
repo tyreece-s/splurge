@@ -30,9 +30,8 @@ import com.group3.splurge.ui.theme.SplurgeTheme
 import java.time.LocalTime
 
 /*
-A reusable bottom-sheet time picker styled to match BottomSheetDatePicker.
+A reusable bottom-sheet time picker.
 Used for optional expense start/end times (e.g. appointment windows).
-(Wafula, 2023)
 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

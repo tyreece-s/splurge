@@ -14,11 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 
 @Composable
@@ -45,15 +44,15 @@ fun AuthGradientButton(
     ) {
         if (isLoading) {
             CircularProgressIndicator(
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(24.dp),
                 strokeWidth = 2.dp
             )
         } else {
             Text(
                 text = text,
-                color = Color.White,
-                fontSize = 16.sp,
+                color = MaterialTheme.colorScheme.onPrimary,
+                style = AppTypography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
         }
