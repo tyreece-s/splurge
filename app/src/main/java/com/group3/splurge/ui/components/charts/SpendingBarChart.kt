@@ -68,7 +68,7 @@ fun SpendingBarChart(
     LaunchedEffect(expenses, chartMode.value) {
         val (values, labels) = when (chartMode.value) {
             ChartMode.WEEK -> buildWeekData(expenses, today)
-            ChartMode.MONTH -> buildMonthData(expenses, today)
+            ChartMode.MONTH -> buildMonthData(expenses, today.year, today.monthValue)
         }
         modelProducer.runTransaction {
             columnSeries { series(values) }
@@ -86,7 +86,7 @@ fun SpendingBarChart(
             scope.launch {
                 val (values, labels) = when (newMode) {
                     ChartMode.WEEK -> buildWeekData(expenses, today2)
-                    ChartMode.MONTH -> buildMonthData(expenses, today2)
+                    ChartMode.MONTH -> buildMonthData(expenses, today2.year, today2.monthValue)
                 }
                 modelProducer.runTransaction {
                     columnSeries { series(values) }
@@ -98,12 +98,44 @@ fun SpendingBarChart(
     )
 }
 
+/** Month-only bar chart for a single budget period, using the category accent colour. */
+@Composable
+fun BudgetMonthSpendingBarChart(
+    expenses: List<Expense>,
+    year: Int,
+    month: Int,
+    barColor: Color,
+    modifier: Modifier = Modifier
+) {
+    val modelProducer = remember { CartesianChartModelProducer() }
+
+    LaunchedEffect(expenses, year, month) {
+        val (values, labels) = buildMonthData(expenses, year, month)
+        modelProducer.runTransaction {
+            columnSeries { series(values) }
+            extras { it[labelListKey] = labels }
+        }
+    }
+
+    SpendingBarChartContent(
+        modelProducer = modelProducer,
+        chartMode = ChartMode.MONTH,
+        hasData = expenses.isNotEmpty(),
+        onModeChange = {},
+        barColor = barColor,
+        showModeToggle = false,
+        modifier = modifier
+    )
+}
+
 @Composable
 private fun SpendingBarChartContent(
     modelProducer: CartesianChartModelProducer,
     chartMode: ChartMode,
     hasData: Boolean,
     onModeChange: (ChartMode) -> Unit,
+    barColor: Color = MaterialTheme.colorScheme.primary,
+    showModeToggle: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val xFormatter = CartesianValueFormatter { context, x, _ ->
@@ -125,27 +157,29 @@ private fun SpendingBarChartContent(
                     style = AppTypography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Row {
-                    listOf(ChartMode.WEEK, ChartMode.MONTH).forEach { mode ->
-                        val selected = chartMode == mode
-                        TextButton(
-                            onClick = { onModeChange(mode) },
-                            colors = ButtonDefaults.textButtonColors(
-                                containerColor = if (selected)
-                                    MaterialTheme.colorScheme.primaryContainer
-                                else
-                                    Color.Transparent,
-                                contentColor = if (selected)
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                else
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                            ),
-                            shape = RoundedCornerShape(50)
-                        ) {
-                            Text(
-                                text = if (mode == ChartMode.WEEK) "Week" else "Month",
-                                style = AppTypography.labelMedium
-                            )
+                if (showModeToggle) {
+                    Row {
+                        listOf(ChartMode.WEEK, ChartMode.MONTH).forEach { mode ->
+                            val selected = chartMode == mode
+                            TextButton(
+                                onClick = { onModeChange(mode) },
+                                colors = ButtonDefaults.textButtonColors(
+                                    containerColor = if (selected)
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    else
+                                        Color.Transparent,
+                                    contentColor = if (selected)
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    else
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
+                                shape = RoundedCornerShape(50)
+                            ) {
+                                Text(
+                                    text = if (mode == ChartMode.WEEK) "Week" else "Month",
+                                    style = AppTypography.labelMedium
+                                )
+                            }
                         }
                     }
                 }
@@ -168,7 +202,7 @@ private fun SpendingBarChartContent(
                         rememberColumnCartesianLayer(
                             columnProvider = ColumnCartesianLayer.ColumnProvider.series(
                                 rememberLineComponent(
-                                    fill = Fill(MaterialTheme.colorScheme.primary),
+                                    fill = Fill(barColor),
                                     thickness = 16.dp,
                                     shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)
                                 )
@@ -209,10 +243,11 @@ fun buildWeekData(
 
 fun buildMonthData(
     expenses: List<Expense>,
-    today: LocalDate
+    year: Int,
+    month: Int
 ): Pair<List<Float>, List<String>> {
-    val firstOfMonth = today.withDayOfMonth(1)
-    val lastOfMonth = today.with(TemporalAdjusters.lastDayOfMonth())
+    val firstOfMonth = LocalDate.of(year, month, 1)
+    val lastOfMonth = firstOfMonth.with(TemporalAdjusters.lastDayOfMonth())
     val buckets = mutableListOf<Pair<LocalDate, LocalDate>>()
     var start = firstOfMonth
     while (start <= lastOfMonth) {
@@ -247,7 +282,7 @@ fun SpendingBarChartMonthPreview() {
     )
 
     val today = LocalDate.now()
-    val (values, labels) = buildMonthData(expenses, today)
+    val (values, labels) = buildMonthData(expenses, today.year, today.monthValue)
     val modelProducer = remember {
         CartesianChartModelProducer().also { producer ->
             runBlocking {
