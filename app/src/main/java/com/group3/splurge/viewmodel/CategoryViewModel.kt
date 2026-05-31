@@ -6,8 +6,8 @@ import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.repository.AuthRepository
 import com.group3.splurge.data.repository.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.group3.splurge.util.withSaveLoadingFeedback
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -30,23 +30,21 @@ class CategoryViewModel @Inject constructor(
         // TODO: There should be some error handling here
         val userId = authRepo.getCurrentUser()?.uid
 
-        _isLoading.value = true
         viewModelScope.launch {
-            val category = Category(
-                categoryId = 0,
-                userId = userId!!,
-                name = name,
-                icon = icon,
-                color = color
+            withSaveLoadingFeedback(
+                setLoading = { _isLoading.value = it },
+                block = {
+                    val category = Category(
+                        categoryId = 0,
+                        userId = userId!!,
+                        name = name,
+                        icon = icon,
+                        color = color
+                    )
+                    categoryRepo.insertCategory(category)
+                },
+                onComplete = onComplete
             )
-
-            categoryRepo.insertCategory(category)
-
-            // Add a small delay for visual feedback (work illusion)
-            delay(800)
-
-            _isLoading.value = false
-            onComplete()
         }
     }
 }

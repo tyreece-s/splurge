@@ -3,6 +3,7 @@ package com.group3.splurge.ui.screens.budget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,6 +41,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.navigation.Screen
+import com.group3.splurge.ui.components.common.LoadingOverlay
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.form.FormScreenHeader
@@ -58,6 +60,7 @@ fun BudgetCreateScreen(
     viewModel: BudgetViewModel = hiltViewModel()
 ){
     val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+    val isSaving by viewModel.isSaving.collectAsState()
 
     var budgetMinValue by remember { mutableStateOf("") }
     var budgetMaxValue by remember { mutableStateOf("") }
@@ -71,7 +74,9 @@ fun BudgetCreateScreen(
     var budgetMaxValueError by remember { mutableStateOf<String?>(null) }
     var categoryError by remember { mutableStateOf<String?>(null) }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     BudgetCreateContent(
+        isSaving = isSaving,
         budgetMinValue = budgetMinValue,
         budgetMaxValue = budgetMaxValue,
         selectedCategory = selectedCategory,
@@ -142,16 +147,20 @@ fun BudgetCreateScreen(
                     minValue = minValue,
                     maxValue = maxValue,
                     year = currentDate.year,
-                    month = currentDate.monthValue
+                    month = currentDate.monthValue,
+                    onComplete = { navController.popBackStack() }
                 )
-
-                navController.popBackStack()
             }
         },
         onNavigateBack = {
             navController.popBackStack()
         },
     )
+
+        if (isSaving) {
+            LoadingOverlay()
+        }
+    }
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -160,6 +169,7 @@ fun BudgetCreateContent(
     budgetMaxValue: String,
     selectedCategory: Category?,
     categories: List<Category>,
+    isSaving: Boolean = false,
 
     screenTitle: String,
     buttonText: String,
@@ -256,6 +266,7 @@ fun BudgetCreateContent(
                 .padding(24.dp)
                 .height(56.dp),
             shape = RoundedCornerShape(28.dp),
+            enabled = !isSaving,
             onClick = onSaveClick,
             colors = ButtonDefaults.buttonColors(
                 containerColor = accentColor,

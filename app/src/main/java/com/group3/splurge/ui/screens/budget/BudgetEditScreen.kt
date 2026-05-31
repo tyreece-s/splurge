@@ -3,6 +3,7 @@ package com.group3.splurge.ui.screens.budget
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
+import com.group3.splurge.ui.components.common.LoadingOverlay
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +21,7 @@ fun BudgetEditScreen(
 ) {
     val budgets by viewModel.budgets.collectAsState()
     val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+    val isSaving by viewModel.isSaving.collectAsState()
 
     val budget = budgets.find { it.budgetId == budgetId }
 
@@ -54,7 +56,9 @@ fun BudgetEditScreen(
     var categoryError by remember { mutableStateOf<String?>(null) }
 
 
+    Box(modifier = Modifier.fillMaxSize()) {
     BudgetCreateContent(
+        isSaving = isSaving,
         budgetMinValue = budgetMinValue,
         budgetMaxValue = budgetMaxValue,
         selectedCategory = selectedCategory,
@@ -127,14 +131,18 @@ fun BudgetEditScreen(
                         categoryId = selectedCategory!!.categoryId,
                         minValue = minValue,
                         maxValue = maxValue
-                    )
+                    ),
+                    onComplete = { navController.popBackStack() }
                 )
-
-                navController.popBackStack()
             }
         },
         onNavigateBack = {
             navController.popBackStack()
         }
     )
+
+        if (isSaving) {
+            LoadingOverlay()
+        }
+    }
 }

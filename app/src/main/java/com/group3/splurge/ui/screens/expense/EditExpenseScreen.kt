@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.group3.splurge.data.local.entities.Recurrence
+import com.group3.splurge.ui.components.common.LoadingOverlay
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.form.FormScreenHeader
@@ -87,6 +88,7 @@ fun EditExpenseScreen(
 ) {
     val expense by viewModel.currentExpense.collectAsState()
     val categories by viewModel.getAllCategoriesWithTail().collectAsState(initial = emptyList())
+    val isSaving by viewModel.isSaving.collectAsState()
 
     LaunchedEffect(expenseId) {
         viewModel.loadExpense(expenseId)
@@ -171,6 +173,7 @@ fun EditExpenseScreen(
         }
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -275,6 +278,7 @@ fun EditExpenseScreen(
                 .padding(24.dp)
                 .height(56.dp),
             shape = RoundedCornerShape(28.dp),
+            enabled = !isSaving,
             onClick = {
                 var hasError = false
                 if (amount == null) { amountError = "Please enter an amount"; hasError = true }
@@ -295,9 +299,9 @@ fun EditExpenseScreen(
                             endTime = endTime?.let {
                                 date.toLocalDate().atTime(it).atOffset(ZoneOffset.UTC)
                             }
-                        )
+                        ),
+                        onComplete = { onNavigateBack(expenseId) }
                     )
-                    onNavigateBack(expenseId)
                 }
             },
             colors = ButtonDefaults.buttonColors(
@@ -419,6 +423,11 @@ fun EditExpenseScreen(
                     }
                 )
             }
+        }
+    }
+
+        if (isSaving) {
+            LoadingOverlay()
         }
     }
 }

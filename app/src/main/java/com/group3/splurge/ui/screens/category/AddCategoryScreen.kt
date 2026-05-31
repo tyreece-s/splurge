@@ -141,6 +141,7 @@ public fun AddCategoryScreen(
                     .padding(24.dp)
                     .height(56.dp),
                 shape = RoundedCornerShape(28.dp),
+                enabled = !isLoading,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = accentColor,
                     contentColor = onAccentColor

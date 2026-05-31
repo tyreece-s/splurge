@@ -52,6 +52,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.group3.splurge.data.local.entities.Recurrence
+import com.group3.splurge.ui.components.common.LoadingOverlay
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.form.FormScreenHeader
@@ -122,6 +123,7 @@ fun AddExpenseScreen(
     )
 
     val categories by viewModel.getAllCategoriesWithTail().collectAsState(initial = emptyList())
+    val isSaving by viewModel.isSaving.collectAsState()
 
     // Banner + save button take on the selected category's colour, falling back to the
     // theme primary while nothing is chosen.
@@ -141,6 +143,7 @@ fun AddExpenseScreen(
         }
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -244,6 +247,7 @@ fun AddExpenseScreen(
                 .padding(24.dp)
                 .height(56.dp),
             shape = RoundedCornerShape(28.dp),
+            enabled = !isSaving,
             onClick = {
 
                 if (amount == null) {
@@ -271,10 +275,9 @@ fun AddExpenseScreen(
                         },
                         endTime = endTime?.let {
                             date.toLocalDate().atTime(it).atOffset(ZoneOffset.UTC)
-                        }
+                        },
+                        onComplete = onNavigateBack
                     )
-
-                    onNavigateBack()
                 }
             },
             colors = ButtonDefaults.buttonColors(
@@ -428,6 +431,11 @@ fun AddExpenseScreen(
                     }
                 )
             }
+        }
+    }
+
+        if (isSaving) {
+            LoadingOverlay()
         }
     }
 }

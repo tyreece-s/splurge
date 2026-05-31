@@ -15,7 +15,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.group3.splurge.util.withSaveLoadingFeedback
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +32,9 @@ class BudgetViewModel @Inject constructor(
     private val authRepo: AuthRepository
 ) : ViewModel() {
 
+    private val _isSaving = MutableStateFlow(false)
+    val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
+
     val budgets = budgetRepository.getAllBudgets()
         .stateIn(
             scope=viewModelScope,
@@ -39,24 +46,40 @@ class BudgetViewModel @Inject constructor(
         maxValue: Double,
         minValue: Double,
         year: Int,
-        month: Int
-    ){
+        month: Int,
+        onComplete: () -> Unit = {}
+    ) {
         viewModelScope.launch {
-            val budget = Budget(
-                budgetId = 0, // 0 is passed , because room will automatically assign ID
-                categoryId = categoryId,
-                minValue = minValue,
-                maxValue = maxValue,
-                year = year,
-                month = month
+            withSaveLoadingFeedback(
+                setLoading = { _isSaving.value = it },
+                block = {
+                    val budget = Budget(
+                        budgetId = 0,
+                        categoryId = categoryId,
+                        minValue = minValue,
+                        maxValue = maxValue,
+                        year = year,
+                        month = month
+                    )
+                    budgetRepository.insertBudget(budget)
+                },
+                onComplete = onComplete
             )
-            budgetRepository.insertBudget(budget)
         }
     }
 
-    fun updateBudget(budget: Budget) {
+    fun updateBudget(
+        budget: Budget,
+        onComplete: () -> Unit = {}
+    ) {
         viewModelScope.launch {
-            budgetRepository.updateBudget(budget)
+            withSaveLoadingFeedback(
+                setLoading = { _isSaving.value = it },
+                block = {
+                    budgetRepository.updateBudget(budget)
+                },
+                onComplete = onComplete
+            )
         }
     }
 
