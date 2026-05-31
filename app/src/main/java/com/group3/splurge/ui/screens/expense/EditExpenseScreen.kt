@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.EventRepeat
 import androidx.compose.material.icons.outlined.Money
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -57,6 +58,7 @@ import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
 import com.group3.splurge.ui.components.picker.BottomSheetDatePicker
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
+import com.group3.splurge.ui.components.picker.BottomSheetTimePicker
 import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.converters.hexToColor
 import com.group3.splurge.ui.converters.textToIcon
@@ -64,7 +66,9 @@ import com.group3.splurge.ui.helpers.saveImageToInternalStorage
 import com.group3.splurge.ui.models.RecurrenceUiModel
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.viewmodel.ExpenseViewModel
+import java.time.LocalTime
 import java.time.OffsetDateTime
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 import androidx.compose.foundation.rememberScrollState
@@ -102,7 +106,9 @@ fun EditExpenseScreen(
 
     var amount: Double? by remember { mutableStateOf(loadedExpense.value) }
     var categoryId: Int? by remember { mutableStateOf(loadedExpense.categoryId) }
-    var date: OffsetDateTime by remember { mutableStateOf(loadedExpense.createdAt) }
+    var date: OffsetDateTime by remember { mutableStateOf(loadedExpense.date) }
+    var startTime: LocalTime? by remember { mutableStateOf(loadedExpense.startTime?.toLocalTime()) }
+    var endTime: LocalTime? by remember { mutableStateOf(loadedExpense.endTime?.toLocalTime()) }
     var description: String? by remember { mutableStateOf(loadedExpense.description) }
     var recurrenceOption: Recurrence by remember { mutableStateOf(loadedExpense.recurrence) }
     var photoUrl: String? by remember { mutableStateOf(loadedExpense.photoUrl) }
@@ -128,8 +134,12 @@ fun EditExpenseScreen(
     var showCategoryPicker by remember { mutableStateOf(false) }
     var showAmountSheet by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
+    var showStartTimePicker by remember { mutableStateOf(false) }
+    var showEndTimePicker by remember { mutableStateOf(false) }
     var showDescriptionSheet by remember { mutableStateOf(false) }
     var showRecurrencePicker by remember { mutableStateOf(false) }
+
+    val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm") }
 
     var amountError: String? by remember { mutableStateOf(null) }
     var categoryError: String? by remember { mutableStateOf(null) }
@@ -228,6 +238,20 @@ fun EditExpenseScreen(
             )
 
             FormRow(
+                title = "Start Time",
+                icon = Icons.Outlined.Schedule,
+                description = startTime?.format(timeFormatter) ?: "Optional",
+                onClick = { showStartTimePicker = true }
+            )
+
+            FormRow(
+                title = "End Time",
+                icon = Icons.Outlined.Schedule,
+                description = endTime?.format(timeFormatter) ?: "Optional",
+                onClick = { showEndTimePicker = true }
+            )
+
+            FormRow(
                 title = "Description",
                 icon = Icons.Outlined.Description,
                 description = description ?: "Optional",
@@ -275,7 +299,13 @@ fun EditExpenseScreen(
                             description = description,
                             recurrence = recurrenceOption,
                             photoUrl = photoUrl,
-                            createdAt = date
+                            date = date,
+                            startTime = startTime?.let {
+                                date.toLocalDate().atTime(it).atOffset(ZoneOffset.UTC)
+                            },
+                            endTime = endTime?.let {
+                                date.toLocalDate().atTime(it).atOffset(ZoneOffset.UTC)
+                            }
                         )
                     )
                     onNavigateBack(expenseId)
@@ -350,6 +380,26 @@ fun EditExpenseScreen(
                 initialDate = date,
                 onDismiss = { showDatePicker = false },
                 onConfirm = { date = it; showDatePicker = false }
+            )
+        }
+
+        if (showStartTimePicker) {
+            BottomSheetTimePicker(
+                title = "Pick a start time",
+                initialTime = startTime ?: LocalTime.of(9, 0),
+                onClear = { startTime = null; showStartTimePicker = false },
+                onDismiss = { showStartTimePicker = false },
+                onConfirm = { startTime = it; showStartTimePicker = false }
+            )
+        }
+
+        if (showEndTimePicker) {
+            BottomSheetTimePicker(
+                title = "Pick an end time",
+                initialTime = endTime ?: startTime ?: LocalTime.of(10, 0),
+                onClear = { endTime = null; showEndTimePicker = false },
+                onDismiss = { showEndTimePicker = false },
+                onConfirm = { endTime = it; showEndTimePicker = false }
             )
         }
 

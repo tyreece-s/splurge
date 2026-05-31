@@ -216,10 +216,24 @@ fun ExpenseDetailsContent(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = expense.createdAt.format(DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm")),
+                        text = expense.date.format(DateTimeFormatter.ofPattern("dd MMM yyyy")),
                         style = AppTypography.bodySmall,
                         color = Color.White.copy(alpha = 0.7f)
                     )
+                    if (expense.startTime != null) {
+                        val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
+                        val timeLabel = if (expense.endTime != null) {
+                            "${expense.startTime.format(timeFmt)} - ${expense.endTime.format(timeFmt)}"
+                        } else {
+                            expense.startTime.format(timeFmt)
+                        }
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = timeLabel,
+                            style = AppTypography.bodySmall,
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
             }

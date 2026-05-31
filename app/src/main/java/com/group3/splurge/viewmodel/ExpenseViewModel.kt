@@ -69,9 +69,12 @@ class ExpenseViewModel @Inject constructor(
     fun saveExpense(
         amount: Double,
         categoryId: Int,
+        date: OffsetDateTime,
         description: String?,
         recurrence: Recurrence,
-        photoUrl: String?
+        photoUrl: String?,
+        startTime: OffsetDateTime? = null,
+        endTime: OffsetDateTime? = null
     ) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -84,7 +87,10 @@ class ExpenseViewModel @Inject constructor(
                         createdAt = OffsetDateTime.now(),
                         description = description,
                         photoUrl = photoUrl,
-                        recurrence = recurrence
+                        recurrence = recurrence,
+                        date = date,
+                        startTime = startTime,
+                        endTime = endTime
                     )
                 )
             } catch (e: Exception) {

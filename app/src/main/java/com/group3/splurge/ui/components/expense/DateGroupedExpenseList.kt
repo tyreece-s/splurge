@@ -46,8 +46,8 @@ fun DateGroupedExpenseList(
 
     // Group expenses by date, sorted most recent first
     val grouped = expenses
-        .sortedByDescending { it.createdAt }
-        .groupBy { it.createdAt.toLocalDate() }
+        .sortedByDescending { it.date }
+        .groupBy { it.date.toLocalDate() }
         .entries
         .sortedByDescending { it.key }
 

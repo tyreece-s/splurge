@@ -188,20 +188,20 @@ private fun filterExpensesByPeriod(
         LineChartFilter.THIS_WEEK -> {
             val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
             val sunday = monday.plusDays(6)
-            expenses.filter { it.createdAt.toLocalDate() in monday..sunday }
+            expenses.filter { it.date.toLocalDate() in monday..sunday }
         }
         LineChartFilter.THIS_MONTH -> {
             val first = today.withDayOfMonth(1)
             val last = today.with(TemporalAdjusters.lastDayOfMonth())
-            expenses.filter { it.createdAt.toLocalDate() in first..last }
+            expenses.filter { it.date.toLocalDate() in first..last }
         }
         LineChartFilter.THIS_YEAR -> {
-            expenses.filter { it.createdAt.year == today.year }
+            expenses.filter { it.date.year == today.year }
         }
         LineChartFilter.ALL_TIME -> expenses
         LineChartFilter.CUSTOM -> {
             if (customStart == null || customEnd == null) expenses
-            else expenses.filter { it.createdAt.toLocalDate() in customStart..customEnd }
+            else expenses.filter { it.date.toLocalDate() in customStart..customEnd }
         }
     }
 }

@@ -286,7 +286,7 @@ private fun buildLineData(
             val days = (0..6).map { monday.plusDays(it.toLong()) }
             val labels = days.map { it.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
             val values = days.map { day ->
-                expenses.filter { it.createdAt.toLocalDate() == day }.sumOf { it.value }.toFloat()
+                expenses.filter { it.date.toLocalDate() == day }.sumOf { it.value }.toFloat()
             }
             LineData(values, labels, values.sumOf { it.toDouble() })
         }
@@ -302,7 +302,7 @@ private fun buildLineData(
             }
             val labels = buckets.map { (s, e) -> "${s.dayOfMonth}-${e.dayOfMonth}" }
             val values = buckets.map { (s, e) ->
-                expenses.filter { it.createdAt.toLocalDate() in s..e }.sumOf { it.value }.toFloat()
+                expenses.filter { it.date.toLocalDate() in s..e }.sumOf { it.value }.toFloat()
             }
             LineData(values, labels, values.sumOf { it.toDouble() })
         }
@@ -311,13 +311,13 @@ private fun buildLineData(
             val labels = months.map { it.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
             val values = months.map { monthStart ->
                 val monthEnd = monthStart.with(TemporalAdjusters.lastDayOfMonth())
-                expenses.filter { it.createdAt.toLocalDate() in monthStart..monthEnd }.sumOf { it.value }.toFloat()
+                expenses.filter { it.date.toLocalDate() in monthStart..monthEnd }.sumOf { it.value }.toFloat()
             }
             LineData(values, labels, values.sumOf { it.toDouble() })
         }
         LineChartFilter.ALL_TIME -> {
             if (expenses.isEmpty()) return LineData(emptyList(), emptyList(), 0.0)
-            val earliest = expenses.minOf { it.createdAt.toLocalDate() }.withDayOfMonth(1)
+            val earliest = expenses.minOf { it.date.toLocalDate() }.withDayOfMonth(1)
             val current = today.withDayOfMonth(1)
             val months = mutableListOf<LocalDate>()
             var m = earliest
@@ -327,7 +327,7 @@ private fun buildLineData(
             }
             val values = months.map { monthStart ->
                 val monthEnd = monthStart.with(TemporalAdjusters.lastDayOfMonth())
-                expenses.filter { it.createdAt.toLocalDate() in monthStart..monthEnd }.sumOf { it.value }.toFloat()
+                expenses.filter { it.date.toLocalDate() in monthStart..monthEnd }.sumOf { it.value }.toFloat()
             }
             LineData(values, labels, values.sumOf { it.toDouble() })
         }
@@ -339,7 +339,7 @@ private fun buildLineData(
                     val days = (0..daysBetween).map { customStart.plusDays(it) }
                     val labels = days.map { it.format(DateTimeFormatter.ofPattern("d MMM")) }
                     val values = days.map { day ->
-                        expenses.filter { it.createdAt.toLocalDate() == day }.sumOf { it.value }.toFloat()
+                        expenses.filter { it.date.toLocalDate() == day }.sumOf { it.value }.toFloat()
                     }
                     LineData(values, labels, values.sumOf { it.toDouble() })
                 }
@@ -354,7 +354,7 @@ private fun buildLineData(
                     }
                     val labels = buckets.map { (s, e) -> "${s.dayOfMonth}-${e.dayOfMonth}" }
                     val values = buckets.map { (s, e) ->
-                        expenses.filter { it.createdAt.toLocalDate() in s..e }.sumOf { it.value }.toFloat()
+                        expenses.filter { it.date.toLocalDate() in s..e }.sumOf { it.value }.toFloat()
                     }
                     LineData(values, labels, values.sumOf { it.toDouble() })
                 }
@@ -366,7 +366,7 @@ private fun buildLineData(
                     val labels = months.map { it.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
                     val values = months.map { monthStart ->
                         val monthEnd = monthStart.with(TemporalAdjusters.lastDayOfMonth())
-                        expenses.filter { it.createdAt.toLocalDate() in monthStart..monthEnd }.sumOf { it.value }.toFloat()
+                        expenses.filter { it.date.toLocalDate() in monthStart..monthEnd }.sumOf { it.value }.toFloat()
                     }
                     LineData(values, labels, values.sumOf { it.toDouble() })
                 }

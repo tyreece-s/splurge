@@ -211,7 +211,7 @@ fun buildWeekData(
     val days = (0..6).map { monday.plusDays(it.toLong()) }
     val labels = days.map { it.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
     val values = days.map { day ->
-        expenses.filter { it.createdAt.toLocalDate() == day }.sumOf { it.value }.toFloat()
+        expenses.filter { it.date.toLocalDate() == day }.sumOf { it.value }.toFloat()
     }
     return Pair(values, labels)
 }
@@ -234,7 +234,7 @@ fun buildMonthData(
     }
     val values = buckets.map { (s, e) ->
         expenses.filter {
-            val date = it.createdAt.toLocalDate()
+            val date = it.date.toLocalDate()
             date in s..e
         }.sumOf { it.value }.toFloat()
     }

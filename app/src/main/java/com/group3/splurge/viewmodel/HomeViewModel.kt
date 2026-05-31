@@ -75,8 +75,8 @@ class HomeViewModel @Inject constructor(
             val spentAmount = expenses
                 .filter {
                     it.categoryId == budget.categoryId &&
-                            it.createdAt.year == budget.year &&
-                            it.createdAt.monthValue == budget.month
+                            it.date.year == budget.year &&
+                            it.date.monthValue == budget.month
                 }
                 .sumOf { it.value }
 
