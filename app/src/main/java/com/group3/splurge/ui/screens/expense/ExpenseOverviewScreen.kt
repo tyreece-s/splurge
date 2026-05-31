@@ -2,9 +2,6 @@ package com.group3.splurge.ui.screens.expense
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,7 +17,9 @@ import com.group3.splurge.ui.components.charts.LineChartFilter
 import com.group3.splurge.ui.components.charts.SpendingDonutChart
 import com.group3.splurge.ui.components.charts.SpendingLineChart
 import com.group3.splurge.ui.components.charts.rememberExpenseFilterState
+import com.group3.splurge.ui.components.common.SplurgeCenteredTopBar
 import com.group3.splurge.ui.components.expense.DateGroupedExpenseList
+import com.group3.splurge.ui.components.home.FloatingAddButton
 import com.group3.splurge.ui.components.expense.ExpenseSummaryCard
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.ExpenseViewModel
@@ -33,7 +32,6 @@ import java.time.temporal.TemporalAdjusters
 @Composable
 fun ExpenseOverviewScreen(
     onAddExpense: () -> Unit = {},
-    onNavigateBack: () -> Unit = {},
     onNavigateToExpenseDetails: (Int) -> Unit = {},
     viewModel: ExpenseViewModel = hiltViewModel()
 ) {
@@ -46,7 +44,6 @@ fun ExpenseOverviewScreen(
         isLoading = isLoading,
         categories = categories,
         onAddExpense = onAddExpense,
-        onNavigateBack = onNavigateBack,
         onNavigateToExpenseDetails = onNavigateToExpenseDetails
     )
 }
@@ -58,7 +55,6 @@ fun ExpenseOverviewContent(
     isLoading: Boolean,
     categories: List<Category>,
     onAddExpense: () -> Unit = {},
-    onNavigateBack: () -> Unit = {},
     onNavigateToExpenseDetails: (Int) -> Unit = {}
 ) {
     val filterState = rememberExpenseFilterState()
@@ -88,23 +84,10 @@ fun ExpenseOverviewContent(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Expenses") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            SplurgeCenteredTopBar(title = "Expenses")
         },
         floatingActionButton = {
-            com.group3.splurge.ui.components.home.FloatingAddButton(onClick = onAddExpense)
+            FloatingAddButton(onClick = onAddExpense)
         }
     ) { paddingValues ->
         when {

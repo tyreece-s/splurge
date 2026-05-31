@@ -42,6 +42,7 @@ import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.navigation.Screen
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
+import com.group3.splurge.ui.components.form.FormScreenHeader
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.converters.hexToColor
@@ -201,42 +202,12 @@ fun BudgetCreateContent(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .background(
-                    accentColor,
-                    shape = RoundedCornerShape(
-                        bottomStart = 32.dp,
-                        bottomEnd = 32.dp
-                    )
-                )
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onNavigateBack) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = onAccentColor
-                    )
-                }
-
-                Text(
-                    text = screenTitle,
-                    color = onAccentColor,
-                    style = AppTypography.titleMedium
-                )
-
-                Spacer(modifier = Modifier.size(48.dp))
-            }
-        }
+        FormScreenHeader(
+            title = screenTitle,
+            backgroundColor = accentColor,
+            contentColor = onAccentColor,
+            onNavigateBack = onNavigateBack
+        )
 
         Card(
             modifier = Modifier
@@ -254,6 +225,7 @@ fun BudgetCreateContent(
                 description = if (budgetMinValue.isBlank()) "Enter value here" else "R$budgetMinValue",
                 icon = Icons.Default.AccountBalanceWallet,
                 errorMessage = budgetMinValueError,
+                accentColor = accentColor,
                 onClick = onBudgetMinValueClick
             )
 
@@ -262,6 +234,7 @@ fun BudgetCreateContent(
                 description = if (budgetMaxValue.isBlank()) "Enter value here" else "R$budgetMaxValue",
                 icon = Icons.Default.AccountBalanceWallet,
                 errorMessage = budgetMaxValueError,
+                accentColor = accentColor,
                 onClick = onBudgetMaxValueClick
             )
 
@@ -270,6 +243,7 @@ fun BudgetCreateContent(
                 description = selectedCategory?.name ?: "Select category",
                 icon = Icons.Default.Category,
                 errorMessage = categoryError,
+                accentColor = accentColor,
                 onClick = onCategoryClick
             )
         }

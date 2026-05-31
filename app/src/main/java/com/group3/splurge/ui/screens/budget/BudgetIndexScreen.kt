@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.ShoppingBag
-import androidx.compose.material3.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +24,8 @@ import androidx.navigation.NavController
 import com.group3.splurge.navigation.Screen
 import com.group3.splurge.ui.components.budget.BudgetCard
 import com.group3.splurge.ui.components.budget.TotalBudgetCard
+import com.group3.splurge.ui.components.common.SplurgeCenteredTopBar
+import com.group3.splurge.ui.components.home.FloatingAddButton
 import com.group3.splurge.ui.converters.hexToColor
 import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.theme.AppTypography
@@ -76,6 +80,7 @@ fun BudgetIndexScreen(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BudgetIndexContent(
     budgets: List<BudgetCardUiModel>,
@@ -93,48 +98,32 @@ fun BudgetIndexContent(
         year = LocalDate.now().year
     )
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Spacer(modifier = Modifier.size(48.dp))
-
-            Text(
-                text = "Budgets",
-                style = AppTypography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-
-            IconButton(onClick = onCreateBudgetClick) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Create Budget",
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        TotalBudgetCard(
-            totalSpent = totalSpent,
-            totalBudget = totalBudget,
-            dateRange = totalDateRange
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
+    Scaffold(
+        topBar = {
+            SplurgeCenteredTopBar(title = "Budgets")
+        },
+        floatingActionButton = {
+            FloatingAddButton(onClick = onCreateBudgetClick)
+        },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { paddingValues ->
         LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
+                TotalBudgetCard(
+                    totalSpent = totalSpent,
+                    totalBudget = totalBudget,
+                    dateRange = totalDateRange
+                )
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = "Active Budgets",
                     style = AppTypography.titleMedium,
@@ -158,7 +147,6 @@ fun BudgetIndexContent(
             if (expiredBudgets.isNotEmpty()) {
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
-
                     Text(
                         text = "Expired Budgets",
                         style = AppTypography.titleMedium,
@@ -177,22 +165,6 @@ fun BudgetIndexContent(
                         iconColor = MaterialTheme.colorScheme.outline,
                         onClick = { onBudgetClick(budget) }
                     )
-                }
-            }
-
-            item {
-                Button(
-                    onClick = onCreateBudgetClick,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = null
-                    )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Text("Create a New Budget")
                 }
             }
         }

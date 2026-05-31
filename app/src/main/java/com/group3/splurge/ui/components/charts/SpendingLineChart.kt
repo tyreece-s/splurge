@@ -11,9 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import com.group3.splurge.ui.components.common.SplurgeSurfaceCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -149,14 +148,7 @@ private fun SpendingLineChartContent(
     val lineColor = MaterialTheme.colorScheme.primary
     val areaColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-
+    SplurgeSurfaceCard(modifier = modifier) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -261,7 +253,6 @@ private fun SpendingLineChartContent(
                         .height(200.dp)
                 )
             }
-        }
     }
 }
 

@@ -41,13 +41,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
+import com.group3.splurge.ui.components.form.FormScreenHeader
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.converters.colorToHex
 import com.group3.splurge.ui.converters.hexToColor
 import com.group3.splurge.ui.converters.onColorFor
+import com.group3.splurge.ui.models.CategoryIconOptions
 import com.group3.splurge.ui.models.ColorUiModel
-import com.group3.splurge.ui.models.IconUiModel
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.CategoryViewModel
@@ -89,38 +90,12 @@ public fun AddCategoryScreen(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp)
-                    .background(accentColor, shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(
-                        onClick = { onNavigateBack() }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
-                            tint = onAccentColor
-                        )
-                    }
-
-                    Text(
-                        text = "Add Category",
-                        color = onAccentColor,
-                        style = AppTypography.titleMedium
-                    )
-
-                    Spacer(modifier = Modifier.size(24.dp))
-                }
-            }
+            FormScreenHeader(
+                title = "Add Category",
+                backgroundColor = accentColor,
+                contentColor = onAccentColor,
+                onNavigateBack = onNavigateBack
+            )
 
             Card(
                 modifier = Modifier
@@ -135,6 +110,7 @@ public fun AddCategoryScreen(
                     title = "Name",
                     description = name ?: "Enter a name",
                     errorMessage = nameError,
+                    accentColor = accentColor,
                     onClick = { showNameSheet = true }
                 )
 
@@ -143,6 +119,7 @@ public fun AddCategoryScreen(
                     title = "Icon",
                     description = iconName ?: "Select an icon",
                     errorMessage = iconError,
+                    accentColor = accentColor,
                     onClick = { showIconPicker = true }
                 )
 
@@ -151,6 +128,7 @@ public fun AddCategoryScreen(
                     title = "Color",
                     description = colorName ?: "Pick a color",
                     errorMessage = colorError,
+                    accentColor = accentColor,
                     onClick = { showColorPicker = true }
                 )
             }
@@ -227,6 +205,7 @@ public fun AddCategoryScreen(
                         PickerItem(
                             label = item.label,
                             color = item.color,
+                            colorSwatch = true,
                             onClick = {
                                 color = colorToHex(item.color)
                                 colorName = item.label
@@ -238,21 +217,10 @@ public fun AddCategoryScreen(
                 )
             }
 
-            val icons = listOf(
-                IconUiModel("GROCERIES", "Groceries", Icons.Outlined.ShoppingCart),
-                IconUiModel("HOUSING", "Housing", Icons.Outlined.Home),
-                IconUiModel("TRANSPORT", "Transport", Icons.Outlined.DirectionsCar),
-                IconUiModel("DINING", "Dining", Icons.Outlined.Restaurant),
-                IconUiModel("ENTERTAINMENT", "Entertainment", Icons.Outlined.ConfirmationNumber),
-                IconUiModel("HEALTH", "Health", Icons.Outlined.MedicalServices),
-                IconUiModel("UTILITIES", "Utilities", Icons.Outlined.Lightbulb),
-                IconUiModel("SAVINGS", "Savings", Icons.Outlined.Savings)
-            )
-
             if (showIconPicker) {
                 BottomSheetPicker(
                     title = "Select an Icon",
-                    items = icons,
+                    items = CategoryIconOptions.all,
                     onDismissRequest = {
                         if (icon == null) {
                             iconError = "Please pick an icon"
@@ -264,7 +232,8 @@ public fun AddCategoryScreen(
                         PickerItem(
                             label = item.label,
                             icon = item.icon,
-                            hasBg = false,
+                            color = accentColor,
+                            hasBg = true,
                             onClick = {
                                 icon = item.id
                                 iconName = item.label

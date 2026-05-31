@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Restaurant
@@ -31,10 +32,11 @@ fun PickerItem(
     icon: ImageVector? = null,
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     hasBg: Boolean = true,
+    colorSwatch: Boolean = false,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    val bgColor = if (hasBg) color.copy(alpha = 0.15f) else Color.Transparent
+    val bgColor = if (hasBg && !colorSwatch) color.copy(alpha = 0.15f) else Color.Transparent
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -44,21 +46,35 @@ fun PickerItem(
             .padding(8.dp)
     ) {
         Box(
-            modifier = Modifier
-                .size(60.dp)
-                .background(
-                    color = bgColor,
-                    shape = RoundedCornerShape(16.dp)
-                ),
+            modifier = Modifier.size(60.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    modifier = Modifier.size(28.dp),
-                    tint = color
+            if (colorSwatch) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(color)
                 )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(60.dp)
+                        .background(
+                            color = bgColor,
+                            shape = RoundedCornerShape(16.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (icon != null) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = label,
+                            modifier = Modifier.size(28.dp),
+                            tint = color
+                        )
+                    }
+                }
             }
         }
 

@@ -54,6 +54,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.ui.components.field.BottomSheetField
 import com.group3.splurge.ui.components.form.FormRow
+import com.group3.splurge.ui.components.form.FormScreenHeader
 import com.group3.splurge.ui.components.picker.BottomSheetDatePicker
 import com.group3.splurge.ui.components.picker.BottomSheetPicker
 import com.group3.splurge.ui.components.picker.BottomSheetTimePicker
@@ -148,36 +149,12 @@ fun AddExpenseScreen(
             .navigationBarsPadding()
             .imePadding()
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .background(accentColor, shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = { onNavigateBack() }) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = onAccentColor
-                    )
-                }
-
-                Text(
-                    text = "Add Expense",
-                    color = onAccentColor,
-                    style = AppTypography.titleMedium
-                )
-
-                Spacer(modifier = Modifier.size(24.dp))
-            }
-        }
+        FormScreenHeader(
+            title = "Add Expense",
+            backgroundColor = accentColor,
+            contentColor = onAccentColor,
+            onNavigateBack = onNavigateBack
+        )
 
         Card(
             modifier = Modifier
@@ -193,6 +170,7 @@ fun AddExpenseScreen(
                 icon = Icons.Outlined.Money,
                 description = amountFormatted ?: "Enter an amount",
                 errorMessage = amountError,
+                accentColor = accentColor,
                 onClick = { showAmountSheet = true }
             )
 
@@ -201,6 +179,7 @@ fun AddExpenseScreen(
                 icon = Icons.Outlined.Category,
                 description = categoryName ?: "Select a category",
                 errorMessage = categoryError,
+                accentColor = accentColor,
                 onClick = { showCategoryPicker = true }
             )
 
@@ -208,6 +187,7 @@ fun AddExpenseScreen(
                 title = "Date",
                 icon = Icons.Outlined.CalendarToday,
                 description = date.format(DateTimeFormatter.ofPattern("dd MMM yyyy")),
+                accentColor = accentColor,
                 onClick = { showDatePicker = true }
             )
 
@@ -215,6 +195,7 @@ fun AddExpenseScreen(
                 title = "Start Time",
                 icon = Icons.Outlined.Schedule,
                 description = startTime?.format(timeFormatter) ?: "Optional",
+                accentColor = accentColor,
                 onClick = { showStartTimePicker = true }
             )
 
@@ -222,6 +203,7 @@ fun AddExpenseScreen(
                 title = "End Time",
                 icon = Icons.Outlined.Schedule,
                 description = endTime?.format(timeFormatter) ?: "Optional",
+                accentColor = accentColor,
                 onClick = { showEndTimePicker = true }
             )
 
@@ -229,6 +211,7 @@ fun AddExpenseScreen(
                 title = "Description",
                 icon = Icons.Outlined.Description,
                 description = description ?: "Optional",
+                accentColor = accentColor,
                 onClick = { showDescriptionSheet = true }
             )
 
@@ -236,6 +219,7 @@ fun AddExpenseScreen(
                 title = "Photo",
                 icon = Icons.Outlined.AddPhotoAlternate,
                 description = if (photoUrl != null) "Photo attached" else "Optional",
+                accentColor = accentColor,
                 onClick = {
                     pickMedia.launch(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -247,6 +231,7 @@ fun AddExpenseScreen(
                 title = "Recurrence",
                 icon = Icons.Outlined.Autorenew,
                 description = recurrenceFormatted,
+                accentColor = accentColor,
                 onClick = { showRecurrencePicker = true }
             )
         }

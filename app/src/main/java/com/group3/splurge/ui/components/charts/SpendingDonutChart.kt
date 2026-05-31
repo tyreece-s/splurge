@@ -14,9 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import com.group3.splurge.ui.components.common.SplurgeSurfaceCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.group3.splurge.data.local.entities.Category
@@ -52,19 +52,15 @@ fun SpendingDonutChart(
     val total = expenses.sumOf { it.value }
 
     if (total == 0.0 || realCategories.isEmpty()) {
-        Card(
-            modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-        ) {
+        SplurgeSurfaceCard(modifier = modifier) {
             Text(
                 text = "No category data to display.",
                 style = AppTypography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .padding(20.dp)
-                    .align(Alignment.CenterHorizontally)
+                    .fillMaxWidth()
+                    .padding(vertical = 24.dp)
             )
         }
         return
@@ -83,14 +79,7 @@ fun SpendingDonutChart(
         )
     }.sortedByDescending { it.amount }
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-
+    SplurgeSurfaceCard(modifier = modifier) {
             Text(
                 text = "Categories",
                 style = AppTypography.titleMedium,
@@ -168,7 +157,6 @@ fun SpendingDonutChart(
                     }
                 }
             }
-        }
     }
 }
 

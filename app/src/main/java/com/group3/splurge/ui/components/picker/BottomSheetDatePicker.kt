@@ -1,9 +1,9 @@
 package com.group3.splurge.ui.components.picker
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,13 +35,17 @@ import java.time.ZoneOffset
 fun BottomSheetDatePicker(
     title: String = "Select Date",
     initialDate: OffsetDateTime = OffsetDateTime.now(),
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     onDismiss: () -> Unit,
     onConfirm: (OffsetDateTime) -> Unit
 ) {
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = initialDate.toInstant().toEpochMilli()
     )
+
+    LaunchedEffect(sheetState) {
+        sheetState.expand()
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -55,12 +60,34 @@ fun BottomSheetDatePicker(
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding()
         ) {
-            Text(
-                text = title,
-                style = AppTypography.titleLarge,
-                modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = title,
+                    style = AppTypography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Button(
+                    onClick = {
+                        val millis = datePickerState.selectedDateMillis
+                        if (millis != null) {
+                            val selectedDate = OffsetDateTime.ofInstant(
+                                Instant.ofEpochMilli(millis),
+                                ZoneOffset.UTC
+                            )
+                            onConfirm(selectedDate)
+                        }
+                    }
+                ) {
+                    Text("Confirm")
+                }
+            }
 
             DatePicker(
                 state = datePickerState,
@@ -80,26 +107,6 @@ fun BottomSheetDatePicker(
                     todayDateBorderColor = MaterialTheme.colorScheme.primary
                 )
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .padding(bottom = 16.dp),
-                onClick = {
-                    val millis = datePickerState.selectedDateMillis
-                    if (millis != null) {
-                        val selectedDate = OffsetDateTime.ofInstant(
-                            Instant.ofEpochMilli(millis),
-                            ZoneOffset.UTC
-                        )
-                        onConfirm(selectedDate)
-                    }
-                }
-            ) {
-                Text("Confirm")
-            }
         }
     }
 }
@@ -118,12 +125,22 @@ fun BottomSheetDatePickerPreview() {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
         ) {
-            Text(
-                text = "Select Date",
-                style = AppTypography.titleLarge,
-                modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Select Date",
+                    style = AppTypography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Button(onClick = {}) {
+                    Text("Confirm")
+                }
+            }
             DatePicker(
                 state = datePickerState,
                 showModeToggle = false,
@@ -137,14 +154,6 @@ fun BottomSheetDatePickerPreview() {
                     todayDateBorderColor = MaterialTheme.colorScheme.primary
                 )
             )
-            Button(
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .padding(bottom = 16.dp),
-                onClick = {}
-            ) {
-                Text("Confirm")
-            }
         }
     }
 }

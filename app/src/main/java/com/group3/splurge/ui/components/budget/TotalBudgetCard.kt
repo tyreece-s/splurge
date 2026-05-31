@@ -1,7 +1,10 @@
 package com.group3.splurge.ui.components.budget
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -10,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import com.group3.splurge.ui.components.common.SplurgeSurfaceCard
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.group3.splurge.ui.theme.AppTypography
@@ -29,13 +33,7 @@ fun TotalBudgetCard(
     val remaining = totalBudget - totalSpent
     val isOver = remaining < 0
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-            .padding(16.dp)
-    ) {
+    SplurgeSurfaceCard(modifier = modifier) {
         Text(
             text = "TOTAL MONTHLY BUDGET",
             style = AppTypography.bodyMedium,
