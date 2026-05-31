@@ -13,7 +13,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.group3.splurge.navigation.NavGraph
 import com.group3.splurge.navigation.Screen
-import com.group3.splurge.ui.components.BottomNavBar
+import com.group3.splurge.ui.components.common.BottomNavBar
 import com.group3.splurge.ui.theme.SplurgeTheme
 import dagger.hilt.android.AndroidEntryPoint
 

@@ -26,10 +26,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.group3.splurge.ui.components.common.LoadingOverlay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -66,219 +68,226 @@ public fun AddCategoryScreen(
     var colorError: String? by remember { mutableStateOf(null) }
     var iconError: String? by remember { mutableStateOf(null) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White) // TODO: Use theme colors
-    ) {
-        Box(
+    val isLoading by viewModel.isLoading.collectAsState()
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)) // TODO: Use theme colors
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    onClick = { onNavigateBack() }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = Color.White // TODO: Use theme colors
-                    )
-                }
-
-                Text(
-                    text = "Add Category",
-                    color = Color.White, // TODO: Use theme colors
-                    style = AppTypography.titleMedium
-                )
-
-                Spacer(modifier = Modifier.size(24.dp))
-            }
-        }
-
-        Card(
-            modifier = Modifier
-                .padding(horizontal = 24.dp)
-                .offset(y = (-60).dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White), // TODO: Use theme colors
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-        ) {
-            FormRow(
-                icon = Icons.Outlined.Sell,
-                title = "Name",
-                description = name ?: "Enter a name",
-                errorMessage = nameError,
-                onClick = { showNameSheet = true }
-            )
-
-            FormRow(
-                icon = Icons.Outlined.Photo,
-                title = "Icon",
-                description = "Select an icon",
-                errorMessage = iconError,
-                onClick = { showIconPicker = true }
-            )
-
-            FormRow(
-                icon = Icons.Outlined.WaterDrop,
-                title = "Color",
-                description = "Pick a color",
-                errorMessage = colorError,
-                onClick = { showColorPicker = true }
-            )
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp)
-                .height(56 .dp),
-            shape = RoundedCornerShape(28.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-            contentPadding = PaddingValues(),
-            onClick = {
-                if (name == null) {
-                    nameError = "Please enter a name"
-                }
-
-                if (icon == null) {
-                    iconError = "Please pick an icon"
-                }
-
-                if (color == null) {
-                    colorError = "Please choose a color"
-                }
-
-                if(
-                    nameError == null &&
-                    iconError == null &&
-                    colorError == null
-                ) {
-                    viewModel.addCategory(
-                        name = name!!,
-                        icon = icon!!,
-                        color = color!!
-                    )
-
-                    onNavigateBack()
-                }
-            }
+                .fillMaxSize()
+                .background(Color.White) // TODO: Use theme colors
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xFFD7C4FF)),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .background(Color(0xFFD7C4FF), shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)) // TODO: Use theme colors
             ) {
-                Text(
-                    text = "Create Category",
-                    color = Color.White,
-                    style = AppTypography.bodyMedium
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 24.dp, start = 16.dp, end = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = { onNavigateBack() }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Close",
+                            tint = Color.White // TODO: Use theme colors
+                        )
+                    }
+
+                    Text(
+                        text = "Add Category",
+                        color = Color.White, // TODO: Use theme colors
+                        style = AppTypography.titleMedium
+                    )
+
+                    Spacer(modifier = Modifier.size(24.dp))
+                }
+            }
+
+            Card(
+                modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .offset(y = (-60).dp),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White), // TODO: Use theme colors
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            ) {
+                FormRow(
+                    icon = Icons.Outlined.Sell,
+                    title = "Name",
+                    description = name ?: "Enter a name",
+                    errorMessage = nameError,
+                    onClick = { showNameSheet = true }
+                )
+
+                FormRow(
+                    icon = Icons.Outlined.Photo,
+                    title = "Icon",
+                    description = "Select an icon",
+                    errorMessage = iconError,
+                    onClick = { showIconPicker = true }
+                )
+
+                FormRow(
+                    icon = Icons.Outlined.WaterDrop,
+                    title = "Color",
+                    description = "Pick a color",
+                    errorMessage = colorError,
+                    onClick = { showColorPicker = true }
                 )
             }
-        }
 
-        val colors = listOf(
-            ColorUiModel("Purple", Color(0xFF9333EA)),
-            ColorUiModel("Blue", Color(0xFF2563EB)),
-            ColorUiModel("Green", Color(0xFF059669)),
-            ColorUiModel("Orange", Color(0xFFEA580C)),
-            ColorUiModel("Yellow", Color(0xFFD97706)),
-            ColorUiModel("Pink", Color(0xFFE11D48)),
-            ColorUiModel("Teal", Color(0xFF0D9488)),
-            ColorUiModel("Indigo", Color(0xFF4F46E5)),
-        )
+            Spacer(modifier = Modifier.weight(1f))
 
-        if (showColorPicker) {
-            BottomSheetPicker(
-                title = "Pick a Color",
-                items = colors,
-                onDismissRequest = {
-                    if (color == null) {
-                        colorError = "Please choose a color"
-                    }
-
-                    showColorPicker = false
-                },
-                itemContent = { item ->
-                    PickerItem(
-                        label = item.label,
-                        color = item.color,
-                        onClick = {
-                            color = colorToHex(item.color)
-                            colorError = null
-                            showColorPicker = false
-                        }
-                    )
-                }
-            )
-        }
-
-        val icons = listOf(
-            IconUiModel("GROCERIES", "Groceries", Icons.Outlined.ShoppingCart),
-            IconUiModel("HOUSING", "Housing", Icons.Outlined.Home),
-            IconUiModel("TRANSPORT", "Transport", Icons.Outlined.DirectionsCar),
-            IconUiModel("DINING", "Dining", Icons.Outlined.Restaurant),
-            IconUiModel("ENTERTAINMENT", "Entertainment", Icons.Outlined.ConfirmationNumber),
-            IconUiModel("HEALTH", "Health", Icons.Outlined.MedicalServices),
-            IconUiModel("UTILITIES", "Utilities", Icons.Outlined.Lightbulb),
-            IconUiModel("SAVINGS", "Savings", Icons.Outlined.Savings)
-        )
-
-        if (showIconPicker) {
-            BottomSheetPicker(
-                title = "Select an Icon",
-                items = icons,
-                onDismissRequest = {
-                    if (icon == null) {
-                        iconError = "Please pick an icon"
-                    }
-
-                    showIconPicker = false
-                },
-                itemContent = { item ->
-                    PickerItem(
-                        label = item.label,
-                        icon = item.icon,
-                        hasBg = false,
-                        onClick = {
-                            icon = item.id
-                            iconError = null
-                            showIconPicker = false
-                        }
-                    )
-                }
-            )
-        }
-
-        if (showNameSheet) {
-            BottomSheetField(
-                name = "Category Name",
-                title = "Enter a Name",
-                onDismiss = {
+            Button(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp)
+                    .height(56 .dp),
+                shape = RoundedCornerShape(28.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                contentPadding = PaddingValues(),
+                onClick = {
                     if (name == null) {
                         nameError = "Please enter a name"
                     }
 
-                    showNameSheet = false
-                },
-                onConfirm = {
-                    name = it
-                    nameError = null
-                    showNameSheet = false
-                },
+                    if (icon == null) {
+                        iconError = "Please pick an icon"
+                    }
+
+                    if (color == null) {
+                        colorError = "Please choose a color"
+                    }
+
+                    if(
+                        nameError == null &&
+                        iconError == null &&
+                        colorError == null
+                    ) {
+                        viewModel.addCategory(
+                            name = name!!,
+                            icon = icon!!,
+                            color = color!!,
+                            onComplete = { onNavigateBack() }
+                        )
+                    }
+                }
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xFFD7C4FF)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Create Category",
+                        color = Color.White,
+                        style = AppTypography.bodyMedium
+                    )
+                }
+            }
+
+            val colors = listOf(
+                ColorUiModel("Purple", Color(0xFF9333EA)),
+                ColorUiModel("Blue", Color(0xFF2563EB)),
+                ColorUiModel("Green", Color(0xFF059669)),
+                ColorUiModel("Orange", Color(0xFFEA580C)),
+                ColorUiModel("Yellow", Color(0xFFD97706)),
+                ColorUiModel("Pink", Color(0xFFE11D48)),
+                ColorUiModel("Teal", Color(0xFF0D9488)),
+                ColorUiModel("Indigo", Color(0xFF4F46E5)),
             )
+
+            if (showColorPicker) {
+                BottomSheetPicker(
+                    title = "Pick a Color",
+                    items = colors,
+                    onDismissRequest = {
+                        if (color == null) {
+                            colorError = "Please choose a color"
+                        }
+
+                        showColorPicker = false
+                    },
+                    itemContent = { item ->
+                        PickerItem(
+                            label = item.label,
+                            color = item.color,
+                            onClick = {
+                                color = colorToHex(item.color)
+                                colorError = null
+                                showColorPicker = false
+                            }
+                        )
+                    }
+                )
+            }
+
+            val icons = listOf(
+                IconUiModel("GROCERIES", "Groceries", Icons.Outlined.ShoppingCart),
+                IconUiModel("HOUSING", "Housing", Icons.Outlined.Home),
+                IconUiModel("TRANSPORT", "Transport", Icons.Outlined.DirectionsCar),
+                IconUiModel("DINING", "Dining", Icons.Outlined.Restaurant),
+                IconUiModel("ENTERTAINMENT", "Entertainment", Icons.Outlined.ConfirmationNumber),
+                IconUiModel("HEALTH", "Health", Icons.Outlined.MedicalServices),
+                IconUiModel("UTILITIES", "Utilities", Icons.Outlined.Lightbulb),
+                IconUiModel("SAVINGS", "Savings", Icons.Outlined.Savings)
+            )
+
+            if (showIconPicker) {
+                BottomSheetPicker(
+                    title = "Select an Icon",
+                    items = icons,
+                    onDismissRequest = {
+                        if (icon == null) {
+                            iconError = "Please pick an icon"
+                        }
+
+                        showIconPicker = false
+                    },
+                    itemContent = { item ->
+                        PickerItem(
+                            label = item.label,
+                            icon = item.icon,
+                            hasBg = false,
+                            onClick = {
+                                icon = item.id
+                                iconError = null
+                                showIconPicker = false
+                            }
+                        )
+                    }
+                )
+            }
+
+            if (showNameSheet) {
+                BottomSheetField(
+                    name = "Category Name",
+                    title = "Enter a Name",
+                    onDismiss = {
+                        if (name == null) {
+                            nameError = "Please enter a name"
+                        }
+
+                        showNameSheet = false
+                    },
+                    onConfirm = {
+                        name = it
+                        nameError = null
+                        showNameSheet = false
+                    },
+                )
+            }
+        }
+
+        if (isLoading) {
+            LoadingOverlay()
         }
     }
 }

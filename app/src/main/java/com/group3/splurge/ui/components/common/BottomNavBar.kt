@@ -1,4 +1,4 @@
-package com.group3.splurge.ui.components
+package com.group3.splurge.ui.components.common
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong

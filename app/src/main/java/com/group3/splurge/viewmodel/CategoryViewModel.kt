@@ -6,6 +6,10 @@ import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.repository.AuthRepository
 import com.group3.splurge.data.repository.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -14,14 +18,19 @@ class CategoryViewModel @Inject constructor(
     private val categoryRepo: CategoryRepository,
     private val authRepo: AuthRepository
 ) : ViewModel() {
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
     fun addCategory(
         name: String,
         icon: String,
-        color: String
+        color: String,
+        onComplete: () -> Unit = {}
     ) {
         // TODO: There should be some error handling here
         val userId = authRepo.getCurrentUser()?.uid
 
+        _isLoading.value = true
         viewModelScope.launch {
             val category = Category(
                 categoryId = 0,
@@ -32,6 +41,12 @@ class CategoryViewModel @Inject constructor(
             )
 
             categoryRepo.insertCategory(category)
+
+            // Add a small delay for visual feedback (work illusion)
+            delay(800)
+
+            _isLoading.value = false
+            onComplete()
         }
     }
 }
