@@ -43,6 +43,7 @@ import com.group3.splurge.ui.components.auth.AuthPasswordField
 import com.group3.splurge.ui.components.auth.AuthTextField
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.AuthViewModel
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.HorizontalDivider
 import com.group3.splurge.ui.components.auth.GoogleSignInButton
 
@@ -168,6 +169,29 @@ fun SignupScreenContent(
             onClick = onRegisterClick,
             isLoading = isLoading
         )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HorizontalDivider(
+                modifier = Modifier.weight(1f),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            Text(
+                text = "OR CONTINUE WITH",
+                fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp),
+                letterSpacing = 0.5.sp
+            )
+            HorizontalDivider(
+                modifier = Modifier.weight(1f),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
