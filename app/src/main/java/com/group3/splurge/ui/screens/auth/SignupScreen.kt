@@ -43,6 +43,8 @@ import com.group3.splurge.ui.components.auth.AuthPasswordField
 import com.group3.splurge.ui.components.auth.AuthTextField
 import com.group3.splurge.ui.theme.SplurgeTheme
 import com.group3.splurge.viewmodel.AuthViewModel
+import androidx.compose.material3.HorizontalDivider
+import com.group3.splurge.ui.components.auth.GoogleSignInButton
 
 @Composable
 fun SignupScreen(
