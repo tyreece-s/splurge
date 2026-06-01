@@ -43,7 +43,7 @@ class ExpenseViewModel @Inject constructor(
             list + Category(
                 categoryId = -1,
                 userId = "",
-                name = "Add Category",
+                name = "Add",
                 icon = "",
                 color = ""
             )
