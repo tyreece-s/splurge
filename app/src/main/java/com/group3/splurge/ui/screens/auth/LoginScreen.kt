@@ -188,6 +188,10 @@ fun LoginScreenContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        GoogleSignInButton(onClick = {})
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         TextButton(onClick = onSignupClick) {
             Text(
                 buildAnnotatedString {
