@@ -24,6 +24,12 @@ class AuthViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
+    init {
+        viewModelScope.launch {
+            authRepository.syncLocalUserIfLoggedIn()
+        }
+    }
+
     fun isUserLoggedIn(): Boolean {
         return authRepository.getCurrentUser() != null
     }
@@ -78,6 +84,26 @@ class AuthViewModel @Inject constructor(
             authRepository.logout()
             _uiState.value = AuthUiState()
         }
+    }
+
+    fun signInWithGoogle(idToken: String) {
+        viewModelScope.launch {
+            _uiState.value = AuthUiState(isLoading = true)
+            authRepository.signInWithGoogle(idToken).fold(
+                onSuccess = {
+                    _uiState.value = AuthUiState(isSuccess = true)
+                },
+                onFailure = { e ->
+                    _uiState.value = AuthUiState(
+                        errorMessage = e.message ?: "Google sign-in failed"
+                    )
+                }
+            )
+        }
+    }
+
+    fun reportError(message: String) {
+        _uiState.value = AuthUiState(errorMessage = message)
     }
 
     fun clearError() {

@@ -31,8 +31,10 @@ suspend fun withSaveLoadingFeedback(
             setLoading(true)
         }
 
+        var succeeded = false
         try {
             block()
+            succeeded = true
         } finally {
             showJob.cancel()
             if (overlayShownAt == null) {
@@ -45,7 +47,9 @@ suspend fun withSaveLoadingFeedback(
                 delay(remaining)
             }
             setLoading(false)
-            onComplete()
+            if (succeeded) {
+                onComplete()
+            }
         }
     }
 }

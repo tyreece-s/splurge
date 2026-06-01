@@ -24,7 +24,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
+import com.group3.splurge.R
+import com.group3.splurge.ui.components.auth.rememberGoogleSignInLauncher
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -65,6 +68,13 @@ fun SignupScreen(
         }
     }
 
+    val webClientId = stringResource(R.string.default_web_client_id)
+    val startGoogleSignIn = rememberGoogleSignInLauncher(
+        webClientId = webClientId,
+        onIdToken = { viewModel.signInWithGoogle(it) },
+        onError = { viewModel.reportError(it) }
+    )
+
     SignupScreenContent(
         displayName = displayName,
         email = email,
@@ -75,6 +85,7 @@ fun SignupScreen(
         onEmailChange = { email = it; viewModel.clearError() },
         onPasswordChange = { password = it; viewModel.clearError() },
         onRegisterClick = { viewModel.register(email, password, displayName) },
+        onGoogleSignInClick = startGoogleSignIn,
         onLoginClick = { navController.popBackStack() }
     )
 }
@@ -90,6 +101,7 @@ fun SignupScreenContent(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onRegisterClick: () -> Unit,
+    onGoogleSignInClick: () -> Unit = {},
     onLoginClick: () -> Unit
 ) {
     Column(
@@ -195,7 +207,11 @@ fun SignupScreenContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        GoogleSignInButton(onClick = {})
+        GoogleSignInButton(
+            onClick = onGoogleSignInClick,
+            text = "Sign up with Google",
+            enabled = !isLoading
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -242,6 +258,7 @@ fun SignupScreenPreview() {
             onEmailChange = {},
             onPasswordChange = {},
             onRegisterClick = {},
+            onGoogleSignInClick = {},
             onLoginClick = {}
         )
     }

@@ -287,10 +287,10 @@ fun BudgetCreateContent(
             initialValue = budgetMinValue,
             onDismiss = onDismissBudgetMinValuePicker,
             onConfirm = { value ->
-                val cleanValue = value.toDoubleOrNull()
-
-                if (cleanValue != null) {
+                if (value.toDoubleOrNull() != null) {
                     onBudgetMinValueConfirmed(value)
+                } else {
+                    onDismissBudgetMinValuePicker()
                 }
             }
         )
@@ -303,10 +303,10 @@ fun BudgetCreateContent(
             initialValue = budgetMaxValue,
             onDismiss = onDismissBudgetMaxValuePicker,
             onConfirm = { value ->
-                val cleanValue = value.toDoubleOrNull()
-
-                if (cleanValue != null) {
+                if (value.toDoubleOrNull() != null) {
                     onBudgetMaxValueConfirmed(value)
+                } else {
+                    onDismissBudgetMaxValuePicker()
                 }
             }
         )

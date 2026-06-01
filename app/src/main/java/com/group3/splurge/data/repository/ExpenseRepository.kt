@@ -10,9 +10,15 @@ import javax.inject.Singleton
 class ExpenseRepository @Inject constructor(
     private val expenseDao: ExpenseDao
 ) {
-    fun getAllExpenses(): Flow<List<Expense>> = expenseDao.getAllExpenses()
+    fun getExpensesForUser(userId: String): Flow<List<Expense>> =
+        expenseDao.getExpensesForUser(userId)
+
+    suspend fun getExpenseForUser(expenseId: Int, userId: String): Expense? =
+        expenseDao.getExpenseForUser(expenseId, userId)
+
     suspend fun insertExpense(expense: Expense) = expenseDao.insertExpense(expense)
+
     suspend fun deleteExpense(expense: Expense) = expenseDao.deleteExpense(expense)
+
     suspend fun updateExpense(expense: Expense) = expenseDao.updateExpense(expense)
-    suspend fun getExpense(id: Int): Expense? = expenseDao.getExpense(id)
 }

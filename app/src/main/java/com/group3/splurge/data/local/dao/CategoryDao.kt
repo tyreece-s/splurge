@@ -13,11 +13,17 @@ interface CategoryDao {
     @Query("SELECT * FROM categories")
     fun getAllCategories(): Flow<List<Category>>
 
-    @Query("SELECT * FROM CATEGORIES where user_id = :userId")
+    @Query("SELECT * FROM categories WHERE user_id = :userId")
     fun getUserCategories(userId: String): Flow<List<Category>>
 
-    @Query("SELECT * FROM categories WHERE category_id = :categoryId")
-    fun getCategory(categoryId: String): Category
+    @Query(
+        """
+        SELECT * FROM categories
+        WHERE category_id = :categoryId AND user_id = :userId
+        LIMIT 1
+        """
+    )
+    suspend fun getCategoryForUser(categoryId: Int, userId: String): Category?
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertCategory(category: Category)

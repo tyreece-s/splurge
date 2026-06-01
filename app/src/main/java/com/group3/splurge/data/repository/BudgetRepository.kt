@@ -3,13 +3,17 @@ package com.group3.splurge.data.repository
 import com.group3.splurge.data.local.dao.BudgetDao
 import com.group3.splurge.data.local.entities.Budget
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class BudgetRepository @Inject constructor(
     private val budgetDao: BudgetDao
-){
-    fun getAllBudgets() = budgetDao.getAllBudgets()
+) {
+    fun getBudgetsForUser(userId: String) = budgetDao.getBudgetsForUser(userId)
 
-    fun getBudget(budgetId: Int) = budgetDao.getBudget(budgetId)
+    suspend fun getBudgetForUser(budgetId: Int, userId: String): Budget? =
+        budgetDao.getBudgetForUser(budgetId, userId)
+
     suspend fun insertBudget(budget: Budget) {
         budgetDao.insertBudget(budget)
     }

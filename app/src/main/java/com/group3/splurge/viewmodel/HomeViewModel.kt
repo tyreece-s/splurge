@@ -1,8 +1,9 @@
+@file:OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+
 package com.group3.splurge.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.group3.splurge.data.local.dao.CategoryDao
 import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.repository.AuthRepository
 import com.group3.splurge.data.repository.BudgetRepository
@@ -16,6 +17,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -27,12 +30,15 @@ class HomeViewModel @Inject constructor(
     private val authRepo: AuthRepository,
     private val categoryRepo: CategoryRepository,
     private val budgetRepo: BudgetRepository
-    ) : ViewModel() {
+) : ViewModel() {
     private val _displayName = MutableStateFlow("")
     val displayName: StateFlow<String> = _displayName.asStateFlow()
 
-    val expenses = expenseRepository
-        .getAllExpenses()
+    val expenses = authRepo.currentUserIdFlow()
+        .flatMapLatest { userId ->
+            if (userId.isEmpty()) flowOf(emptyList())
+            else expenseRepository.getExpensesForUser(userId)
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -40,19 +46,21 @@ class HomeViewModel @Inject constructor(
         )
 
     init {
-        loadDisplayName()
-    }
-
-    fun getAllCategories(): Flow<List<Category>> {
-        val userId = authRepo.getCurrentUser()?.uid ?: ""
-        return categoryRepo.getAllCategories(userId)
-    }
-
-    fun loadDisplayName() {
         viewModelScope.launch {
-            _displayName.value = authRepo.getCurrentUser()?.displayName ?: "there"
+            authRepo.syncLocalUserIfLoggedIn()
+        }
+        viewModelScope.launch {
+            authRepo.currentUserIdFlow().collect {
+                _displayName.value = authRepo.getCurrentUser()?.displayName ?: "there"
+            }
         }
     }
+
+    fun getAllCategories(): Flow<List<Category>> =
+        authRepo.currentUserIdFlow().flatMapLatest { userId ->
+            if (userId.isEmpty()) flowOf(emptyList())
+            else categoryRepo.getAllCategories(userId)
+        }
 
     fun logout() {
         viewModelScope.launch {
@@ -60,44 +68,51 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    val budgetUiModels = combine(
-        budgetRepo.getAllBudgets(),
-        getAllCategories(),
-        expenseRepository.getAllExpenses()
-    ) { budgets, categories, expenses ->
+    val budgetUiModels = authRepo.currentUserIdFlow()
+        .flatMapLatest { userId ->
+            if (userId.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                combine(
+                    budgetRepo.getBudgetsForUser(userId),
+                    categoryRepo.getAllCategories(userId),
+                    expenseRepository.getExpensesForUser(userId)
+                ) { budgets, categories, expenses ->
+                    val currentDate = LocalDate.now()
 
-        val currentDate = LocalDate.now()
+                    budgets.mapNotNull { budget ->
+                        val category = categories.find { it.categoryId == budget.categoryId }
+                            ?: return@mapNotNull null
 
-        budgets.mapNotNull { budget ->
-            val category = categories.find { it.categoryId == budget.categoryId }
-                ?: return@mapNotNull null
+                        val spentAmount = expenses
+                            .filter {
+                                it.categoryId == budget.categoryId &&
+                                    it.date.year == budget.year &&
+                                    it.date.monthValue == budget.month
+                            }
+                            .sumOf { it.value }
 
-            val spentAmount = expenses
-                .filter {
-                    it.categoryId == budget.categoryId &&
-                            it.date.year == budget.year &&
-                            it.date.monthValue == budget.month
+                        BudgetUiModel(
+                            budgetId = budget.budgetId,
+                            categoryId = budget.categoryId,
+                            categoryName = category.name,
+                            month = budget.month,
+                            year = budget.year,
+                            isActive = budget.year == currentDate.year &&
+                                budget.month == currentDate.monthValue,
+                            spentAmount = spentAmount,
+                            budgetMaxAmount = budget.maxValue,
+                            budgetMinAmount = budget.minValue,
+                            iconName = category.icon,
+                            iconColorHex = category.color
+                        )
+                    }
                 }
-                .sumOf { it.value }
-
-            BudgetUiModel(
-                budgetId = budget.budgetId,
-                categoryId = budget.categoryId,
-                categoryName = category.name,
-                month = budget.month,
-                year = budget.year,
-                isActive = budget.year == currentDate.year &&
-                        budget.month == currentDate.monthValue,
-                spentAmount = spentAmount,
-                budgetMaxAmount = budget.maxValue,
-                budgetMinAmount = budget.minValue,
-                iconName = category.icon,
-                iconColorHex = category.color
-            )
+            }
         }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList()
-    )
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 }

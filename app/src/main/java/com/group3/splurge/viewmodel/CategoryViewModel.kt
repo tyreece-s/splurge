@@ -27,21 +27,21 @@ class CategoryViewModel @Inject constructor(
         color: String,
         onComplete: () -> Unit = {}
     ) {
-        // TODO: There should be some error handling here
-        val userId = authRepo.getCurrentUser()?.uid
+        val userId = authRepo.currentUserIdOrNull() ?: return
 
         viewModelScope.launch {
             withSaveLoadingFeedback(
                 setLoading = { _isLoading.value = it },
                 block = {
-                    val category = Category(
-                        categoryId = 0,
-                        userId = userId!!,
-                        name = name,
-                        icon = icon,
-                        color = color
+                    categoryRepo.insertCategory(
+                        Category(
+                            categoryId = 0,
+                            userId = userId,
+                            name = name,
+                            icon = icon,
+                            color = color
+                        )
                     )
-                    categoryRepo.insertCategory(category)
                 },
                 onComplete = onComplete
             )

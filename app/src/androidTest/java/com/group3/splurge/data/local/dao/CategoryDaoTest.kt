@@ -125,10 +125,10 @@ class CategoryDaoTest {
         val targetCategory = Category(999, "user_C", "Target Category", "TARGET", "#123")
         categoryDao.insertCategory(targetCategory)
 
-        val fetchedCategory = categoryDao.getCategory("999")
-        
-        assertEquals(targetCategory.name, fetchedCategory.name)
-        assertEquals(targetCategory.icon, fetchedCategory.icon)
+        val fetchedCategory = categoryDao.getCategoryForUser(999, "user_C")
+
+        assertEquals(targetCategory.name, fetchedCategory?.name)
+        assertEquals(targetCategory.icon, fetchedCategory?.icon)
     }
 
     // Test 5 --> Check User Isolation (User A shouldn't see User B's categories)
