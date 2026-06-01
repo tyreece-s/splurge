@@ -319,6 +319,7 @@ fun BudgetCreateContent(
             onDismissRequest = onDismissCategoryPicker
         ) { category ->
             if (category.categoryId == -1) {
+
                 PickerItem(
                     label = category.name,
                     icon = Icons.Outlined.AddBox,

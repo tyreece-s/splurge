@@ -102,10 +102,9 @@ fun BudgetIndexContent(
     val totalBudget = activeBudgets.sumOf { it.budgetMaxAmount }
     val totalSpent = activeBudgets.sumOf { it.spentAmount }
 
-    val totalDateRange = formatBudgetMonth(
-        month = LocalDate.now().monthValue,
-        year = LocalDate.now().year
-    )
+    val totalDateRange = activeBudgets.firstOrNull()
+        ?.let { formatBudgetMonth(it.month, it.year) }
+        ?: formatBudgetMonth(LocalDate.now().monthValue, LocalDate.now().year)
 
     Scaffold(
         topBar = {
