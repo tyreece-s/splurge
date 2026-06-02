@@ -26,9 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
-import com.group3.splurge.R
+import com.group3.splurge.BuildConfig
 import com.group3.splurge.ui.components.auth.rememberGoogleSignInLauncher
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -68,7 +67,7 @@ fun LoginScreen(
         }
     }
 
-    val webClientId = stringResource(R.string.default_web_client_id)
+    val webClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID
     val startGoogleSignIn = rememberGoogleSignInLauncher(
         webClientId = webClientId,
         onIdToken = { viewModel.signInWithGoogle(it) },

@@ -44,7 +44,7 @@ This class ties the entire database together.
         Expense::class,
         Budget::class
     ],
-    version = 6,
+    version = 8,
     exportSchema = false
 )
 @TypeConverters(DateConverters::class)

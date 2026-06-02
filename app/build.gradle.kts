@@ -1,10 +1,37 @@
+import java.util.Properties
+
 plugins {
-    alias(libs.plugins.google.services)
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.androidx.room)
     alias(libs.plugins.google.devtools.ksp)
     alias(libs.plugins.hilt)
+}
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
+
+fun localProp(key: String): String =
+    localProperties.getProperty(key)?.trim()?.replace("\"", "\\\"") ?: ""
+
+val supabaseUrl = localProp("SUPABASE_URL")
+val supabaseAnonKey = localProp("SUPABASE_ANON_KEY")
+val googleWebClientId = localProp("GOOGLE_WEB_CLIENT_ID")
+
+if (supabaseUrl.isBlank() || supabaseAnonKey.isBlank()) {
+    logger.error(
+        """
+        |
+        |  Splurge: SUPABASE_URL and SUPABASE_ANON_KEY must be set in local.properties
+        |  (copy from local.properties.example). Then Build → Rebuild Project before Run.
+        |
+        """.trimMargin()
+    )
 }
 
 android {
@@ -23,6 +50,10 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 
     buildTypes {
@@ -40,6 +71,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -81,9 +113,13 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
-    // Firebase
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth)
+    // Supabase Auth
+    implementation(platform(libs.supabase.bom))
+    implementation(libs.supabase.auth.kt)
+    implementation(libs.ktor.client.android)
+    implementation(libs.kotlinx.serialization.json)
+
+    // Google Sign-In (ID token for Supabase)
     implementation(libs.play.services.auth)
 
     // Charts

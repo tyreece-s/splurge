@@ -11,10 +11,11 @@ import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 
 /**
- * Returns a lambda that launches the Google account picker and delivers an ID token
- * for Firebase [com.google.firebase.auth.GoogleAuthProvider] sign-in.
+ * Launches the Google account picker and delivers an ID token for Supabase Auth
+ * ([io.github.jan.supabase.auth.providers.builtin.IDToken] with [io.github.jan.supabase.auth.providers.Google]).
  *
- * Requires [R.string.default_web_client_id] from `google-services.json` (Web client / type 3).
+ * [webClientId] must be the **Web client** OAuth id from Google Cloud (same id configured in Supabase Google provider).
+ * Set `GOOGLE_WEB_CLIENT_ID` in `local.properties` — see `local.properties.example`.
  */
 @Composable
 fun rememberGoogleSignInLauncher(
@@ -48,11 +49,11 @@ fun rememberGoogleSignInLauncher(
             if (idToken != null) {
                 onIdToken(idToken)
             } else {
-                onError("Could not get Google sign-in token. Check Firebase Google setup.")
+                onError("Could not get Google sign-in token. Check GOOGLE_WEB_CLIENT_ID and Supabase Google provider.")
             }
         } catch (e: ApiException) {
             val message = when (e.statusCode) {
-                10 -> "Google sign-in is not configured (check SHA-1 and google-services.json)."
+                10 -> "Google sign-in is not configured (check Web client id and Android SHA-1 in Google Cloud)."
                 12501 -> "Google sign-in was cancelled."
                 else -> e.message ?: "Google sign-in failed."
             }

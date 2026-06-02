@@ -49,17 +49,18 @@ com.group3.splurge/
 │   │   └── database/              — The database class that registers all entities and DAOs.
 │   │       └── SplurgeDatabase.kt — One file. Lists all entities, exposes all DAOs. Add new ones here when created.
 │   │
-│   ├── remote/                    — Cloud data sources. EMPTY until Part 3 (Firebase).
-│   │   ├── firebase/              — Firebase Auth and Firestore service wrappers (Part 3)
-│   │   └── model/                 — Remote data shapes if they differ from local entities (Part 3)
+│   ├── remote/                    — Cloud data (Supabase Postgres / PostgREST when synced).
+│   │   ├── supabase/              — Remote API wrappers (future sync layer)
+│   │   └── model/                 — Remote DTOs if they differ from Room entities
 │   │
 │   └── repository/                — Single source of truth per data type. ViewModels only talk to these.
-│       ├── UserRepository.kt      — Auth logic. Room only for Part 2, Room + Firebase for Part 3.
+│       ├── AuthRepository.kt      — Supabase Auth (email, Google ID token) + local User row in Room.
 │       ├── ExpenseRepository.kt   — Expense CRUD, date filtering, category totals.
 │       └── ...                    — One per data domain, same pattern
 │
 ├── di/                            — Hilt dependency injection recipes.
-│   └── DatabaseModule.kt          — Tells Hilt how to build the Room database and provide each DAO.
+│   ├── DatabaseModule.kt          — Room database and DAO providers.
+│   └── SupabaseModule.kt          — Supabase client (URL + anon key from local.properties).
 │
 ├── ui/                            — Everything the user sees. No data access here.
 │   │

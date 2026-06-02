@@ -217,49 +217,49 @@ fun HomeScreenPreview() {
         val categories = listOf(
             Category(
                 categoryId = 2,
-                userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+                userId = "843df96c-aaff-4eec-b77f-92c6e354444b",
                 name = "Transport",
                 icon = "TRANSPORT",
                 color = "#FF2563EB"
             ),
             Category(
                 categoryId = 3,
-                userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+                userId = "843df96c-aaff-4eec-b77f-92c6e354444b",
                 name = "Dining",
                 icon = "DINING",
                 color = "#FFDB2777"
             ),
             Category(
                 categoryId = 4,
-                userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+                userId = "843df96c-aaff-4eec-b77f-92c6e354444b",
                 name = "Health",
                 icon = "HEALTH",
                 color = "#FF16A34A"
             ),
             Category(
                 categoryId = 5,
-                userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+                userId = "d3cc2e04-37f9-4f3a-a336-d694d6db1ad8",
                 name = "Housing",
                 icon = "HOUSING",
                 color = "#FF4F46E5"
             ),
             Category(
                 categoryId = 6,
-                userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+                userId = "d3cc2e04-37f9-4f3a-a336-d694d6db1ad8",
                 name = "Groceries",
                 icon = "GROCERIES",
                 color = "#FFEA580C"
             ),
             Category(
                 categoryId = 7,
-                userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+                userId = "d3cc2e04-37f9-4f3a-a336-d694d6db1ad8",
                 name = "Entertainment",
                 icon = "ENTERTAINMENT",
                 color = "#FF9333EA"
             ),
             Category(
                 categoryId = 8,
-                userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+                userId = "d3cc2e04-37f9-4f3a-a336-d694d6db1ad8",
                 name = "Savings",
                 icon = "SAVINGS",
                 color = "#FF059669"
@@ -292,49 +292,49 @@ fun HomeScreenPreview() {
         val categories = listOf(
             Category(
                 categoryId = 2,
-                userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+                userId = "843df96c-aaff-4eec-b77f-92c6e354444b",
                 name = "Transport",
                 icon = "TRANSPORT",
                 color = "#FF2563EB"
             ),
             Category(
                 categoryId = 3,
-                userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+                userId = "843df96c-aaff-4eec-b77f-92c6e354444b",
                 name = "Dining",
                 icon = "DINING",
                 color = "#FFDB2777"
             ),
             Category(
                 categoryId = 4,
-                userId = "7fp8BT7hQRcsWZntyJxZZfmgX0g1",
+                userId = "843df96c-aaff-4eec-b77f-92c6e354444b",
                 name = "Health",
                 icon = "HEALTH",
                 color = "#FF16A34A"
             ),
             Category(
                 categoryId = 5,
-                userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+                userId = "d3cc2e04-37f9-4f3a-a336-d694d6db1ad8",
                 name = "Housing",
                 icon = "HOUSING",
                 color = "#FF4F46E5"
             ),
             Category(
                 categoryId = 6,
-                userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+                userId = "d3cc2e04-37f9-4f3a-a336-d694d6db1ad8",
                 name = "Groceries",
                 icon = "GROCERIES",
                 color = "#FFEA580C"
             ),
             Category(
                 categoryId = 7,
-                userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+                userId = "d3cc2e04-37f9-4f3a-a336-d694d6db1ad8",
                 name = "Entertainment",
                 icon = "ENTERTAINMENT",
                 color = "#FF9333EA"
             ),
             Category(
                 categoryId = 8,
-                userId = "C2oL7JvQleVNL0vE2N0HHGDanEi1",
+                userId = "d3cc2e04-37f9-4f3a-a336-d694d6db1ad8",
                 name = "Savings",
                 icon = "SAVINGS",
                 color = "#FF059669"
