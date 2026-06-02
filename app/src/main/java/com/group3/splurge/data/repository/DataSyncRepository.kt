@@ -44,7 +44,8 @@ class DataSyncRepository @Inject constructor(
     private val budgetDao: BudgetDao,
     private val userAchievementDao: UserAchievementDao,
     private val userActivityDao: UserActivityDao,
-    private val syncPreferences: SyncPreferences
+    private val syncPreferences: SyncPreferences,
+    private val achievementService: AchievementService,
 ) {
     @Volatile
     private var syncedUserId: String? = null
@@ -86,6 +87,7 @@ class DataSyncRepository @Inject constructor(
                 mergeRemoteToLocal(remote)
             }
 
+            achievementService.checkBudgetStreakAchievements(userId)
             syncedUserId = userId
         } catch (e: Exception) {
             if (isNetworkRelated(e)) {
