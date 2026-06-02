@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.Recurrence
+import com.group3.splurge.ui.helpers.sortedForDisplay
 import com.group3.splurge.ui.converters.hexToColor
 import com.group3.splurge.ui.converters.textToIcon
 import com.group3.splurge.ui.theme.AppTypography
@@ -44,9 +45,9 @@ fun DateGroupedExpenseList(
     val today = LocalDate.now()
     val yesterday = today.minusDays(1)
 
-    // Group expenses by date, sorted most recent first
+    // Newest first: expense date, then when it was added, then id.
     val grouped = expenses
-        .sortedByDescending { it.date }
+        .sortedForDisplay()
         .groupBy { it.date.toLocalDate() }
         .entries
         .sortedByDescending { it.key }

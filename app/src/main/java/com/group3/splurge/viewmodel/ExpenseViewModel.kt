@@ -100,16 +100,18 @@ class ExpenseViewModel @Inject constructor(
                 block = {
                     val ownedCategory = categoryRepo.getCategoryForUser(categoryId, userId)
                         ?: return@withSaveLoadingFeedback
+                    val now = OffsetDateTime.now()
+                    val expenseDate = if (date.toLocalDate() == now.toLocalDate()) now else date
                     expenseRepository.insertExpense(
                         Expense(
                             expenseId = 0,
                             categoryId = ownedCategory.categoryId,
                             value = amount,
-                            createdAt = OffsetDateTime.now(),
+                            createdAt = now,
                             description = description,
                             photoUrl = photoUrl,
                             recurrence = recurrence,
-                            date = date,
+                            date = expenseDate,
                             startTime = startTime,
                             endTime = endTime
                         )

@@ -4,12 +4,18 @@ import android.util.Log
 import com.group3.splurge.data.local.dao.BudgetDao
 import com.group3.splurge.data.local.dao.CategoryDao
 import com.group3.splurge.data.local.dao.ExpenseDao
+import com.group3.splurge.data.local.dao.UserAchievementDao
+import com.group3.splurge.data.local.dao.UserActivityDao
 import com.group3.splurge.data.local.entities.Budget
 import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.local.entities.Expense
+import com.group3.splurge.data.local.entities.UserAchievement
+import com.group3.splurge.data.local.entities.UserActivity
 import com.group3.splurge.data.remote.model.RemoteBudget
 import com.group3.splurge.data.remote.model.RemoteCategory
 import com.group3.splurge.data.remote.model.RemoteExpense
+import com.group3.splurge.data.remote.model.RemoteUserAchievement
+import com.group3.splurge.data.remote.model.RemoteUserActivity
 import com.group3.splurge.data.remote.model.toLocal
 import com.group3.splurge.data.remote.model.toRemote
 import com.group3.splurge.data.sync.SyncPreferences
@@ -36,6 +42,8 @@ class DataSyncRepository @Inject constructor(
     private val categoryDao: CategoryDao,
     private val expenseDao: ExpenseDao,
     private val budgetDao: BudgetDao,
+    private val userAchievementDao: UserAchievementDao,
+    private val userActivityDao: UserActivityDao,
     private val syncPreferences: SyncPreferences
 ) {
     @Volatile
@@ -44,18 +52,13 @@ class DataSyncRepository @Inject constructor(
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
 
-    /**
-     * Once per app session: pull remote into Room; upload pending or seed when remote is empty.
-     */
     suspend fun syncOnLogin(userId: String) {
         if (userId.isBlank()) return
         if (syncedUserId == userId && !syncPreferences.hasPendingUpload(userId)) return
 
         _isSyncing.value = true
         try {
-            var remoteCategories = pullCategories(userId)
-            var remoteExpenses = pullExpenses(userId)
-            var remoteBudgets = pullBudgets(userId)
+            var remote = pullAllRemote(userId)
             val localHasData = categoryDao.getCategoriesForUserOnce(userId).isNotEmpty()
             val hasPending = syncPreferences.hasPendingUpload(userId)
             var didUpload = false
@@ -63,27 +66,24 @@ class DataSyncRepository @Inject constructor(
             when {
                 hasPending -> {
                     Log.d(TAG, "Uploading pending local changes for $userId")
-                    pushUnsyncedLocal(userId, remoteCategories, remoteExpenses, remoteBudgets)
+                    pushUnsyncedLocal(userId, remote)
                     syncPreferences.clearPendingUpload(userId)
                     didUpload = true
                 }
-                !remoteHasData(remoteCategories, remoteExpenses, remoteBudgets) && localHasData -> {
+                !remoteHasData(remote) && localHasData -> {
                     Log.d(TAG, "Remote empty — uploading local seed for $userId")
-                    pushUnsyncedLocal(userId, remoteCategories, remoteExpenses, remoteBudgets)
+                    pushUnsyncedLocal(userId, remote)
                     didUpload = true
                 }
             }
 
-            // Re-pull after upload so merge includes rows we just pushed (fixes offline → reopen).
             if (didUpload) {
-                remoteCategories = pullCategories(userId)
-                remoteExpenses = pullExpenses(userId)
-                remoteBudgets = pullBudgets(userId)
+                remote = pullAllRemote(userId)
             }
 
-            if (remoteHasData(remoteCategories, remoteExpenses, remoteBudgets)) {
+            if (remoteHasData(remote)) {
                 Log.d(TAG, "Merging remote data into Room for $userId")
-                mergeRemoteToLocal(remoteCategories, remoteExpenses, remoteBudgets)
+                mergeRemoteToLocal(remote)
             }
 
             syncedUserId = userId
@@ -98,23 +98,18 @@ class DataSyncRepository @Inject constructor(
         }
     }
 
-    /** Uploads pending rows before sign-out; skips when nothing is pending. */
     suspend fun syncBeforeLogout(userId: String) {
         if (userId.isBlank() || !syncPreferences.hasPendingUpload(userId)) return
 
         _isSyncing.value = true
         try {
             Log.d(TAG, "Uploading pending data before logout for $userId")
-            val remoteCategories = pullCategories(userId)
-            val remoteExpenses = pullExpenses(userId)
-            val remoteBudgets = pullBudgets(userId)
-            pushUnsyncedLocal(userId, remoteCategories, remoteExpenses, remoteBudgets)
+            var remote = pullAllRemote(userId)
+            pushUnsyncedLocal(userId, remote)
             syncPreferences.clearPendingUpload(userId)
-            val freshCategories = pullCategories(userId)
-            val freshExpenses = pullExpenses(userId)
-            val freshBudgets = pullBudgets(userId)
-            if (remoteHasData(freshCategories, freshExpenses, freshBudgets)) {
-                mergeRemoteToLocal(freshCategories, freshExpenses, freshBudgets)
+            remote = pullAllRemote(userId)
+            if (remoteHasData(remote)) {
+                mergeRemoteToLocal(remote)
             }
         } catch (e: Exception) {
             if (isNetworkRelated(e)) {
@@ -191,6 +186,51 @@ class DataSyncRepository @Inject constructor(
         }.onFailure { logPushFailure(userId, "budget delete", it) }
     }
 
+    suspend fun pushUserAchievement(achievement: UserAchievement) {
+        if (achievement.achievementId.isBlank() || achievement.userId.isBlank()) return
+        runCatching {
+            supabase.from(UserDataScope.USER_ACHIEVEMENTS_TABLE).upsert(achievement.toRemote()) {
+                onConflict = "achievement_id"
+            }
+        }.onFailure { logPushFailure(achievement.userId, "user_achievement", it) }
+    }
+
+    suspend fun deleteUserAchievementRemote(achievementId: String, userId: String) {
+        if (achievementId.isBlank()) return
+        runCatching {
+            supabase.from(UserDataScope.USER_ACHIEVEMENTS_TABLE).delete {
+                filter { eq("achievement_id", achievementId) }
+            }
+        }.onFailure { logPushFailure(userId, "user_achievement delete", it) }
+    }
+
+    suspend fun pushUserActivity(activity: UserActivity) {
+        if (activity.id.isBlank() || activity.userId.isBlank()) return
+        runCatching {
+            supabase.from(UserDataScope.USER_ACTIVITY_TABLE).upsert(activity.toRemote()) {
+                onConflict = "id"
+            }
+        }.onFailure { logPushFailure(activity.userId, "user_activity", it) }
+    }
+
+    suspend fun deleteUserActivityRemote(activityId: String, userId: String) {
+        if (activityId.isBlank()) return
+        runCatching {
+            supabase.from(UserDataScope.USER_ACTIVITY_TABLE).delete {
+                filter { eq("id", activityId) }
+            }
+        }.onFailure { logPushFailure(userId, "user_activity delete", it) }
+    }
+
+    private suspend fun pullAllRemote(userId: String): RemoteSnapshot =
+        RemoteSnapshot(
+            categories = pullCategories(userId),
+            expenses = pullExpenses(userId),
+            budgets = pullBudgets(userId),
+            achievements = pullUserAchievements(userId),
+            activities = pullUserActivities(userId)
+        )
+
     private suspend fun pullCategories(userId: String): List<RemoteCategory> =
         supabase.from(UserDataScope.CATEGORIES_TABLE).select {
             filter { eq("user_id", userId) }
@@ -206,51 +246,60 @@ class DataSyncRepository @Inject constructor(
             filter { eq("user_id", userId) }
         }.decodeList()
 
-    private fun remoteHasData(
-        remoteCategories: List<RemoteCategory>,
-        remoteExpenses: List<RemoteExpense>,
-        remoteBudgets: List<RemoteBudget>
-    ): Boolean =
-        remoteCategories.isNotEmpty() || remoteExpenses.isNotEmpty() || remoteBudgets.isNotEmpty()
+    private suspend fun pullUserAchievements(userId: String): List<RemoteUserAchievement> =
+        supabase.from(UserDataScope.USER_ACHIEVEMENTS_TABLE).select {
+            filter { eq("user_id", userId) }
+        }.decodeList()
 
-    private suspend fun mergeRemoteToLocal(
-        remoteCategories: List<RemoteCategory>,
-        remoteExpenses: List<RemoteExpense>,
-        remoteBudgets: List<RemoteBudget>
-    ) {
-        remoteCategories.map { it.toLocal() }.forEach { categoryDao.upsertCategory(it) }
-        remoteExpenses.map { it.toLocal() }.forEach { expenseDao.upsertExpense(it) }
-        remoteBudgets.map { it.toLocal() }.forEach { budgetDao.upsertBudget(it) }
+    private suspend fun pullUserActivities(userId: String): List<RemoteUserActivity> =
+        supabase.from(UserDataScope.USER_ACTIVITY_TABLE).select {
+            filter { eq("user_id", userId) }
+        }.decodeList()
+
+    private fun remoteHasData(remote: RemoteSnapshot): Boolean =
+        remote.categories.isNotEmpty() ||
+            remote.expenses.isNotEmpty() ||
+            remote.budgets.isNotEmpty() ||
+            remote.achievements.isNotEmpty() ||
+            remote.activities.isNotEmpty()
+
+    private suspend fun mergeRemoteToLocal(remote: RemoteSnapshot) {
+        remote.categories.map { it.toLocal() }.forEach { categoryDao.upsertCategory(it) }
+        remote.expenses.map { it.toLocal() }.forEach { expenseDao.upsertExpense(it) }
+        remote.budgets.map { it.toLocal() }.forEach { budgetDao.upsertBudget(it) }
+        remote.achievements.map { it.toLocal() }.forEach { userAchievementDao.upsertAchievement(it) }
+        remote.activities.map { it.toLocal() }.forEach { userActivityDao.upsertActivity(it) }
     }
 
-    private suspend fun pushUnsyncedLocal(
-        userId: String,
-        remoteCategories: List<RemoteCategory>,
-        remoteExpenses: List<RemoteExpense>,
-        remoteBudgets: List<RemoteBudget>
-    ) {
-        val remoteCategoryMap = remoteCategories.associateBy { it.categoryId }
+    private suspend fun pushUnsyncedLocal(userId: String, remote: RemoteSnapshot) {
+        val remoteCategoryMap = remote.categories.associateBy { it.categoryId }
         categoryDao.getCategoriesForUserOnce(userId).forEach { local ->
-            val remote = remoteCategoryMap[local.categoryId]
-            if (remote == null || categoryDiffers(local, remote)) {
-                pushCategory(local)
-            }
+            val r = remoteCategoryMap[local.categoryId]
+            if (r == null || categoryDiffers(local, r)) pushCategory(local)
         }
 
-        val remoteExpenseMap = remoteExpenses.associateBy { it.expenseId }
+        val remoteExpenseMap = remote.expenses.associateBy { it.expenseId }
         expenseDao.getExpensesForUserOnce(userId).forEach { local ->
-            val remote = remoteExpenseMap[local.expenseId]
-            if (remote == null || expenseDiffers(local, remote)) {
-                pushExpense(local, userId)
-            }
+            val r = remoteExpenseMap[local.expenseId]
+            if (r == null || expenseDiffers(local, r)) pushExpense(local, userId)
         }
 
-        val remoteBudgetMap = remoteBudgets.associateBy { it.budgetId }
+        val remoteBudgetMap = remote.budgets.associateBy { it.budgetId }
         budgetDao.getBudgetsForUserOnce(userId).forEach { local ->
-            val remote = remoteBudgetMap[local.budgetId]
-            if (remote == null || budgetDiffers(local, remote)) {
-                pushBudget(local, userId)
-            }
+            val r = remoteBudgetMap[local.budgetId]
+            if (r == null || budgetDiffers(local, r)) pushBudget(local, userId)
+        }
+
+        val remoteAchievementMap = remote.achievements.associateBy { it.achievementId }
+        userAchievementDao.getAchievementsForUserOnce(userId).forEach { local ->
+            val r = remoteAchievementMap[local.achievementId]
+            if (r == null || achievementDiffers(local, r)) pushUserAchievement(local)
+        }
+
+        val remoteActivityMap = remote.activities.associateBy { it.id }
+        userActivityDao.getActivityForUserOnce(userId).forEach { local ->
+            val r = remoteActivityMap[local.id]
+            if (r == null || activityDiffers(local, r)) pushUserActivity(local)
         }
     }
 
@@ -279,6 +328,18 @@ class DataSyncRepository @Inject constructor(
             local.maxValue != remoteLocal.maxValue ||
             local.year != remoteLocal.year ||
             local.month != remoteLocal.month
+    }
+
+    private fun achievementDiffers(local: UserAchievement, remote: RemoteUserAchievement): Boolean {
+        val remoteLocal = remote.toLocal()
+        return local.achievementKey != remoteLocal.achievementKey ||
+            local.progress != remoteLocal.progress ||
+            !instantEquals(local.timeAchieved.toInstant(), remoteLocal.timeAchieved.toInstant())
+    }
+
+    private fun activityDiffers(local: UserActivity, remote: RemoteUserActivity): Boolean {
+        val remoteLocal = remote.toLocal()
+        return !instantEquals(local.activityDate.toInstant(), remoteLocal.activityDate.toInstant())
     }
 
     private fun instantEquals(a: Instant?, b: Instant?): Boolean = when {
@@ -320,6 +381,14 @@ class DataSyncRepository @Inject constructor(
             message.contains("failed to connect") ||
             message.contains("network is unreachable")
     }
+
+    private data class RemoteSnapshot(
+        val categories: List<RemoteCategory>,
+        val expenses: List<RemoteExpense>,
+        val budgets: List<RemoteBudget>,
+        val achievements: List<RemoteUserAchievement>,
+        val activities: List<RemoteUserActivity>
+    )
 
     companion object {
         private const val TAG = "DataSyncRepository"

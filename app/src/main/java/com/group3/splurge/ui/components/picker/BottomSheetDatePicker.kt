@@ -28,7 +28,7 @@ import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 import java.time.Instant
 import java.time.OffsetDateTime
-import java.time.ZoneOffset
+import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,10 +77,13 @@ fun BottomSheetDatePicker(
                     onClick = {
                         val millis = datePickerState.selectedDateMillis
                         if (millis != null) {
-                            val selectedDate = OffsetDateTime.ofInstant(
-                                Instant.ofEpochMilli(millis),
-                                ZoneOffset.UTC
-                            )
+                            val zone = ZoneId.systemDefault()
+                            val selectedLocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+                            val time = initialDate.atZoneSameInstant(zone).toLocalTime()
+                            val selectedDate = selectedLocalDate
+                                .atTime(time)
+                                .atZone(zone)
+                                .toOffsetDateTime()
                             onConfirm(selectedDate)
                         }
                     }

@@ -8,7 +8,8 @@ import javax.inject.Singleton
 
 @Singleton
 class UserAchievementRepository @Inject constructor(
-    private val userAchievementDao: UserAchievementDao
+    private val userAchievementDao: UserAchievementDao,
+    private val dataSync: DataSyncRepository
 ) {
     fun getAchievementsForUser(userId: String): Flow<List<UserAchievement>> =
         userAchievementDao.getAchievementsForUser(userId)
@@ -16,9 +17,13 @@ class UserAchievementRepository @Inject constructor(
     suspend fun getAchievement(userId: String, key: String): UserAchievement? =
         userAchievementDao.getAchievement(userId, key)
 
-    suspend fun upsertAchievement(achievement: UserAchievement) =
+    suspend fun upsertAchievement(achievement: UserAchievement) {
         userAchievementDao.upsertAchievement(achievement)
+        dataSync.pushUserAchievement(achievement)
+    }
 
-    suspend fun deleteAchievement(achievement: UserAchievement) =
+    suspend fun deleteAchievement(achievement: UserAchievement) {
         userAchievementDao.deleteAchievement(achievement)
+        dataSync.deleteUserAchievementRemote(achievement.achievementId, achievement.userId)
+    }
 }

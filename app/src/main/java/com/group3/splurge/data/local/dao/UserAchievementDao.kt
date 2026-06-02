@@ -16,6 +16,9 @@ interface UserAchievementDao {
     @Query("SELECT * FROM user_achievements WHERE user_id = :userId AND achievement_key = :key LIMIT 1")
     suspend fun getAchievement(userId: String, key: String): UserAchievement?
 
+    @Query("SELECT * FROM user_achievements WHERE user_id = :userId")
+    suspend fun getAchievementsForUserOnce(userId: String): List<UserAchievement>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAchievement(achievement: UserAchievement)
 
