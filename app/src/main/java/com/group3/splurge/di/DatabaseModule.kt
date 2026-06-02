@@ -7,6 +7,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.group3.splurge.data.local.dao.BudgetDao
 import com.group3.splurge.data.local.dao.CategoryDao
 import com.group3.splurge.data.local.dao.ExpenseDao
+import com.group3.splurge.data.local.dao.UserAchievementDao
+import com.group3.splurge.data.local.dao.UserActivityDao
 import com.group3.splurge.data.local.dao.UserDao
 import com.group3.splurge.data.local.database.SplurgeDatabase
 import dagger.Module
@@ -56,4 +58,10 @@ object DatabaseModule {
 
     @Provides
     fun provideBudgetDao(db: SplurgeDatabase): BudgetDao = db.budgetDao()
+
+    @Provides
+    fun provideUserAchievementDao(db: SplurgeDatabase): UserAchievementDao = db.userAchievementDao()
+
+    @Provides
+    fun provideUserActivityDao(db: SplurgeDatabase): UserActivityDao = db.userActivityDao()
 }

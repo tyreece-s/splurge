@@ -7,11 +7,15 @@ import com.group3.splurge.data.local.converters.DateConverters
 import com.group3.splurge.data.local.dao.BudgetDao
 import com.group3.splurge.data.local.dao.CategoryDao
 import com.group3.splurge.data.local.dao.ExpenseDao
+import com.group3.splurge.data.local.dao.UserAchievementDao
+import com.group3.splurge.data.local.dao.UserActivityDao
 import com.group3.splurge.data.local.dao.UserDao
 import com.group3.splurge.data.local.entities.Budget
 import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.User
+import com.group3.splurge.data.local.entities.UserAchievement
+import com.group3.splurge.data.local.entities.UserActivity
 
 /*
 TODO:
@@ -42,9 +46,11 @@ This class ties the entire database together.
         User::class,
         Category::class,
         Expense::class,
-        Budget::class
+        Budget::class,
+        UserAchievement::class,
+        UserActivity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = false
 )
 @TypeConverters(DateConverters::class)
@@ -53,4 +59,6 @@ abstract class SplurgeDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun expenseDao(): ExpenseDao
     abstract fun budgetDao(): BudgetDao
+    abstract fun userAchievementDao(): UserAchievementDao
+    abstract fun userActivityDao(): UserActivityDao
 }
