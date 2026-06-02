@@ -83,7 +83,7 @@ fun AchievementCard(
             }
         }
 
-        if (!isUnlocked) {
+        if (!isUnlocked && progress > 0) {
             LinearProgressIndicator(
                 progress = { (progress.coerceIn(0, 100) / 100f) },
                 modifier = Modifier

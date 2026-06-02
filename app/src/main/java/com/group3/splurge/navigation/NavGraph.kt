@@ -18,6 +18,7 @@ import com.group3.splurge.ui.screens.expense.ExpenseOverviewScreen
 import com.group3.splurge.viewmodel.AuthViewModel
 import com.group3.splurge.ui.screens.expense.EditExpenseScreen
 import com.group3.splurge.ui.screens.expense.ExpenseDetailsScreen
+import com.group3.splurge.ui.screens.achievements.AchievementsScreen
 import com.group3.splurge.ui.screens.home.HomeScreen
 
 @Composable
@@ -99,6 +100,10 @@ fun NavGraph(
             AddCategoryScreen(
                 onNavigateBack = { navController.popBackStack() }
             )
+        }
+
+        composable(Screen.Achievements.route) {
+            AchievementsScreen()
         }
 
         // Budget Screens

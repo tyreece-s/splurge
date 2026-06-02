@@ -4,8 +4,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +50,12 @@ val bottomNavItems = listOf(
         Screen.Budgets.route,
         Icons.Filled.AccountBalanceWallet,
         Icons.Outlined.AccountBalanceWallet
+    ),
+    BottomNavItem(
+        "Achievements",
+        Screen.Achievements.route,
+        Icons.Filled.EmojiEvents,
+        Icons.Outlined.EmojiEvents
     ),
 )
 
