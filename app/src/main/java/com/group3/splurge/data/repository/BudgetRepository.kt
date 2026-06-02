@@ -10,7 +10,8 @@ import javax.inject.Singleton
 class BudgetRepository @Inject constructor(
     private val budgetDao: BudgetDao,
     private val dataSync: DataSyncRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val achievementService: AchievementService,
 ) {
     fun getBudgetsForUser(userId: String): Flow<List<Budget>> =
         budgetDao.getBudgetsForUser(userId)
@@ -23,6 +24,7 @@ class BudgetRepository @Inject constructor(
         val saved = budget.copy(budgetId = rowId.toInt())
         authRepository.currentUserIdOrNull()?.let { userId ->
             dataSync.pushBudget(saved, userId)
+            achievementService.onBudgetAdded(userId)
         }
         return rowId
     }

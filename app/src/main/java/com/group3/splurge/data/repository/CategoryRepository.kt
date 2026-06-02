@@ -9,12 +9,17 @@ import javax.inject.Singleton
 @Singleton
 class CategoryRepository @Inject constructor(
     private val categoryDao: CategoryDao,
-    private val dataSync: DataSyncRepository
+    private val dataSync: DataSyncRepository,
+    private val authRepository: AuthRepository,
+    private val achievementService: AchievementService,
 ) {
     suspend fun insertCategory(category: Category): Long {
         val rowId = categoryDao.insertCategory(category)
         val saved = category.copy(categoryId = rowId.toInt())
         dataSync.pushCategory(saved)
+        authRepository.currentUserIdOrNull()?.let { userId ->
+            achievementService.onCategoryAdded(userId)
+        }
         return rowId
     }
 
