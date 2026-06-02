@@ -143,7 +143,7 @@ private fun SpendingBarChartContent(
     }
 
     val yFormatter = CartesianValueFormatter { _, y, _ ->
-        "ZAR ${y.toInt()}"
+        "R${y.toInt()}"
     }
 
     SplurgeSurfaceCard(modifier = modifier) {

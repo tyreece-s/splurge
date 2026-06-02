@@ -61,10 +61,22 @@ fun budgetCardStatusText(
 ): String {
     val remaining = budgetMaxAmount - spentAmount
     return when (status) {
-        BudgetCardStatus.OVER_BUDGET -> "ZAR ${abs(remaining).toInt()} over limit"
+        BudgetCardStatus.OVER_BUDGET -> "R${abs(remaining).toInt()} over limit"
         BudgetCardStatus.BELOW_MIN -> "Below minimum goal"
-        BudgetCardStatus.APPROACHING_MAX -> "Approaching max · ZAR ${remaining.toInt()} left"
-        BudgetCardStatus.IN_GOAL -> "ZAR ${remaining.toInt()} remaining"
+        BudgetCardStatus.APPROACHING_MAX -> "Approaching max · R${remaining.toInt()} left"
+        BudgetCardStatus.IN_GOAL -> "R${remaining.toInt()} remaining"
+    }
+}
+
+fun budgetTotalRemainingText(
+    status: BudgetCardStatus,
+    totalSpent: Double,
+    totalBudget: Double
+): String {
+    val remaining = totalBudget - totalSpent
+    return when (status) {
+        BudgetCardStatus.OVER_BUDGET -> "R${abs(remaining).toInt()} over"
+        else -> "R${remaining.toInt()} left"
     }
 }
 

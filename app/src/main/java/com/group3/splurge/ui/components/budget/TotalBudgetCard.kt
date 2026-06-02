@@ -33,7 +33,7 @@ import com.group3.splurge.ui.components.common.SplurgeSurfaceCard
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.group3.splurge.ui.helpers.BudgetCardStatus
-import com.group3.splurge.ui.helpers.budgetCardStatusText
+import com.group3.splurge.ui.helpers.budgetTotalRemainingText
 import com.group3.splurge.ui.helpers.budgetStatusColor
 import com.group3.splurge.ui.helpers.calculateTotalBudgetStatus
 import com.group3.splurge.ui.helpers.formatDailySpendMessage
@@ -106,7 +106,7 @@ fun TotalBudgetCard(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "ZAR ${totalSpent.toInt()} of ZAR ${totalBudget.toInt()}",
+            text = "R${totalSpent.toInt()} of R${totalBudget.toInt()}",
             style = AppTypography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
@@ -124,13 +124,19 @@ fun TotalBudgetCard(
             trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
 
+        if (status == BudgetCardStatus.APPROACHING_MAX) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Approaching max",
+                style = AppTypography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = statusColor
+            )
+        }
+
         Spacer(modifier = Modifier.height(8.dp))
 
-        val remainingText = when (status) {
-            BudgetCardStatus.OVER_BUDGET,
-            BudgetCardStatus.APPROACHING_MAX -> budgetCardStatusText(status, totalSpent, totalBudget)
-            else -> "ZAR ${remaining.toInt()} remaining"
-        }
+        val remainingText = budgetTotalRemainingText(status, totalSpent, totalBudget)
 
         Row(
             modifier = Modifier.fillMaxWidth(),

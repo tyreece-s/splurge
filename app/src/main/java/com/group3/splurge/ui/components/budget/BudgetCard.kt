@@ -104,13 +104,13 @@ fun BudgetCard(
         Spacer(modifier = Modifier.height(14.dp))
 
         Text(
-            text = "ZAR ${spentAmount.toInt()} spent",
+            text = "R${spentAmount.toInt()} spent",
             style = AppTypography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
 
         Text(
-            text = "Goal: ZAR ${budgetMinAmount.toInt()} — ZAR ${budgetMaxAmount.toInt()}",
+            text = "Goal: R${budgetMinAmount.toInt()} — R${budgetMaxAmount.toInt()}",
             style = AppTypography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

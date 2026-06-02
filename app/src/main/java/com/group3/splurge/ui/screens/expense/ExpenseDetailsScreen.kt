@@ -204,7 +204,7 @@ fun ExpenseDetailsContent(
                     Spacer(modifier = Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
-                            text = "ZAR ${"%.2f".format(expense.value)}",
+                            text = "R${"%.2f".format(expense.value)}",
                             style = AppTypography.headlineLarge,
                             color = onHeaderColor,
                             fontWeight = FontWeight.Bold

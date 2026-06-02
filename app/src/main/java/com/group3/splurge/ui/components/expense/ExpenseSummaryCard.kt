@@ -30,7 +30,7 @@ fun ExpenseSummaryCard(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "ZAR ${"%.2f".format(totalSpent)}",
+            text = "R${"%.2f".format(totalSpent)}",
             style = AppTypography.headlineLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.tertiary,

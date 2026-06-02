@@ -142,7 +142,7 @@ private fun SpendingLineChartContent(
     }
 
     val yFormatter = CartesianValueFormatter { _, y, _ ->
-        "ZAR ${y.toInt()}"
+        "R${y.toInt()}"
     }
 
     val lineColor = MaterialTheme.colorScheme.primary
@@ -189,7 +189,7 @@ private fun SpendingLineChartContent(
             )
 
             Text(
-                text = "ZAR ${"%.2f".format(totalSpent)}",
+                text = "R${"%.2f".format(totalSpent)}",
                 style = AppTypography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface

@@ -149,7 +149,7 @@ fun SpendingDonutChart(
                             }
                         }
                         Text(
-                            text = "ZAR ${"%.2f".format(slice.amount)}",
+                            text = "R${"%.2f".format(slice.amount)}",
                             style = AppTypography.bodyMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface

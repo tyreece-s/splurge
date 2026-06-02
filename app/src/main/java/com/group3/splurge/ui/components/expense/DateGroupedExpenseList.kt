@@ -77,7 +77,7 @@ fun DateGroupedExpenseList(
                     ExpenseRow(
                         title = category?.name ?: "Unknown",
                         description = expense.description ?: "No description",
-                        amount = "R ${"%.2f".format(expense.value)}",
+                        amount = "R${"%.2f".format(expense.value)}",
                         icon = textToIcon(category?.icon ?: ""),
                         iconColor = hexToColor(category?.color ?: "#FF888888"),
                         photoUrl = expense.photoUrl,

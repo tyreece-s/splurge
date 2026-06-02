@@ -107,7 +107,7 @@ fun ExpenseRowPreview() {
             icon = Icons.Default.Restaurant,
             title = "Food & Dining",
             description = "Lunch at The Grind",
-            amount = "ZAR 185.00",
+            amount = "R185.00",
             iconColor = Color(0xFFEA580C),
             photoUrl = null
         )
@@ -122,7 +122,7 @@ fun ExpenseRowWithReceiptPreview() {
             icon = Icons.Default.Restaurant,
             title = "Food & Dining",
             description = "Lunch at The Grind",
-            amount = "ZAR 185.00",
+            amount = "R185.00",
             iconColor = Color(0xFFEA580C),
             photoUrl = "https://example.com/receipt.jpg"
         )

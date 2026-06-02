@@ -193,12 +193,12 @@ fun BudgetDetailsContent(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "ZAR ${"%.0f".format(remainingAmount)} left",
+                        text = "R${"%.0f".format(remainingAmount)} left",
                         style = AppTypography.headlineMedium,
                         color = categoryColor
                     )
                     Text(
-                        text = "Target: ZAR ${"%.0f".format(budgetMinAmount)} - ZAR ${"%.0f".format(budgetMaxAmount)}",
+                        text = "Target: R${"%.0f".format(budgetMinAmount)} - R${"%.0f".format(budgetMaxAmount)}",
                         style = AppTypography.bodySmall
                     )
                 }
