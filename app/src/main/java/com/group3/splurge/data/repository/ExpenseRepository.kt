@@ -25,7 +25,7 @@ class ExpenseRepository @Inject constructor(
         val userId = authRepository.currentUserIdOrNull()
         if (userId != null) {
             dataSync.pushExpense(saved, userId)
-            achievementService.onExpenseAdded(userId, saved)
+            runCatching { achievementService.onExpenseAdded(userId, saved) }
         }
         return rowId
     }
@@ -42,7 +42,7 @@ class ExpenseRepository @Inject constructor(
         expenseDao.updateExpense(expense)
         authRepository.currentUserIdOrNull()?.let { userId ->
             dataSync.pushExpense(expense, userId)
-            if (expense.photoUrl != null) achievementService.onPhotoAddedToExpense(userId)
+            if (expense.photoUrl != null) runCatching { achievementService.onPhotoAddedToExpense(userId) }
         }
     }
 }

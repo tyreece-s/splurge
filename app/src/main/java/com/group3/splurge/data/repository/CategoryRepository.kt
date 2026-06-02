@@ -18,7 +18,7 @@ class CategoryRepository @Inject constructor(
         val saved = category.copy(categoryId = rowId.toInt())
         dataSync.pushCategory(saved)
         authRepository.currentUserIdOrNull()?.let { userId ->
-            achievementService.onCategoryAdded(userId)
+            runCatching { achievementService.onCategoryAdded(userId) }
         }
         return rowId
     }

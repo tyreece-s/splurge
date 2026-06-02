@@ -24,7 +24,7 @@ class BudgetRepository @Inject constructor(
         val saved = budget.copy(budgetId = rowId.toInt())
         authRepository.currentUserIdOrNull()?.let { userId ->
             dataSync.pushBudget(saved, userId)
-            achievementService.onBudgetAdded(userId)
+            runCatching { achievementService.onBudgetAdded(userId) }
         }
         return rowId
     }
