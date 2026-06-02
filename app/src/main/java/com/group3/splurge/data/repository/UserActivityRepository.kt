@@ -9,7 +9,8 @@ import javax.inject.Singleton
 
 @Singleton
 class UserActivityRepository @Inject constructor(
-    private val userActivityDao: UserActivityDao
+    private val userActivityDao: UserActivityDao,
+    private val dataSync: DataSyncRepository
 ) {
     fun getActivityForUser(userId: String): Flow<List<UserActivity>> =
         userActivityDao.getActivityForUser(userId)
@@ -17,9 +18,13 @@ class UserActivityRepository @Inject constructor(
     suspend fun getActivityOnDate(userId: String, date: OffsetDateTime): UserActivity? =
         userActivityDao.getActivityOnDate(userId, date)
 
-    suspend fun upsertActivity(activity: UserActivity) =
+    suspend fun upsertActivity(activity: UserActivity) {
         userActivityDao.upsertActivity(activity)
+        dataSync.pushUserActivity(activity)
+    }
 
-    suspend fun deleteActivity(activity: UserActivity) =
+    suspend fun deleteActivity(activity: UserActivity) {
         userActivityDao.deleteActivity(activity)
+        dataSync.deleteUserActivityRemote(activity.id, activity.userId)
+    }
 }

@@ -17,6 +17,9 @@ interface UserActivityDao {
     @Query("SELECT * FROM user_activity WHERE user_id = :userId AND activity_date = :date LIMIT 1")
     suspend fun getActivityOnDate(userId: String, date: OffsetDateTime): UserActivity?
 
+    @Query("SELECT * FROM user_activity WHERE user_id = :userId")
+    suspend fun getActivityForUserOnce(userId: String): List<UserActivity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertActivity(activity: UserActivity)
 
