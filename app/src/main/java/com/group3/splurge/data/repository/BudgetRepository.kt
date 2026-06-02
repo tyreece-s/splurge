@@ -2,27 +2,44 @@ package com.group3.splurge.data.repository
 
 import com.group3.splurge.data.local.dao.BudgetDao
 import com.group3.splurge.data.local.entities.Budget
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class BudgetRepository @Inject constructor(
-    private val budgetDao: BudgetDao
+    private val budgetDao: BudgetDao,
+    private val dataSync: DataSyncRepository,
+    private val authRepository: AuthRepository
 ) {
-    fun getBudgetsForUser(userId: String) = budgetDao.getBudgetsForUser(userId)
+    fun getBudgetsForUser(userId: String): Flow<List<Budget>> =
+        budgetDao.getBudgetsForUser(userId)
 
     suspend fun getBudgetForUser(budgetId: Int, userId: String): Budget? =
         budgetDao.getBudgetForUser(budgetId, userId)
 
-    suspend fun insertBudget(budget: Budget) {
-        budgetDao.insertBudget(budget)
+    suspend fun insertBudget(budget: Budget): Long {
+        val rowId = budgetDao.insertBudget(budget)
+        val saved = budget.copy(budgetId = rowId.toInt())
+        authRepository.currentUserIdOrNull()?.let { userId ->
+            dataSync.pushBudget(saved, userId)
+        }
+        return rowId
     }
 
     suspend fun updateBudget(budget: Budget) {
         budgetDao.updateBudget(budget)
+        authRepository.currentUserIdOrNull()?.let { userId ->
+            dataSync.pushBudget(budget, userId)
+        }
     }
 
     suspend fun deleteBudget(budget: Budget) {
         budgetDao.deleteBudget(budget)
+        authRepository.currentUserIdOrNull()?.let { userId ->
+            if (budget.budgetId > 0) {
+                dataSync.deleteBudgetRemote(budget.budgetId, userId)
+            }
+        }
     }
 }

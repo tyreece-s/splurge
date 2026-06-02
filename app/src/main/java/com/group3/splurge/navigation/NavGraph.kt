@@ -1,6 +1,15 @@
 package com.group3.splurge.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -26,16 +35,32 @@ fun NavGraph(
     modifier: Modifier = Modifier
 ) {
     val authViewModel: AuthViewModel = hiltViewModel()
+    var isAuthReady by remember { mutableStateOf(false) }
+    var startDestination by remember { mutableStateOf<String?>(null) }
 
-    val startDestination = if (authViewModel.isUserLoggedIn()) {
-        Screen.Home.route
-    } else {
-        Screen.Login.route
+    LaunchedEffect(Unit) {
+        authViewModel.prepareSessionIfNeeded()
+        startDestination = if (authViewModel.isUserLoggedIn()) {
+            Screen.Home.route
+        } else {
+            Screen.Login.route
+        }
+        isAuthReady = true
+    }
+
+    if (!isAuthReady || startDestination == null) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
     }
 
     NavHost(
         navController = navController,
-        startDestination = startDestination,
+        startDestination = startDestination!!,
         modifier = modifier
     ) {
         // Auth screens

@@ -24,9 +24,19 @@ class AuthViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
-    init {
-        viewModelScope.launch {
-            authRepository.syncLocalUserIfLoggedIn()
+    private var hasPreparedSession = false
+
+    suspend fun awaitAuthReady() {
+        authRepository.awaitAuthReady()
+    }
+
+    /** Fast path for cold start: restore session and local user only; sync runs in background. */
+    suspend fun prepareSessionIfNeeded() {
+        authRepository.awaitAuthReady()
+        authRepository.syncLocalUserIfLoggedIn()
+        if (!hasPreparedSession && authRepository.getCurrentUser() != null) {
+            authRepository.scheduleBackgroundDataSync()
+            hasPreparedSession = true
         }
     }
 
@@ -82,6 +92,7 @@ class AuthViewModel @Inject constructor(
     fun logout() {
         viewModelScope.launch {
             authRepository.logout()
+            hasPreparedSession = false
             _uiState.value = AuthUiState()
         }
     }

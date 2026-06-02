@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -14,7 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -37,7 +40,8 @@ fun LoadingSpinner(
 
 @Composable
 fun LoadingOverlay(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    message: String? = null
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -47,30 +51,27 @@ fun LoadingOverlay(
     ) {
         Surface(
             shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
+            color = Color.White,
+            tonalElevation = 0.dp,
             shadowElevation = 6.dp
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surface)
-                    .run {
-                        this.then(Modifier.size(88.dp))
-                    }
+                modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp)
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxSize()
-                ) {
-                    LoadingSpinner()
+                LoadingSpinner()
+                if (!message.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFF313031),
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }
     }
-
 }
 
 @Preview(showBackground = true, name = "Spinner")
@@ -91,7 +92,7 @@ fun LoadingSpinnerPreview() {
 fun LoadingOverlayPreview() {
     SplurgeTheme {
         Box(modifier = Modifier.size(320.dp)) {
-            LoadingOverlay()
+            LoadingOverlay(message = "Saving…")
         }
     }
 }

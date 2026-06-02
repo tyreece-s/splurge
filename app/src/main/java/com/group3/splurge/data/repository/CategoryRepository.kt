@@ -8,15 +8,18 @@ import javax.inject.Singleton
 
 @Singleton
 class CategoryRepository @Inject constructor(
-    private val categoryDao: CategoryDao
+    private val categoryDao: CategoryDao,
+    private val dataSync: DataSyncRepository
 ) {
-    suspend fun insertCategory(category: Category) {
-        categoryDao.insertCategory(category)
+    suspend fun insertCategory(category: Category): Long {
+        val rowId = categoryDao.insertCategory(category)
+        val saved = category.copy(categoryId = rowId.toInt())
+        dataSync.pushCategory(saved)
+        return rowId
     }
 
-    fun getAllCategories(userId: String): Flow<List<Category>> {
-        return categoryDao.getUserCategories(userId)
-    }
+    fun getAllCategories(userId: String): Flow<List<Category>> =
+        categoryDao.getUserCategories(userId)
 
     suspend fun getCategoryForUser(categoryId: Int, userId: String): Category? =
         categoryDao.getCategoryForUser(categoryId, userId)
