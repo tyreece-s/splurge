@@ -39,8 +39,20 @@ interface BudgetDao {
     )
     suspend fun getBudgetForUser(budgetId: Int, userId: String): Budget?
 
+    @Query(
+        """
+        SELECT budgets.* FROM budgets
+        INNER JOIN categories ON budgets.category_id = categories.category_id
+        WHERE categories.user_id = :userId
+        """
+    )
+    suspend fun getBudgetsForUserOnce(userId: String): List<Budget>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertBudget(budget: Budget)
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insertBudget(budget: Budget)
+    suspend fun insertBudget(budget: Budget): Long
 
     @Delete
     suspend fun deleteBudget(budget: Budget)

@@ -21,6 +21,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.group3.splurge.ui.helpers.budgetCardStatusText
+import com.group3.splurge.ui.helpers.budgetStatusColor
+import com.group3.splurge.ui.helpers.calculateBudgetCardStatus
 import com.group3.splurge.ui.theme.AppTypography
 import com.group3.splurge.ui.theme.SplurgeTheme
 
@@ -42,19 +45,9 @@ fun BudgetCard(
         0f
     }
 
-    val difference = budgetMaxAmount - spentAmount
-
-    val statusText = when {
-        spentAmount < budgetMinAmount -> "Below minimum goal"
-        spentAmount > budgetMaxAmount -> "ZAR ${kotlin.math.abs(difference).toInt()} over limit"
-        else -> "Within goal range"
-    }
-
-    val statusColor = when {
-        spentAmount > budgetMaxAmount -> MaterialTheme.colorScheme.error
-        spentAmount < budgetMinAmount -> MaterialTheme.colorScheme.tertiary
-        else -> iconColor
-    }
+    val status = calculateBudgetCardStatus(spentAmount, budgetMinAmount, budgetMaxAmount)
+    val statusColor = budgetStatusColor(status, iconColor)
+    val statusText = budgetCardStatusText(status, spentAmount, budgetMaxAmount)
 
     Column(
         modifier = modifier
@@ -137,11 +130,7 @@ fun BudgetCard(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = if (spentAmount in budgetMinAmount..budgetMaxAmount) {
-                "ZAR ${difference.toInt()} remaining"
-            } else {
-                statusText
-            },
+            text = statusText,
             style = AppTypography.bodyMedium,
             color = statusColor,
             fontWeight = FontWeight.SemiBold
@@ -166,6 +155,18 @@ fun BudgetCardPreview() {
                 budgetMinAmount = 500.0,
                 icon = Icons.Default.Restaurant,
                 iconColor = Color(0xFFFF9800)
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            BudgetCard(
+                categoryName = "Transport",
+                dateRange = "Mar 1 — Mar 31",
+                spentAmount = 900.0,
+                budgetMaxAmount = 1000.0,
+                budgetMinAmount = 400.0,
+                icon = Icons.Default.Restaurant,
+                iconColor = Color(0xFF2563EB)
             )
         }
     }

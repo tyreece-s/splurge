@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -45,6 +46,7 @@ import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.navigation.Screen
+import com.group3.splurge.ui.components.common.LoadingOverlay
 import com.group3.splurge.ui.components.budget.TotalBudgetCard
 import com.group3.splurge.ui.components.charts.SpendingBarChart
 import com.group3.splurge.ui.components.expense.ExpenseRow
@@ -68,32 +70,50 @@ fun HomeScreen(
     val displayName by viewModel.displayName.collectAsState()
     val expenses by viewModel.expenses.collectAsState()
     val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
+    val isSyncing by viewModel.isSyncing.collectAsState()
+    val isLoggingOut by viewModel.isLoggingOut.collectAsState()
 
     val budgets by viewModel.budgetUiModels.collectAsState()
     val activeBudgets = budgets.filter { it.isActive }
 
-    val userExpenses = expenses.filter { expense ->
-        categories.any { it.categoryId == expense.categoryId }
+    val userExpenses = remember(expenses, categories, isSyncing) {
+        when {
+            isSyncing -> expenses
+            categories.isEmpty() -> expenses
+            else -> expenses.filter { expense ->
+                categories.any { it.categoryId == expense.categoryId }
+            }
+        }
     }
 
-    HomeScreenContent(
-        displayName = displayName,
-        expenses = userExpenses,
-        categories = categories,
-        budgets = activeBudgets,
-        onLogout = {
-            viewModel.logout()
-            navController.navigate(Screen.Login.route) {
-                popUpTo(0) { inclusive = true }
-            }
-        },
+    Box(modifier = Modifier.fillMaxSize()) {
+        HomeScreenContent(
+            displayName = displayName,
+            expenses = userExpenses,
+            categories = categories,
+            budgets = activeBudgets,
+            logoutEnabled = !isLoggingOut && !isSyncing,
+            onLogout = {
+                viewModel.logout {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            },
         onOpenExpense = { id ->
             navController.navigate(Screen.ExpenseDetails.createRoute(id))
         },
-        onAddExpense = {
-            navController.navigate(Screen.AddExpense.route)
+            onAddExpense = {
+                navController.navigate(Screen.AddExpense.route)
+            }
+        )
+
+        if (isSyncing || isLoggingOut) {
+            LoadingOverlay(
+                message = if (isLoggingOut) "Syncing before logout…" else "Syncing your data…"
+            )
         }
-    )
+    }
 }
 
 @Composable
@@ -102,6 +122,7 @@ fun HomeScreenContent(
     expenses: List<Expense>,
     categories: List<Category>,
     budgets: List<BudgetUiModel>,
+    logoutEnabled: Boolean = true,
     onLogout: () -> Unit,
     onOpenExpense: (Int) -> Unit,
     onAddExpense: () -> Unit,
@@ -138,7 +159,10 @@ fun HomeScreenContent(
                     modifier = Modifier.size(width = 120.dp, height = 60.dp)
                 )
 
-                IconButton(onClick = onLogout) {
+                IconButton(
+                    onClick = onLogout,
+                    enabled = logoutEnabled
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.Logout,
                         contentDescription = "Logout",

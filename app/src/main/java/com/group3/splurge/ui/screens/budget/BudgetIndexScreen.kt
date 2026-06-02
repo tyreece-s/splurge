@@ -106,6 +106,9 @@ fun BudgetIndexContent(
         ?.let { formatBudgetMonth(it.month, it.year) }
         ?: formatBudgetMonth(LocalDate.now().monthValue, LocalDate.now().year)
 
+    val budgetMonth = activeBudgets.firstOrNull()?.month ?: LocalDate.now().monthValue
+    val budgetYear = activeBudgets.firstOrNull()?.year ?: LocalDate.now().year
+
     Scaffold(
         topBar = {
             SplurgeCenteredTopBar(title = "Budgets")
@@ -134,7 +137,9 @@ fun BudgetIndexContent(
                 TotalBudgetCard(
                     totalSpent = totalSpent,
                     totalBudget = totalBudget,
-                    dateRange = totalDateRange
+                    dateRange = totalDateRange,
+                    month = budgetMonth,
+                    year = budgetYear
                 )
             }
 

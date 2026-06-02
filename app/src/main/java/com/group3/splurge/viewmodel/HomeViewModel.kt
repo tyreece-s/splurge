@@ -8,6 +8,7 @@ import com.group3.splurge.data.local.entities.Category
 import com.group3.splurge.data.repository.AuthRepository
 import com.group3.splurge.data.repository.BudgetRepository
 import com.group3.splurge.data.repository.CategoryRepository
+import com.group3.splurge.data.repository.DataSyncRepository
 import com.group3.splurge.data.repository.ExpenseRepository
 import com.group3.splurge.ui.models.BudgetUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,10 +30,16 @@ class HomeViewModel @Inject constructor(
     private val expenseRepository: ExpenseRepository,
     private val authRepo: AuthRepository,
     private val categoryRepo: CategoryRepository,
-    private val budgetRepo: BudgetRepository
+    private val budgetRepo: BudgetRepository,
+    private val dataSync: DataSyncRepository
 ) : ViewModel() {
     private val _displayName = MutableStateFlow("")
     val displayName: StateFlow<String> = _displayName.asStateFlow()
+
+    private val _isLoggingOut = MutableStateFlow(false)
+    val isLoggingOut: StateFlow<Boolean> = _isLoggingOut.asStateFlow()
+
+    val isSyncing: StateFlow<Boolean> = dataSync.isSyncing
 
     val expenses = authRepo.currentUserIdFlow()
         .flatMapLatest { userId ->
@@ -41,7 +48,7 @@ class HomeViewModel @Inject constructor(
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
+            started = SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = Long.MAX_VALUE),
             initialValue = emptyList()
         )
 
@@ -62,9 +69,16 @@ class HomeViewModel @Inject constructor(
             else categoryRepo.getAllCategories(userId)
         }
 
-    fun logout() {
+    fun logout(onLoggedOut: () -> Unit = {}) {
+        if (_isLoggingOut.value) return
         viewModelScope.launch {
-            authRepo.logout()
+            _isLoggingOut.value = true
+            try {
+                authRepo.logout()
+                onLoggedOut()
+            } finally {
+                _isLoggingOut.value = false
+            }
         }
     }
 
@@ -112,7 +126,7 @@ class HomeViewModel @Inject constructor(
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
+            started = SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = Long.MAX_VALUE),
             initialValue = emptyList()
         )
 }

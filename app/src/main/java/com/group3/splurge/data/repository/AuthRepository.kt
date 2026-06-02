@@ -8,7 +8,10 @@ import com.google.android.gms.tasks.Tasks
 import com.group3.splurge.data.local.dao.UserDao
 import com.group3.splurge.data.local.entities.User
 import com.group3.splurge.data.model.AuthUser
+import com.group3.splurge.di.ApplicationScope
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.exception.AuthErrorCode
@@ -18,9 +21,10 @@ import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.auth.user.UserInfo
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transform
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.IOException
@@ -38,6 +42,8 @@ import javax.inject.Singleton
 class AuthRepository @Inject constructor(
     private val supabase: SupabaseClient,
     private val userDao: UserDao,
+    private val dataSync: DataSyncRepository,
+    @ApplicationScope private val appScope: CoroutineScope,
     @ApplicationContext private val context: Context
 ) {
     private val auth get() = supabase.auth
@@ -46,22 +52,34 @@ class AuthRepository @Inject constructor(
 
     fun currentUserIdOrNull(): String? = getCurrentUser()?.id
 
-    /** Emits the signed-in Supabase user id, or empty string when logged out. */
-    fun currentUserIdFlow(): Flow<String> = callbackFlow {
-        auth.sessionStatus.collect { status ->
-            val userId = when (status) {
-                is SessionStatus.Authenticated -> status.session.user?.id
-                else -> null
+    /** Emits the signed-in Supabase user id, or empty string when logged out. Skips [SessionStatus.Initializing]. */
+    fun currentUserIdFlow(): Flow<String> = auth.sessionStatus
+        .transform { status ->
+            when (status) {
+                is SessionStatus.Initializing -> Unit
+                is SessionStatus.Authenticated -> emit(status.session.user?.id.orEmpty())
+                else -> emit("")
             }
-            trySend(userId.orEmpty())
         }
-        awaitClose { }
+        .distinctUntilChanged()
+
+    /** Wait until persisted session is loaded from storage (call before routing on cold start). */
+    suspend fun awaitAuthReady() {
+        auth.awaitInitialization()
     }
 
-    /** Ensures a Room user row exists when Supabase already has a persisted session. */
+    /** Ensures a Room user row exists; does not pull remote data. */
     suspend fun syncLocalUserIfLoggedIn() {
         val authUser = getCurrentUser() ?: return
         upsertLocalUser(authUser)
+    }
+
+    /** Pull/merge (and upload if needed) in the background — does not block the UI. */
+    fun scheduleBackgroundDataSync() {
+        val userId = currentUserIdOrNull() ?: return
+        appScope.launch {
+            dataSync.syncOnLogin(userId)
+        }
     }
 
     suspend fun login(emailOrUsername: String, password: String): Result<AuthUser> {
@@ -85,6 +103,8 @@ class AuthRepository @Inject constructor(
                 ?: return Result.failure(Exception("Sign-in succeeded but no session was returned."))
 
             upsertLocalUser(authUser, fallbackDisplayName = email)
+            dataSync.resetSessionMarker()
+            scheduleBackgroundDataSync()
             Result.success(authUser)
         } catch (e: Exception) {
             Log.e(TAG, "Login error: ${e.message}", e)
@@ -109,6 +129,8 @@ class AuthRepository @Inject constructor(
             val authUser = getCurrentUser()
             if (authUser != null) {
                 upsertLocalUser(authUser, fallbackDisplayName = displayName)
+                dataSync.resetSessionMarker()
+                scheduleBackgroundDataSync()
                 Result.success(authUser)
             } else {
                 Result.failure(
@@ -138,6 +160,8 @@ class AuthRepository @Inject constructor(
                 ?: authUser.email?.substringBefore("@")
                 ?: "User"
             upsertLocalUser(authUser, fallbackDisplayName = fallbackName)
+            dataSync.resetSessionMarker()
+            scheduleBackgroundDataSync()
 
             Result.success(authUser)
         } catch (e: Exception) {
@@ -147,8 +171,10 @@ class AuthRepository @Inject constructor(
     }
 
     suspend fun logout() {
+        currentUserIdOrNull()?.let { dataSync.syncBeforeLogout(it) }
         auth.signOut()
         signOutGoogleSilently()
+        dataSync.clearSyncState()
     }
 
     private suspend fun upsertLocalUser(

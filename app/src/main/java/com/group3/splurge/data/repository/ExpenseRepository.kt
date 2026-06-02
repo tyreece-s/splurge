@@ -8,7 +8,9 @@ import javax.inject.Singleton
 
 @Singleton
 class ExpenseRepository @Inject constructor(
-    private val expenseDao: ExpenseDao
+    private val expenseDao: ExpenseDao,
+    private val dataSync: DataSyncRepository,
+    private val authRepository: AuthRepository
 ) {
     fun getExpensesForUser(userId: String): Flow<List<Expense>> =
         expenseDao.getExpensesForUser(userId)
@@ -16,9 +18,28 @@ class ExpenseRepository @Inject constructor(
     suspend fun getExpenseForUser(expenseId: Int, userId: String): Expense? =
         expenseDao.getExpenseForUser(expenseId, userId)
 
-    suspend fun insertExpense(expense: Expense) = expenseDao.insertExpense(expense)
+    suspend fun insertExpense(expense: Expense): Long {
+        val rowId = expenseDao.insertExpense(expense)
+        val saved = expense.copy(expenseId = rowId.toInt())
+        val userId = authRepository.currentUserIdOrNull()
+        if (userId != null) {
+            dataSync.pushExpense(saved, userId)
+        }
+        return rowId
+    }
 
-    suspend fun deleteExpense(expense: Expense) = expenseDao.deleteExpense(expense)
+    suspend fun deleteExpense(expense: Expense) {
+        expenseDao.deleteExpense(expense)
+        val userId = authRepository.currentUserIdOrNull()
+        if (expense.expenseId > 0 && userId != null) {
+            dataSync.deleteExpenseRemote(expense.expenseId, userId)
+        }
+    }
 
-    suspend fun updateExpense(expense: Expense) = expenseDao.updateExpense(expense)
+    suspend fun updateExpense(expense: Expense) {
+        expenseDao.updateExpense(expense)
+        authRepository.currentUserIdOrNull()?.let { userId ->
+            dataSync.pushExpense(expense, userId)
+        }
+    }
 }

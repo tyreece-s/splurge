@@ -39,8 +39,20 @@ interface ExpenseDao {
     )
     suspend fun getExpenseForUser(expenseId: Int, userId: String): Expense?
 
+    @Query(
+        """
+        SELECT expenses.* FROM expenses
+        INNER JOIN categories ON expenses.category_id = categories.category_id
+        WHERE categories.user_id = :userId
+        """
+    )
+    suspend fun getExpensesForUserOnce(userId: String): List<Expense>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertExpense(expense: Expense)
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insertExpense(expense: Expense)
+    suspend fun insertExpense(expense: Expense): Long
 
     @Delete
     suspend fun deleteExpense(expense: Expense)

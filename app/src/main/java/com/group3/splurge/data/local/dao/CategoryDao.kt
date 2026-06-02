@@ -25,8 +25,17 @@ interface CategoryDao {
     )
     suspend fun getCategoryForUser(categoryId: Int, userId: String): Category?
 
+    @Query("SELECT * FROM categories WHERE user_id = :userId")
+    suspend fun getCategoriesForUserOnce(userId: String): List<Category>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCategory(category: Category)
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insertCategory(category: Category)
+    suspend fun insertCategory(category: Category): Long
+
+    @Query("DELETE FROM categories WHERE user_id = :userId")
+    suspend fun deleteAllForUser(userId: String)
 
     @Delete
     suspend fun deleteCategory(category: Category)
