@@ -1,4 +1,4 @@
-package com.group3.splurge.ui.components.charts
+package com.group3.splurge.ui.components.achievements
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

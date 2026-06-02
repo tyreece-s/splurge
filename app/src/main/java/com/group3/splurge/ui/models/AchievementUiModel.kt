@@ -9,7 +9,8 @@ data class AchievementUiModel(
     val name: String,
     val icon: ImageVector,
     val description: String,
-    val tint: Color
+    val tint: Color,
+    val progress: Int = 0,
 ) {
     companion object {
         val all: Map<String, AchievementUiModel> = mapOf(

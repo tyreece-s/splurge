@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,7 +36,7 @@ fun AchievementCard(
     achievement: AchievementUiModel,
     isUnlocked: Boolean,
     modifier: Modifier = Modifier,
-    progress: Float = 0f,
+    progress: Int = 0,
 ) {
     val shape = RoundedCornerShape(18.dp)
 
@@ -46,15 +45,9 @@ fun AchievementCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 10.dp,
-                shape = shape,
-                ambientColor = Color.Black.copy(alpha = 0.45f),
-                spotColor = Color.Black.copy(alpha = 0.7f)
-            )
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest, shape)
     ) {
-        Row(
+         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -92,7 +85,7 @@ fun AchievementCard(
 
         if (!isUnlocked) {
             LinearProgressIndicator(
-                progress = { progress.coerceIn(0f, 1f) },
+                progress = { (progress.coerceIn(0, 100) / 100f) },
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 14.dp)
@@ -145,7 +138,7 @@ private fun AchievementCardLockedPreview() {
                     tint = Color(0xEEFFD700)
                 ),
                 isUnlocked = false,
-                progress = 0.42f
+                progress = 42
             )
         }
     }
