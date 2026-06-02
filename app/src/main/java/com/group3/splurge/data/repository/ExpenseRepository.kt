@@ -10,7 +10,8 @@ import javax.inject.Singleton
 class ExpenseRepository @Inject constructor(
     private val expenseDao: ExpenseDao,
     private val dataSync: DataSyncRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val achievementService: AchievementService,
 ) {
     fun getExpensesForUser(userId: String): Flow<List<Expense>> =
         expenseDao.getExpensesForUser(userId)
@@ -24,6 +25,7 @@ class ExpenseRepository @Inject constructor(
         val userId = authRepository.currentUserIdOrNull()
         if (userId != null) {
             dataSync.pushExpense(saved, userId)
+            achievementService.onExpenseAdded(userId, saved)
         }
         return rowId
     }
@@ -40,6 +42,7 @@ class ExpenseRepository @Inject constructor(
         expenseDao.updateExpense(expense)
         authRepository.currentUserIdOrNull()?.let { userId ->
             dataSync.pushExpense(expense, userId)
+            if (expense.photoUrl != null) achievementService.onPhotoAddedToExpense(userId)
         }
     }
 }
