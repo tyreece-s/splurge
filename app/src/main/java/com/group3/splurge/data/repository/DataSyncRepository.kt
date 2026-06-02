@@ -87,7 +87,7 @@ class DataSyncRepository @Inject constructor(
                 mergeRemoteToLocal(remote)
             }
 
-            achievementService.checkBudgetStreakAchievements(userId)
+            achievementService.checkAllAchievements(userId)
             syncedUserId = userId
         } catch (e: Exception) {
             if (isNetworkRelated(e)) {

@@ -1,6 +1,7 @@
 package com.group3.splurge.data.repository
 
 import com.group3.splurge.data.local.dao.BudgetDao
+import com.group3.splurge.data.local.dao.CategoryDao
 import com.group3.splurge.data.local.dao.ExpenseDao
 import com.group3.splurge.data.local.dao.UserAchievementDao
 import com.group3.splurge.data.local.dao.UserActivityDao
@@ -20,6 +21,7 @@ class AchievementService @Inject constructor(
     private val userActivityDao: UserActivityDao,
     private val expenseDao: ExpenseDao,
     private val budgetDao: BudgetDao,
+    private val categoryDao: CategoryDao,
 ) {
     suspend fun onExpenseAdded(userId: String, expense: Expense) {
         trackActivity(userId)
@@ -37,6 +39,14 @@ class AchievementService @Inject constructor(
 
     suspend fun onCategoryAdded(userId: String) {
         unlock(userId, "custom_category")
+    }
+
+    suspend fun checkAllAchievements(userId: String) {
+        checkExpenseCountAchievements(userId)
+        checkPhotoAchievement(userId)
+        checkBudgetAchievement(userId)
+        checkCategoryAchievement(userId)
+        checkBudgetStreakAchievements(userId)
     }
 
     suspend fun checkBudgetStreakAchievements(userId: String) {
@@ -84,6 +94,21 @@ class AchievementService @Inject constructor(
             val progress = (streak * 100 / goal).coerceIn(0, 100)
             upsertProgress(userId, key, progress)
         }
+    }
+
+    private suspend fun checkPhotoAchievement(userId: String) {
+        val hasPhoto = expenseDao.getExpensesForUserOnce(userId).any { it.photoUrl != null }
+        if (hasPhoto) unlock(userId, "first_photo")
+    }
+
+    private suspend fun checkBudgetAchievement(userId: String) {
+        val hasBudget = budgetDao.getBudgetsForUserOnce(userId).isNotEmpty()
+        if (hasBudget) unlock(userId, "first_budget")
+    }
+
+    private suspend fun checkCategoryAchievement(userId: String) {
+        val hasCategory = categoryDao.getCategoriesForUserOnce(userId).isNotEmpty()
+        if (hasCategory) unlock(userId, "custom_category")
     }
 
     private suspend fun checkExpenseCountAchievements(userId: String) {
