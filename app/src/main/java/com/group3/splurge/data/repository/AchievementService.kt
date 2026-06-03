@@ -139,15 +139,15 @@ class AchievementService @Inject constructor(
 
     private suspend fun unlock(userId: String, key: String) {
         val existing = userAchievementRepository.getAchievement(userId, key)
-        val alreadyUnlocked = existing != null && existing.progress >= 100
-        if (alreadyUnlocked) return
+        if (existing != null && existing.progress >= 100) return
         upsertProgress(userId, key, 100)
-        AchievementUiModel.all[key]?.let { unlockNotifier.notifyUnlocked(it) }
     }
 
     private suspend fun upsertProgress(userId: String, key: String, progress: Int) {
         val existing = userAchievementRepository.getAchievement(userId, key)
         if (existing != null && existing.progress >= 100 && progress < 100) return
+
+        val justUnlocked = progress >= 100 && (existing == null || existing.progress < 100)
 
         val achievementId = AchievementIds.achievementId(userId, key)
         if (existing != null && existing.achievementId != achievementId) {
@@ -167,5 +167,9 @@ class AchievementService @Inject constructor(
                 }
             )
         )
+
+        if (justUnlocked) {
+            AchievementUiModel.all[key]?.let { unlockNotifier.notifyUnlocked(it) }
+        }
     }
 }
