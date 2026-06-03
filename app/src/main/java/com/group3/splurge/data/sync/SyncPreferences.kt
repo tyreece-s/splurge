@@ -28,9 +28,27 @@ class SyncPreferences @Inject constructor(
         prefs.edit().clear().apply()
     }
 
+    fun setLastUserId(userId: String) {
+        if (userId.isBlank()) return
+        prefs.edit().putString(KEY_LAST_USER_ID, userId).commit()
+    }
+
+    fun getLastUserId(): String? =
+        prefs.getString(KEY_LAST_USER_ID, null)?.takeIf { it.isNotBlank() }
+
+    fun setLastUserEmail(email: String) {
+        if (email.isBlank()) return
+        prefs.edit().putString(KEY_LAST_USER_EMAIL, email.trim()).commit()
+    }
+
+    fun getLastUserEmail(): String? =
+        prefs.getString(KEY_LAST_USER_EMAIL, null)?.takeIf { it.isNotBlank() }
+
     private fun pendingKey(userId: String) = "pending_upload_$userId"
 
     companion object {
         private const val PREFS_NAME = "splurge_sync"
+        private const val KEY_LAST_USER_ID = "last_user_id"
+        private const val KEY_LAST_USER_EMAIL = "last_user_email"
     }
 }

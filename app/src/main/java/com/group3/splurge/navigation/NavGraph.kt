@@ -117,7 +117,7 @@ fun NavGraph(
 
             ExpenseDetailsScreen(
                 expenseId = expenseId,
-                onCloseExpense = { navController.navigate(Screen.Home.route) },
+                onCloseExpense = { navController.popBackStack() },
                 onEditExpense = { expenseId ->
                     navController.navigate(Screen.EditExpense.createRoute(expenseId))
                 }

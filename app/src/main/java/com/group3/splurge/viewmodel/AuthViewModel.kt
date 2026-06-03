@@ -37,10 +37,14 @@ class AuthViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            authRepository.currentUserIdFlow().collect {
-                val user = authRepository.getCurrentUser()
-                _displayName.value = user?.displayName ?: ""
-                _email.value = user?.email ?: ""
+            authRepository.currentUserIdFlow().collect { userId ->
+                if (userId.isEmpty()) {
+                    _displayName.value = ""
+                    _email.value = ""
+                } else {
+                    _displayName.value = authRepository.resolveDisplayName()
+                    _email.value = authRepository.getCurrentUser()?.email ?: ""
+                }
             }
         }
     }
@@ -51,17 +55,20 @@ class AuthViewModel @Inject constructor(
 
     /** Fast path for cold start: restore session and local user only; sync runs in background. */
     suspend fun prepareSessionIfNeeded() {
-        authRepository.awaitAuthReady()
+        authRepository.ensureSessionRestored()
+        authRepository.awaitUserIdForRoomQueries()
         authRepository.syncLocalUserIfLoggedIn()
-        if (!hasPreparedSession && authRepository.getCurrentUser() != null) {
+        if (authRepository.hasActiveSession()) {
+            _displayName.value = authRepository.resolveDisplayName()
+            _email.value = authRepository.getCurrentUser()?.email ?: ""
+        }
+        if (!hasPreparedSession && authRepository.hasActiveSession()) {
             authRepository.scheduleBackgroundDataSync()
             hasPreparedSession = true
         }
     }
 
-    fun isUserLoggedIn(): Boolean {
-        return authRepository.getCurrentUser() != null
-    }
+    fun isUserLoggedIn(): Boolean = authRepository.hasActiveSession()
 
     fun login(emailOrUsername: String, password: String) {
         if (emailOrUsername.isBlank()) {
@@ -147,6 +154,8 @@ class AuthViewModel @Inject constructor(
             _uiState.value = AuthUiState(isLoading = true)
             authRepository.signInWithGoogle(idToken).fold(
                 onSuccess = {
+                    _displayName.value = authRepository.resolveDisplayName()
+                    _email.value = authRepository.getCurrentUser()?.email ?: ""
                     _uiState.value = AuthUiState(isSuccess = true)
                 },
                 onFailure = { e ->

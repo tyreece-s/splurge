@@ -2,6 +2,7 @@ package com.group3.splurge.data.remote.model
 
 import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.Recurrence
+import com.group3.splurge.data.remote.photoUrlForRemoteSync
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.OffsetDateTime
@@ -29,7 +30,7 @@ fun Expense.toRemote(userId: String): RemoteExpense = RemoteExpense(
     createdAt = createdAt.toInstant().toString(),
     date = date.toInstant().toString(),
     description = description,
-    photoUrl = photoUrl,
+    photoUrl = photoUrl.photoUrlForRemoteSync(),
     recurrence = recurrence.name,
     startTime = startTime?.toInstant()?.toString(),
     endTime = endTime?.toInstant()?.toString()

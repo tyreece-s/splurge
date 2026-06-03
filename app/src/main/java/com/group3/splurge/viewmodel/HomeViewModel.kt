@@ -41,14 +41,14 @@ class HomeViewModel @Inject constructor(
 
     val isSyncing: StateFlow<Boolean> = dataSync.isSyncing
 
-    val expenses = authRepo.currentUserIdFlow()
+    val expenses = authRepo.activeUserIdState()
         .flatMapLatest { userId ->
-            if (userId.isEmpty()) flowOf(emptyList())
+            if (userId.isNullOrBlank()) flowOf(emptyList())
             else expenseRepository.getExpensesForUser(userId)
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = Long.MAX_VALUE),
+            started = SharingStarted.Eagerly,
             initialValue = emptyList()
         )
 
@@ -57,15 +57,19 @@ class HomeViewModel @Inject constructor(
             authRepo.syncLocalUserIfLoggedIn()
         }
         viewModelScope.launch {
-            authRepo.currentUserIdFlow().collect {
-                _displayName.value = authRepo.getCurrentUser()?.displayName ?: "there"
+            authRepo.activeUserIdState().collect { userId ->
+                _displayName.value = if (userId.isNullOrBlank()) {
+                    "there"
+                } else {
+                    authRepo.resolveDisplayName().ifBlank { "there" }
+                }
             }
         }
     }
 
     fun getAllCategories(): Flow<List<Category>> =
-        authRepo.currentUserIdFlow().flatMapLatest { userId ->
-            if (userId.isEmpty()) flowOf(emptyList())
+        authRepo.activeUserIdState().flatMapLatest { userId ->
+            if (userId.isNullOrBlank()) flowOf(emptyList())
             else categoryRepo.getAllCategories(userId)
         }
 
@@ -82,9 +86,9 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    val budgetUiModels = authRepo.currentUserIdFlow()
+    val budgetUiModels = authRepo.activeUserIdState()
         .flatMapLatest { userId ->
-            if (userId.isEmpty()) {
+            if (userId.isNullOrBlank()) {
                 flowOf(emptyList())
             } else {
                 combine(
@@ -126,7 +130,7 @@ class HomeViewModel @Inject constructor(
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = Long.MAX_VALUE),
+            started = SharingStarted.Eagerly,
             initialValue = emptyList()
         )
 }

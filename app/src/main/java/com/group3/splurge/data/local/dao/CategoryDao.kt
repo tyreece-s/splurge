@@ -28,6 +28,19 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE user_id = :userId")
     suspend fun getCategoriesForUserOnce(userId: String): List<Category>
 
+    @Query("SELECT COUNT(*) FROM categories WHERE user_id = :userId")
+    suspend fun countCategoriesForUser(userId: String): Int
+
+    /** Owner of the most recently created category — offline fallback when prefs/session are missing. */
+    @Query(
+        """
+        SELECT user_id FROM categories
+        ORDER BY category_id DESC
+        LIMIT 1
+        """
+    )
+    suspend fun getLatestCategoryOwnerId(): String?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertCategory(category: Category)
 

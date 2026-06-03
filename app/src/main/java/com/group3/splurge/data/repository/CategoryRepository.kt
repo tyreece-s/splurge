@@ -16,8 +16,12 @@ class CategoryRepository @Inject constructor(
     suspend fun insertCategory(category: Category): Long {
         val rowId = categoryDao.insertCategory(category)
         val saved = category.copy(categoryId = rowId.toInt())
-        dataSync.pushCategory(saved)
-        authRepository.currentUserIdOrNull()?.let { userId ->
+        val userId = authRepository.currentUserIdOrNull()
+        if (userId != null) {
+            dataSync.notifyLocalDataChanged(userId)
+            if (!dataSync.pushCategory(saved)) {
+                dataSync.markPendingUpload(userId)
+            }
             runCatching { achievementService.onCategoryAdded(userId) }
         }
         return rowId

@@ -11,7 +11,7 @@ data class RemoteUserAchievement(
     @SerialName("user_id") val userId: String,
     @SerialName("achievement_key") val achievementKey: String,
     @SerialName("time_achieved") val timeAchieved: String,
-    val progress: Int = 0
+    val progress: Short = 0
 )
 
 fun UserAchievement.toRemote(): RemoteUserAchievement = RemoteUserAchievement(
@@ -19,13 +19,13 @@ fun UserAchievement.toRemote(): RemoteUserAchievement = RemoteUserAchievement(
     userId = userId,
     achievementKey = achievementKey,
     timeAchieved = timeAchieved.toInstant().toString(),
-    progress = progress
+    progress = progress.coerceIn(0, 100).toShort()
 )
 
 fun RemoteUserAchievement.toLocal(): UserAchievement = UserAchievement(
     achievementId = achievementId,
     userId = userId,
     achievementKey = achievementKey,
-    progress = progress,
+    progress = progress.toInt(),
     timeAchieved = OffsetDateTime.parse(timeAchieved)
 )

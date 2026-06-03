@@ -5,9 +5,12 @@ import android.util.Log
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.tasks.Tasks
+import com.group3.splurge.data.local.dao.CategoryDao
 import com.group3.splurge.data.local.dao.UserDao
 import com.group3.splurge.data.local.entities.User
 import com.group3.splurge.data.model.AuthUser
+import com.group3.splurge.data.sync.NetworkMonitor
+import com.group3.splurge.data.sync.SyncPreferences
 import com.group3.splurge.di.ApplicationScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -22,15 +25,21 @@ import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.auth.user.UserInfo
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.transform
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,30 +51,138 @@ import javax.inject.Singleton
 class AuthRepository @Inject constructor(
     private val supabase: SupabaseClient,
     private val userDao: UserDao,
+    private val categoryDao: CategoryDao,
     private val dataSync: DataSyncRepository,
+    private val achievementService: AchievementService,
+    private val syncPreferences: SyncPreferences,
+    private val networkMonitor: NetworkMonitor,
     @ApplicationScope private val appScope: CoroutineScope,
     @ApplicationContext private val context: Context
 ) {
     private val auth get() = supabase.auth
+    private val sessionRestored = AtomicBoolean(false)
+
+    @Volatile
+    private var cachedRoomUserId: String? = syncPreferences.getLastUserId()?.takeIf { it.isNotBlank() }
+
+    private val _activeUserId = MutableStateFlow<String?>(cachedRoomUserId)
+
+    init {
+        cachedRoomUserId?.let { Log.d(TAG, "Preloaded user id from prefs: $it") }
+        appScope.launch {
+            refreshActiveUserId()
+            auth.sessionStatus.collect {
+                refreshActiveUserId()
+            }
+        }
+    }
 
     fun getCurrentUser(): AuthUser? = auth.currentUserOrNull()?.toAuthUser()
 
-    fun currentUserIdOrNull(): String? = getCurrentUser()?.id
+    fun currentUserIdOrNull(): String? =
+        _activeUserId.value?.takeIf { it.isNotBlank() }
+            ?: syncPreferences.getLastUserId()?.takeIf { it.isNotBlank() }
+            ?: cachedRoomUserId?.takeIf { it.isNotBlank() }
+            ?: auth.currentUserOrNull()?.id?.takeIf { it.isNotBlank() }
 
-    /** Emits the signed-in Supabase user id, or empty string when logged out. Skips [SessionStatus.Initializing]. */
-    fun currentUserIdFlow(): Flow<String> = auth.sessionStatus
-        .transform { status ->
-            when (status) {
-                is SessionStatus.Initializing -> Unit
-                is SessionStatus.Authenticated -> emit(status.session.user?.id.orEmpty())
-                else -> emit("")
+    fun hasActiveSession(): Boolean {
+        if (!currentUserIdOrNull().isNullOrBlank()) return true
+        return syncPreferences.getLastUserId()?.isNotBlank() == true
+            || syncPreferences.getLastUserEmail()?.isNotBlank() == true
+    }
+
+    /** Single shared user id for all Room queries — restored before UI via [ensureSessionRestored]. */
+    fun currentUserIdFlow(): Flow<String> =
+        _activeUserId.map { id -> id.orEmpty() }.distinctUntilChanged()
+
+    fun activeUserIdState() = _activeUserId.asStateFlow()
+
+    private fun publishUserId(userId: String) {
+        if (userId.isBlank()) return
+        syncPreferences.setLastUserId(userId)
+        cachedRoomUserId = userId
+        _activeUserId.value = userId
+    }
+
+    private suspend fun refreshActiveUserId() {
+        val resolved = resolveUserIdForRoom()
+        if (!resolved.isNullOrBlank()) {
+            publishUserId(resolved)
+            getCurrentUser()?.let { upsertLocalUser(it) }
+            Log.d(TAG, "Active user id: $resolved")
+        } else {
+            Log.w(TAG, "No user id for offline Room — log in online once to restore session")
+        }
+    }
+
+    private suspend fun resolveUserIdForRoom(): String? {
+        awaitAuthReady()
+
+        // Prefs / Room win over Supabase auth so offline queries match saved local data.
+        syncPreferences.getLastUserId()?.takeIf { it.isNotBlank() }?.let { prefsId ->
+            if (categoryDao.countCategoriesForUser(prefsId) > 0) return prefsId
+            userDao.getUser(prefsId)?.let { return prefsId }
+        }
+
+        syncPreferences.getLastUserEmail()?.let { email ->
+            userDao.getUserByEmail(email)?.userId?.takeIf { it.isNotBlank() }?.let { return it }
+        }
+
+        auth.currentUserOrNull()?.id?.takeIf { it.isNotBlank() }?.let { authId ->
+            if (categoryDao.countCategoriesForUser(authId) > 0) return authId
+            userDao.getUser(authId)?.let { return authId }
+        }
+
+        categoryDao.getLatestCategoryOwnerId()?.takeIf { it.isNotBlank() }?.let { ownerId ->
+            Log.d(TAG, "Resolved user id from latest Room category: $ownerId")
+            return ownerId
+        }
+
+        return syncPreferences.getLastUserId()?.takeIf { it.isNotBlank() }
+            ?: auth.currentUserOrNull()?.id?.takeIf { it.isNotBlank() }
+    }
+
+    /**
+     * Blocks cold start until a user id is available for Room queries (or timeout).
+     * Call from navigation before showing Home.
+     */
+    suspend fun awaitUserIdForRoomQueries(timeoutMs: Long = 5_000) {
+        ensureSessionRestored()
+        if (!currentUserIdOrNull().isNullOrBlank()) return
+
+        withTimeoutOrNull(timeoutMs) {
+            _activeUserId.filter { !it.isNullOrBlank() }.first()
+        }
+
+        if (currentUserIdOrNull().isNullOrBlank()) {
+            refreshActiveUserId()
+            var waited = 0L
+            while (currentUserIdOrNull().isNullOrBlank() && waited < timeoutMs) {
+                delay(50)
+                waited += 50
             }
         }
-        .distinctUntilChanged()
+
+        val id = currentUserIdOrNull()
+        val categoryCount = id?.let { categoryDao.countCategoriesForUser(it) } ?: 0
+        Log.d(
+            TAG,
+            "awaitUserIdForRoomQueries: userId=$id categories=$categoryCount"
+        )
+    }
 
     /** Wait until persisted session is loaded from storage (call before routing on cold start). */
     suspend fun awaitAuthReady() {
         auth.awaitInitialization()
+    }
+
+    /**
+     * Restores user id from Supabase session, prefs, or Room so offline cold start still reads local data.
+     */
+    suspend fun ensureSessionRestored() {
+        val alreadyRestored = sessionRestored.getAndSet(true)
+        if (alreadyRestored && !currentUserIdOrNull().isNullOrBlank()) return
+        refreshActiveUserId()
     }
 
     /** Ensures a Room user row exists; does not pull remote data. */
@@ -74,12 +191,33 @@ class AuthRepository @Inject constructor(
         upsertLocalUser(authUser)
     }
 
+    /** Display name from Supabase Auth metadata, then Room, then email prefix. */
+    suspend fun resolveDisplayName(): String {
+        val authUser = getCurrentUser()
+        authUser?.displayName?.takeIf { it.isNotBlank() }?.let { return it }
+        val userId = currentUserIdOrNull() ?: return ""
+        userDao.getUser(userId)?.displayName?.takeIf { it.isNotBlank() }?.let { return it }
+        return authUser?.email?.substringBefore("@")?.takeIf { it.isNotBlank() } ?: "User"
+    }
+
     /** Pull/merge (and upload if needed) in the background — does not block the UI. */
     fun scheduleBackgroundDataSync() {
         val userId = currentUserIdOrNull() ?: return
+        if (!networkMonitor.isOnline()) return
         appScope.launch {
             dataSync.syncOnLogin(userId)
+            runCatching { achievementService.checkAllAchievements(userId) }
+                .onFailure { e ->
+                    Log.w(TAG, "Achievement check after sync failed: ${e.message}")
+                }
         }
+    }
+
+    /** Re-sync when the app returns to the foreground (uploads offline changes). */
+    fun syncOnAppForeground() {
+        if (!hasActiveSession() || !networkMonitor.isOnline()) return
+        dataSync.resetSessionMarker()
+        scheduleBackgroundDataSync()
     }
 
     suspend fun login(emailOrUsername: String, password: String): Result<AuthUser> {
@@ -104,7 +242,8 @@ class AuthRepository @Inject constructor(
 
             upsertLocalUser(authUser, fallbackDisplayName = email)
             dataSync.resetSessionMarker()
-            scheduleBackgroundDataSync()
+            runCatching { scheduleBackgroundDataSync() }
+                .onFailure { e -> Log.w(TAG, "Post-login sync skipped: ${e.message}") }
             Result.success(authUser)
         } catch (e: Exception) {
             Log.e(TAG, "Login error: ${e.message}", e)
@@ -126,17 +265,20 @@ class AuthRepository @Inject constructor(
                 }
             }
 
-            val authUser = getCurrentUser()
+            var authUser = resolveUserAfterSignUp(email, password)
             if (authUser != null) {
                 upsertLocalUser(authUser, fallbackDisplayName = displayName)
                 dataSync.resetSessionMarker()
-                scheduleBackgroundDataSync()
+                runCatching { scheduleBackgroundDataSync() }
+                    .onFailure { e ->
+                        Log.w(TAG, "Post-register sync skipped: ${e.message}")
+                    }
                 Result.success(authUser)
             } else {
                 Result.failure(
                     Exception(
                         "Account created. If email confirmation is enabled in Supabase, " +
-                            "confirm your email before signing in."
+                            "confirm your email, then log in."
                     )
                 )
             }
@@ -144,6 +286,20 @@ class AuthRepository @Inject constructor(
             Log.e(TAG, "Register error: ${e.message}", e)
             Result.failure(mapAuthError(e))
         }
+    }
+
+    /** After sign-up: session may already exist (confirm off) or needs sign-in. */
+    private suspend fun resolveUserAfterSignUp(email: String, password: String): AuthUser? {
+        getCurrentUser()?.let { return it }
+        runCatching {
+            auth.signInWith(Email) {
+                this.email = email
+                this.password = password
+            }
+        }.onFailure { e ->
+            Log.d(TAG, "Auto sign-in after sign-up: ${e.message}")
+        }
+        return getCurrentUser()
     }
 
     suspend fun signInWithGoogle(idToken: String): Result<AuthUser> {
@@ -161,7 +317,8 @@ class AuthRepository @Inject constructor(
                 ?: "User"
             upsertLocalUser(authUser, fallbackDisplayName = fallbackName)
             dataSync.resetSessionMarker()
-            scheduleBackgroundDataSync()
+            runCatching { scheduleBackgroundDataSync() }
+                .onFailure { e -> Log.w(TAG, "Post-Google sync skipped: ${e.message}") }
 
             Result.success(authUser)
         } catch (e: Exception) {
@@ -188,33 +345,51 @@ class AuthRepository @Inject constructor(
         auth.signOut()
         signOutGoogleSilently()
         dataSync.clearSyncState()
+        sessionRestored.set(false)
+        cachedRoomUserId = null
+        _activeUserId.value = null
     }
 
     private suspend fun upsertLocalUser(
         authUser: AuthUser,
         fallbackDisplayName: String = authUser.displayName ?: "User"
     ) {
-        val displayName = authUser.displayName
-            ?: userDao.getUser(authUser.id)?.displayName
+        val displayName = authUser.displayName?.takeIf { it.isNotBlank() }
+            ?: userDao.getUser(authUser.id)?.displayName?.takeIf { it.isNotBlank() }
             ?: fallbackDisplayName
 
+        publishUserId(authUser.id)
+        authUser.email?.takeIf { it.isNotBlank() }?.let { syncPreferences.setLastUserEmail(it) }
+
+        val localUser = User(
+            userId = authUser.id,
+            email = authUser.email ?: "",
+            displayName = displayName
+        )
         if (userDao.getUser(authUser.id) == null) {
-            userDao.insertUser(
-                User(
-                    userId = authUser.id,
-                    email = authUser.email ?: "",
-                    displayName = displayName
-                )
+            userDao.insertUser(localUser)
+        } else {
+            userDao.updateUserProfile(
+                userId = authUser.id,
+                email = localUser.email,
+                displayName = localUser.displayName
             )
         }
     }
 
     private fun UserInfo.toAuthUser(): AuthUser {
-        val nameFromMetadata = userMetadata?.get("display_name")?.toString()?.trim('"')
+        val meta = userMetadata ?: emptyMap()
+        fun metaString(key: String): String? =
+            meta[key]?.toString()?.trim()?.removeSurrounding("\"")
+
+        val displayName = metaString("display_name")
+            ?: metaString("full_name")
+            ?: metaString("name")
+
         return AuthUser(
             id = id,
             email = email,
-            displayName = nameFromMetadata?.takeIf { it.isNotBlank() }
+            displayName = displayName?.takeIf { it.isNotBlank() }
         )
     }
 

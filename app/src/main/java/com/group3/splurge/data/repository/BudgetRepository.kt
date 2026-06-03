@@ -23,7 +23,10 @@ class BudgetRepository @Inject constructor(
         val rowId = budgetDao.insertBudget(budget)
         val saved = budget.copy(budgetId = rowId.toInt())
         authRepository.currentUserIdOrNull()?.let { userId ->
-            dataSync.pushBudget(saved, userId)
+            dataSync.notifyLocalDataChanged(userId)
+            if (!dataSync.pushBudget(saved, userId)) {
+                dataSync.markPendingUpload(userId)
+            }
             runCatching { achievementService.onBudgetAdded(userId) }
         }
         return rowId
@@ -32,13 +35,17 @@ class BudgetRepository @Inject constructor(
     suspend fun updateBudget(budget: Budget) {
         budgetDao.updateBudget(budget)
         authRepository.currentUserIdOrNull()?.let { userId ->
-            dataSync.pushBudget(budget, userId)
+            dataSync.notifyLocalDataChanged(userId)
+            if (!dataSync.pushBudget(budget, userId)) {
+                dataSync.markPendingUpload(userId)
+            }
         }
     }
 
     suspend fun deleteBudget(budget: Budget) {
         budgetDao.deleteBudget(budget)
         authRepository.currentUserIdOrNull()?.let { userId ->
+            dataSync.notifyLocalDataChanged(userId)
             if (budget.budgetId > 0) {
                 dataSync.deleteBudgetRemote(budget.budgetId, userId)
             }

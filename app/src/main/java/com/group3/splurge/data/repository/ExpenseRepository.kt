@@ -24,7 +24,10 @@ class ExpenseRepository @Inject constructor(
         val saved = expense.copy(expenseId = rowId.toInt())
         val userId = authRepository.currentUserIdOrNull()
         if (userId != null) {
-            dataSync.pushExpense(saved, userId)
+            dataSync.notifyLocalDataChanged(userId)
+            if (!dataSync.pushExpense(saved, userId)) {
+                dataSync.markPendingUpload(userId)
+            }
             runCatching { achievementService.onExpenseAdded(userId, saved) }
         }
         return rowId
@@ -34,6 +37,7 @@ class ExpenseRepository @Inject constructor(
         expenseDao.deleteExpense(expense)
         val userId = authRepository.currentUserIdOrNull()
         if (expense.expenseId > 0 && userId != null) {
+            dataSync.notifyLocalDataChanged(userId)
             dataSync.deleteExpenseRemote(expense.expenseId, userId)
         }
     }
@@ -41,7 +45,10 @@ class ExpenseRepository @Inject constructor(
     suspend fun updateExpense(expense: Expense) {
         expenseDao.updateExpense(expense)
         authRepository.currentUserIdOrNull()?.let { userId ->
-            dataSync.pushExpense(expense, userId)
+            dataSync.notifyLocalDataChanged(userId)
+            if (!dataSync.pushExpense(expense, userId)) {
+                dataSync.markPendingUpload(userId)
+            }
             if (expense.photoUrl != null) runCatching { achievementService.onPhotoAddedToExpense(userId) }
         }
     }

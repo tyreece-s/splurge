@@ -2,8 +2,6 @@ package com.group3.splurge.di
 
 import android.content.Context
 import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.sqlite.db.SupportSQLiteDatabase
 import com.group3.splurge.data.local.dao.BudgetDao
 import com.group3.splurge.data.local.dao.CategoryDao
 import com.group3.splurge.data.local.dao.ExpenseDao
@@ -27,12 +25,18 @@ and how to extract each DAO from it. Every DAO the app uses gets a @Provides fun
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
 
-    private val seedCallback = object : RoomDatabase.Callback() {
-        override fun onCreate(db: SupportSQLiteDatabase) {
-            super.onCreate(db)
-            DatabaseSeed.run(db)
-        }
-    }
+    // Seed disabled — re-enable when test accounts / demo data are needed again.
+    // private val seedCallback = object : RoomDatabase.Callback() {
+    //     override fun onCreate(db: SupportSQLiteDatabase) {
+    //         super.onCreate(db)
+    //         DatabaseSeed.run(db)
+    //     }
+    //
+    //     override fun onDestructiveMigration(db: SupportSQLiteDatabase) {
+    //         super.onDestructiveMigration(db)
+    //         DatabaseSeed.run(db)
+    //     }
+    // }
 
     @Provides
     @Singleton
@@ -43,7 +47,7 @@ object DatabaseModule {
             "splurge_db"
         )
             .fallbackToDestructiveMigration(dropAllTables = true)
-            .addCallback(seedCallback)
+            // .addCallback(seedCallback)
             .build()
     }
 

@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.group3.splurge.data.remote.toPhotoDisplayModel
 import com.group3.splurge.data.local.entities.Expense
 import com.group3.splurge.data.local.entities.Recurrence
 import com.group3.splurge.ui.converters.hexToColor
@@ -66,7 +67,7 @@ public fun ExpenseDetailsScreen(
     viewModel: ExpenseViewModel = hiltViewModel()
 ) {
     val expense by viewModel.currentExpense.collectAsState()
-    val categories by viewModel.getAllCategoriesWithTail().collectAsState(initial = emptyList())
+    val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
 
     LaunchedEffect(expenseId) {
         viewModel.loadExpense(expenseId)
@@ -83,7 +84,18 @@ public fun ExpenseDetailsScreen(
     }
 
     val loadedExpense = expense!!
-    val category = categories.find { it.categoryId == loadedExpense.categoryId }!!
+    val category = categories.find {
+        it.categoryId > 0 && it.categoryId == loadedExpense.categoryId
+    }
+    if (category == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
 
     val categoryUiModel = CategoryUiModel(
         label = category.name,
@@ -298,9 +310,10 @@ fun ExpenseDetailsContent(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    if (!expense.photoUrl.isNullOrBlank()) {
+                    val photoModel = expense.photoUrl.toPhotoDisplayModel()
+                    if (photoModel != null) {
                         AsyncImage(
-                            model = expense.photoUrl,
+                            model = photoModel,
                             contentDescription = "Expense attachment",
                             modifier = Modifier
                                 .fillMaxWidth()
