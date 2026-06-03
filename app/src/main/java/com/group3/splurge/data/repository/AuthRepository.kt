@@ -170,6 +170,19 @@ class AuthRepository @Inject constructor(
         }
     }
 
+    suspend fun updateDisplayName(newName: String): Result<Unit> {
+        return try {
+            auth.updateUser {
+                data = buildJsonObject { put("display_name", newName) }
+            }
+            currentUserIdOrNull()?.let { userDao.updateDisplayName(it, newName) }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "Update display name error: ${e.message}", e)
+            Result.failure(mapAuthError(e))
+        }
+    }
+
     suspend fun logout() {
         currentUserIdOrNull()?.let { dataSync.syncBeforeLogout(it) }
         auth.signOut()

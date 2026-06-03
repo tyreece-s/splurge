@@ -13,7 +13,10 @@ import javax.inject.Inject
 data class AuthUiState(
     val isLoading: Boolean = false,
     val isSuccess: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val isSaving: Boolean = false,
+    val saveSuccess: Boolean = false,
+    val isLoggingOut: Boolean = false
 )
 
 @HiltViewModel
@@ -24,7 +27,23 @@ class AuthViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
+    private val _displayName = MutableStateFlow("")
+    val displayName: StateFlow<String> = _displayName.asStateFlow()
+
+    private val _email = MutableStateFlow("")
+    val email: StateFlow<String> = _email.asStateFlow()
+
     private var hasPreparedSession = false
+
+    init {
+        viewModelScope.launch {
+            authRepository.currentUserIdFlow().collect {
+                val user = authRepository.getCurrentUser()
+                _displayName.value = user?.displayName ?: ""
+                _email.value = user?.email ?: ""
+            }
+        }
+    }
 
     suspend fun awaitAuthReady() {
         authRepository.awaitAuthReady()
@@ -89,11 +108,37 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun logout() {
+    fun updateDisplayName(newName: String) {
         viewModelScope.launch {
-            authRepository.logout()
-            hasPreparedSession = false
-            _uiState.value = AuthUiState()
+            _uiState.value = _uiState.value.copy(isSaving = true, saveSuccess = false)
+            val result = authRepository.updateDisplayName(newName)
+            result.fold(
+                onSuccess = {
+                    _displayName.value = newName
+                    _uiState.value = _uiState.value.copy(isSaving = false, saveSuccess = true)
+                },
+                onFailure = { e ->
+                    _uiState.value = _uiState.value.copy(
+                        isSaving = false,
+                        errorMessage = e.message ?: "Failed to update display name"
+                    )
+                }
+            )
+        }
+    }
+
+    fun logout(onLoggedOut: () -> Unit = {}) {
+        if (_uiState.value.isLoggingOut) return
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoggingOut = true)
+            try {
+                authRepository.logout()
+                hasPreparedSession = false
+                _uiState.value = AuthUiState()
+                onLoggedOut()
+            } finally {
+                _uiState.value = _uiState.value.copy(isLoggingOut = false)
+            }
         }
     }
 

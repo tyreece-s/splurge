@@ -21,6 +21,9 @@ interface UserDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertUser(user: User)
 
+    @Query("UPDATE users SET display_name = :newName WHERE user_id = :userId")
+    suspend fun updateDisplayName(userId: String, newName: String)
+
     @Query("DELETE FROM users WHERE user_id = :userId")
     suspend fun deleteUser(userId: String)
 }

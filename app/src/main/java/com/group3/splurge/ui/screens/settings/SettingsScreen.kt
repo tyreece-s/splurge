@@ -14,16 +14,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.group3.splurge.navigation.Screen
+import com.group3.splurge.viewmodel.AuthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     navController: NavController,
     onThemeChange: (Boolean) -> Unit,
-    isDarkTheme: Boolean
+    isDarkTheme: Boolean,
+    viewModel: AuthViewModel = hiltViewModel()
 ) {
-    var newDisplayName by remember { mutableStateOf("") }
+    val displayName by viewModel.displayName.collectAsState()
+    val email by viewModel.email.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
+
+    var newDisplayName by remember(displayName) { mutableStateOf(displayName) }
+
+    LaunchedEffect(uiState.saveSuccess) {
+        if (uiState.saveSuccess) newDisplayName = displayName
+    }
 
     Scaffold(
         topBar = {
@@ -73,12 +85,12 @@ fun SettingsScreen(
                         )
                         Column {
                             Text(
-                                text = "User Name", // TODO: Connect to AuthViewModel
+                                text = displayName.ifBlank { "—" },
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "user@example.com", // TODO: Connect to AuthViewModel
+                                text = email.ifBlank { "—" },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -94,13 +106,31 @@ fun SettingsScreen(
                         singleLine = true
                     )
 
+                    if (uiState.errorMessage != null) {
+                        Text(
+                            text = uiState.errorMessage!!,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
                     Button(
-                        onClick = { /* TODO: Save to AuthViewModel */ },
-                        enabled = newDisplayName.isNotBlank(),
+                        onClick = { viewModel.updateDisplayName(newDisplayName) },
+                        enabled = newDisplayName.isNotBlank() &&
+                            newDisplayName != displayName &&
+                            !uiState.isSaving,
                         modifier = Modifier.align(Alignment.End),
                         shape = RoundedCornerShape(8.dp)
                     ) {
-                        Text("Save")
+                        if (uiState.isSaving) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        } else {
+                            Text("Save")
+                        }
                     }
                 }
             }
@@ -156,11 +186,13 @@ fun SettingsScreen(
             // Sign Out Button
             Button(
                 onClick = {
-                    // TODO: Connect to AuthViewModel.logout()
-                    navController.navigate("login") {
-                        popUpTo(0) { inclusive = true }
+                    viewModel.logout {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
                     }
                 },
+                enabled = !uiState.isLoggingOut,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
@@ -170,7 +202,15 @@ fun SettingsScreen(
                     contentColor = MaterialTheme.colorScheme.onErrorContainer
                 )
             ) {
-                Text("Sign Out", fontSize = 14.sp)
+                if (uiState.isLoggingOut) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                } else {
+                    Text("Sign Out", fontSize = 14.sp)
+                }
             }
         }
     }
