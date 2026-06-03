@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Home.route,
                     Screen.Expenses.route,
                     Screen.Budgets.route,
-                    // Screen.Achievements.route,
+                    Screen.Achievements.route,
                 )
 
                 Scaffold(

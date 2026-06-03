@@ -52,7 +52,7 @@ val bottomNavItems = listOf(
         Icons.Outlined.AccountBalanceWallet
     ),
     BottomNavItem(
-        "Achievements",
+        "Awards",
         Screen.Achievements.route,
         Icons.Filled.EmojiEvents,
         Icons.Outlined.EmojiEvents
