@@ -20,7 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -71,7 +71,6 @@ fun HomeScreen(
     val expenses by viewModel.expenses.collectAsState()
     val categories by viewModel.getAllCategories().collectAsState(initial = emptyList())
     val isSyncing by viewModel.isSyncing.collectAsState()
-    val isLoggingOut by viewModel.isLoggingOut.collectAsState()
 
     val budgets by viewModel.budgetUiModels.collectAsState()
     val activeBudgets = budgets.filter { it.isActive }
@@ -92,26 +91,15 @@ fun HomeScreen(
             expenses = userExpenses,
             categories = categories,
             budgets = activeBudgets,
-            logoutEnabled = !isLoggingOut && !isSyncing,
-            onLogout = {
-                viewModel.logout {
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                }
+            onOpenSettings = { navController.navigate(Screen.Settings.route) },
+            onOpenExpense = { id ->
+                navController.navigate(Screen.ExpenseDetails.createRoute(id))
             },
-        onOpenExpense = { id ->
-            navController.navigate(Screen.ExpenseDetails.createRoute(id))
-        },
-            onAddExpense = {
-                navController.navigate(Screen.AddExpense.route)
-            }
+            onAddExpense = { navController.navigate(Screen.AddExpense.route) }
         )
 
-        if (isSyncing || isLoggingOut) {
-            LoadingOverlay(
-                message = if (isLoggingOut) "Syncing before logout…" else "Syncing your data…"
-            )
+        if (isSyncing) {
+            LoadingOverlay(message = "Syncing your data…")
         }
     }
 }
@@ -122,8 +110,7 @@ fun HomeScreenContent(
     expenses: List<Expense>,
     categories: List<Category>,
     budgets: List<BudgetUiModel>,
-    logoutEnabled: Boolean = true,
-    onLogout: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenExpense: (Int) -> Unit,
     onAddExpense: () -> Unit,
 ) {
@@ -159,13 +146,10 @@ fun HomeScreenContent(
                     modifier = Modifier.size(width = 120.dp, height = 60.dp)
                 )
 
-                IconButton(
-                    onClick = onLogout,
-                    enabled = logoutEnabled
-                ) {
+                IconButton(onClick = onOpenSettings) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.Logout,
-                        contentDescription = "Logout",
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = "Settings",
                         tint = MaterialTheme.colorScheme.onBackground
                     )
                 }
@@ -296,7 +280,7 @@ fun HomeScreenPreview() {
                 expenses = expenses,
                 categories = categories,
                 budgets = emptyList(),
-                onLogout = { },
+                onOpenSettings = { },
                 onOpenExpense = { },
                 onAddExpense = { }
             )
@@ -371,7 +355,7 @@ fun HomeScreenPreview() {
                 expenses = expenses,
                 categories = categories,
                 budgets = emptyList(),
-                onLogout = { },
+                onOpenSettings = { },
                 onOpenExpense = { },
                 onAddExpense = { }
             )
