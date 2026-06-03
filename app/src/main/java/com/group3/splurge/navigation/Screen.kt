@@ -17,7 +17,6 @@ sealed class Screen(val route: String) {
     object Expenses : Screen("expenses")
     object Achievements : Screen("achievements")
     object Settings : Screen("settings")
-    object EditProfile : Screen("edit_profile")
 
     // budgets
     object Budgets : Screen("budgets")

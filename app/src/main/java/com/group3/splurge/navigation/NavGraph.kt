@@ -29,7 +29,6 @@ import com.group3.splurge.ui.screens.expense.EditExpenseScreen
 import com.group3.splurge.ui.screens.expense.ExpenseDetailsScreen
 import com.group3.splurge.ui.screens.achievements.AchievementsScreen
 import com.group3.splurge.ui.screens.home.HomeScreen
-import com.group3.splurge.ui.screens.settings.EditProfileScreen
 import com.group3.splurge.ui.screens.settings.SettingsScreen
 
 @Composable
@@ -141,10 +140,6 @@ fun NavGraph(
                 onThemeChange = onThemeChange,
                 isDarkTheme = isDarkTheme
             )
-        }
-
-        composable(Screen.EditProfile.route) {
-            EditProfileScreen(navController = navController)
         }
 
         // Budget Screens
