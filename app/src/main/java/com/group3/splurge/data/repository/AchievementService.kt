@@ -120,7 +120,8 @@ class AchievementService @Inject constructor(
             100 to "hundred_entries",
         )
         for ((threshold, key) in thresholds) {
-            if (count >= threshold) unlock(userId, key)
+            val progress = (count * 100 / threshold).coerceIn(0, 100)
+            upsertProgress(userId, key, progress)
         }
     }
 

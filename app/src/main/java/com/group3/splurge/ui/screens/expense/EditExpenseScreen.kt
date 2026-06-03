@@ -1,5 +1,6 @@
 package com.group3.splurge.ui.screens.expense
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,6 +21,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.AddBox
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Category
@@ -64,6 +67,7 @@ import com.group3.splurge.ui.components.picker.PickerItem
 import com.group3.splurge.ui.converters.hexToColor
 import com.group3.splurge.ui.converters.onColorFor
 import com.group3.splurge.ui.converters.textToIcon
+import com.group3.splurge.ui.helpers.createCameraUri
 import com.group3.splurge.ui.helpers.saveImageToInternalStorage
 import com.group3.splurge.ui.models.RecurrenceUiModel
 import com.group3.splurge.ui.theme.AppTypography
@@ -141,6 +145,7 @@ fun EditExpenseScreen(
     var showEndTimePicker by remember { mutableStateOf(false) }
     var showDescriptionSheet by remember { mutableStateOf(false) }
     var showRecurrencePicker by remember { mutableStateOf(false) }
+    var showPhotoSourcePicker by remember { mutableStateOf(false) }
 
     val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm") }
 
@@ -170,6 +175,15 @@ fun EditExpenseScreen(
     ) { uri ->
         if (uri != null) {
             photoUrl = saveImageToInternalStorage(context, uri)
+        }
+    }
+
+    var cameraUri: Uri? by remember { mutableStateOf(null) }
+    val takePicture = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success && cameraUri != null) {
+            photoUrl = saveImageToInternalStorage(context, cameraUri!!)
         }
     }
 
@@ -254,11 +268,7 @@ fun EditExpenseScreen(
                 icon = Icons.Outlined.AddPhotoAlternate,
                 description = if (photoUrl != null) "Photo attached" else "Optional",
                 accentColor = accentColor,
-                onClick = {
-                    pickMedia.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                    )
-                }
+                onClick = { showPhotoSourcePicker = true }
             )
 
             FormRow(
@@ -422,6 +432,37 @@ fun EditExpenseScreen(
                         showRecurrencePicker = false
                     }
                 )
+            }
+        }
+
+        if (showPhotoSourcePicker) {
+            BottomSheetPicker(
+                title = "Add Photo",
+                items = listOf("camera", "gallery"),
+                onDismissRequest = { showPhotoSourcePicker = false }
+            ) { source ->
+                when (source) {
+                    "camera" -> PickerItem(
+                        label = "Take Photo",
+                        icon = Icons.Outlined.PhotoCamera,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        onClick = {
+                            val uri = createCameraUri(context)
+                            cameraUri = uri
+                            takePicture.launch(uri)
+                            showPhotoSourcePicker = false
+                        }
+                    )
+                    else -> PickerItem(
+                        label = "Choose from Gallery",
+                        icon = Icons.Outlined.PhotoLibrary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        onClick = {
+                            pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            showPhotoSourcePicker = false
+                        }
+                    )
+                }
             }
         }
     }
